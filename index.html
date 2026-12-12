@@ -1,9 +1,249 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巅峰官方网站</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", serif;
+  background:#fff;
+  color:#000;
+  padding-bottom:110px;
+}
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 18px;
+}
+.logo {
+  font-size:42px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.top-right {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.consult {
+  border:2px solid #000;
+  border-radius:999px;
+  padding:10px 22px;
+  font-size:18px;
+  background:#fff;
+}
+.hamburger {
+  width:34px;
+  height:26px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.hamburger span {
+  height:3px;
+  background:#000;
+  border-radius:2px;
+}
+h1 {
+  text-align:center;
+  font-size:46px;
+  font-weight:900;
+  margin:18px 10px 34px;
+}
+.search {
+  margin:0 24px 30px;
+  height:64px;
+  background:#f5f5f7;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  padding:0 26px;
+  gap:16px;
+  color:#999;
+  font-size:22px;
+}
+.nav {
+  display:flex;
+  justify-content:space-around;
+  padding:0 8px 24px;
+  font-size:24px;
+  font-weight:700;
+  overflow-x:auto;
+}
+.nav .active { position:relative; }
+.nav .active::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-10px;
+  transform:translateX(-50%);
+  width:10px;
+  height:10px;
+  background:#000;
+  border-radius:50%;
+}
+.banner {
+  margin:10px 24px 26px;
+  border-radius:22px;
+  overflow:hidden;
+  position:relative;
+  height:340px;
+  background:#222;
+}
+.banner img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.banner-text {
+  position:absolute;
+  left:28px;
+  bottom:36px;
+  color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,.6);
+}
+.banner-text .big {
+  font-size:40px;
+  font-weight:900;
+  margin-bottom:8px;
+}
+.banner-text .small {
+  font-size:22px;
+  line-height:1.5;
+}
+.arrow {
+  position:absolute;
+  right:24px;
+  bottom:30px;
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:rgba(255,255,255,.9);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:34px;
+}
+.dots {
+  position:absolute;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:10px;
+}
+.dots i {
+  width:12px;height:12px;border-radius:50%;
+  background:rgba(255,255,255,.6);
+}
+.dots i.on { background:#000; }
+.cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin:0 24px;
+}
+.card {
+  border-radius:18px;
+  overflow:hidden;
+  height:240px;
+  background:#111;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+}
+.card.book {
+  background:linear-gradient(135deg,#2a2a2a,#000);
+  font-size:24px;
+  font-weight:700;
+}
+.bottom {
+  position:fixed;
+  left:0;right:0;bottom:0;
+  height:92px;
+  background:rgba(20,20,20,.96);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  color:#fff;
+  z-index:99;
+}
+.bottom .item {
+  text-align:center;
+  font-size:16px;
+  opacity:.9;
+}
+.bottom .item .ico {
+  font-size:26px;
+  display:block;
+  margin-bottom:4px;
+}
+.bottom .center {
+  width:76px;height:76px;
+  background:#fff;
+  color:#000;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  font-weight:900;
+  margin-top:-30px;
+}
+</style>
+</head>
 <body>
-<h1>王若寒我爱你</h1>
-<img src="1790785193137.png" width="300">
-<img src="1794654103637.png" width="300">
-<img src="1795341736070.png" width="300">
+
+<div class="topbar">
+  <div class="logo">Peak</div>
+  <div class="top-right">
+    <button class="consult">↻ 在线咨询</button>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<h1>巅峰官方网站</h1>
+
+<div class="search">
+  <span>🔍</span>
+  <span>探索更多内容</span>
+</div>
+
+<div class="nav">
+  <div class="active">首页</div>
+  <div>巅峰商城</div>
+  <div>Peak正品</div>
+  <div>线下拜师</div>
+  <div>其它</div>
+</div>
+
+<div class="banner">
+  <img src="1795341736070.png" alt="Peak">
+  <div class="banner-text">
+    <div class="big">Peak 巅峰</div>
+    <div class="small">【点击图片进入】自助下单 售后无忧<br>有图就有货</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="dots"><i></i><i class="on"></i></div>
+</div>
+
+<div class="cards">
+  <div class="card book">Peak日记本</div>
+  <div class="card">🎵</div>
+</div>
+
+<div class="bottom">
+  <div class="item"><span class="ico">⌂</span>首页</div>
+  <div class="item"><span class="ico">▣</span>巅峰商城</div>
+  <div class="center">Peak</div>
+  <div class="item"><span class="ico">▯</span>线下拜师</div>
+  <div class="item"><span class="ico">♙</span>关于我</div>
+</div>
+
 </body>
-</html>
+  </html>
