@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -120,56 +120,41 @@ h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin
 
 <audio id="bgm" loop preload="auto" playsinline webkit-playsinline>
   <source src="./music.mp3" type="audio/mpeg">
-
+</audio>
 
 <audio id="galleryMusic" loop preload="auto" playsinline webkit-playsinline>
   <source src="./VIDEO1797075372781.mp3" type="audio/mpeg">
-
+</audio>
 
 <script>
-function openWx(){
-  document.getElementById('wxpop').style.display='flex';
-}
-function closeWx(e){
-  if(e && e.target!==document.getElementById('wxpop')) return;
-  document.getElementById('wxpop').style.display='none';
-}
+function openWx(){ document.getElementById('wxpop').style.display='flex'; }
+function closeWx(e){ if(e && e.target!==document.getElementById('wxpop')) return; document.getElementById('wxpop').style.display='none'; }
 
-/* 双击巅峰服饰：彩蛋视频 */
-var eggLast = 0;
-function eggTap(){
-  var now = Date.now();
-  if(now - eggLast < 300){ openEgg(); }
-  eggLast = now;
-}
-function openEgg(){
-  document.getElementById('eggpov').style.display='flex';
-  document.getElementById('eggvid').play().catch(function(){});
-}
-function closeEgg(e){
-  if(e && e.target!==document.getElementById('eggpov')) return;
-  var v = document.getElementById('eggvid');
-  v.pause();
-  v.currentTime = 0;
-  document.getElementById('eggpov').style.display='none';
-}
+var eggLast=0;
+function eggTap(){ var now=Date.now(); if(now-eggLast<300){ openEgg(); } eggLast=now; }
+function openEgg(){ document.getElementById('eggpov').style.display='flex'; document.getElementById('eggvid').play(); }
+function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
 
-/* 双击人民万岁：打开两张图 + 播放菜单音乐 */
 var photos = ["1797074331328.png", "1796890326290.jpg"];
 var photoIdx = 0;
-var galleryOpened = false;
+var slideTimer = null;
 
+function startAutoSlide(){
+  stopAutoSlide();
+  slideTimer = setInterval(function(){
+    showPhoto(photoIdx + 1);
+  }, 1000);
+}
+function stopAutoSlide(){
+  if(slideTimer){ clearInterval(slideTimer); slideTimer = null; }
+}
 function openPhoto(){
-  if(galleryOpened) return;
-  galleryOpened = true;
   document.getElementById('photo').style.display='flex';
   showPhoto(0);
-
-  var bgm = document.getElementById('bgm');
+  startAutoSlide();
   if(!bgm.paused){ bgm.pause(); }
-
-  var gm = document.getElementById('galleryMusic');
-  gm.currentTime = 0;
+  var gm=document.getElementById('galleryMusic');
+  gm.currentTime=0;
   gm.play().catch(function(){});
 }
 function showPhoto(i){
@@ -177,51 +162,37 @@ function showPhoto(i){
   document.getElementById('photoImg').src = photos[photoIdx];
   document.getElementById('photoCount').textContent = (photoIdx + 1) + ' / ' + photos.length;
 }
-function photoNext(){ showPhoto(photoIdx + 1); }
-function photoPrev(){ showPhoto(photoIdx - 1); }
+function photoNext(){ showPhoto(photoIdx + 1); startAutoSlide(); }
+function photoPrev(){ showPhoto(photoIdx - 1); startAutoSlide(); }
 function closePhoto(e){
   if(e && e.target!==document.getElementById('photo')) return;
-  galleryOpened = false;
+  stopAutoSlide();
   document.getElementById('photo').style.display='none';
-  var gm = document.getElementById('galleryMusic');
-  gm.pause();
-  gm.currentTime = 0;
+  var gm=document.getElementById('galleryMusic');
+  gm.pause(); gm.currentTime=0;
 }
 
-var sloganLast = 0;
-function sloganTap(){
-  var now = Date.now();
-  if(now - sloganLast < 300){ openPhoto(); }
-  sloganLast = now;
-}
+var sloganLast=0;
+function sloganTap(){ var now=Date.now(); if(now-sloganLast<300){ openPhoto(); } sloganLast=now; }
 
-/* 左右滑动切换图片 */
-var touchX = 0;
-var photoBox = document.getElementById('photo');
-photoBox.addEventListener('touchstart', function(e){
-  touchX = e.touches[0].clientX;
-}, {passive:true});
+var touchX=0;
+var photoBox=document.getElementById('photo');
+photoBox.addEventListener('touchstart', function(e){ touchX=e.touches[0].clientX; }, {passive:true});
 photoBox.addEventListener('touchend', function(e){
-  var dx = e.changedTouches[0].clientX - touchX;
-  if(dx < -50){ photoNext(); }
-  else if(dx > 50){ photoPrev(); }
+  var dx=e.changedTouches[0].clientX-touchX;
+  if(dx < -50){ photoNext(); } else if(dx > 50){ photoPrev(); }
 }, {passive:true});
 
-/* 右下角背景音乐 */
-var bgm = document.getElementById('bgm');
-var bgmWanted = false;
+var bgm=document.getElementById('bgm');
+var bgmWanted=false;
 function toggleMusic(){
-  if(bgm.paused){
-    bgmWanted = true;
-    bgm.play().catch(function(){});
-  }else{
-    bgmWanted = false;
-    bgm.pause();
-  }
+  if(bgm.paused){ bgmWanted=true; bgm.play().catch(function(){}); }
+  else{ bgmWanted=false; bgm.pause(); }
 }
-bgm.addEventListener('playing', function(){ bgmWanted = true; });
+bgm.addEventListener('playing', function(){ bgmWanted=true; });
 bgm.addEventListener('stalled', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
 bgm.addEventListener('waiting', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('ended', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
 </script>
 
 </body>
