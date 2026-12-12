@@ -19,23 +19,20 @@ h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin
 .nav { display:flex; justify-content:flex-start; gap:28px; padding:0 24px 24px; font-size:22px; font-weight:700; overflow-x:auto; white-space:nowrap; }
 .nav .active { position:relative; }
 .nav .active::after { content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:10px; height:10px; background:#000; border-radius:50%; }
-.nav .item, .bottom .item { cursor:pointer; }
-.banner { margin:10px 24px 26px; border-radius:22px; overflow:hidden; position:relative; cursor:pointer; }
+.nav .item { cursor:pointer; }
+.banner { margin:10px 24px 26px; border-radius:22px; overflow:hidden; position:relative; }
 .banner img { width:100%; height:auto; display:block; }
 .cards { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:0 24px; }
 .card { border-radius:18px; overflow:hidden; height:240px; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
-.card.book { background:linear-gradient(135deg,#2a2a2a,#000); font-size:24px; font-weight:700; }
 .order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
 .card.dy { grid-column:1/-1; height:220px; background:linear-gradient(135deg,#111,#000); flex-direction:column; gap:10px; }
 .card.dy .dy-title { font-size:28px; font-weight:800; }
 .card.dy .dy-id { font-size:18px; color:#bbb; }
-.bottom { position:fixed; left:0;right:0;bottom:0; height:60px; background:rgba(20,20,20,.96); display:flex; justify-content:space-around; align-items:center; color:#fff; z-index:99; }
-.bottom .item { text-align:center; font-size:13px; opacity:.9; white-space:nowrap; }
-.bottom .item .ico { font-size:20px; display:block; margin-bottom:2px; }
-.bottom .center { width:52px;height:52px; background:#fff; color:#000; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; margin-top:-16px; flex-shrink:0; cursor:pointer; }
+.bottom { position:fixed; left:0;right:0;bottom:0; height:60px; background:#fff; display:flex; justify-content:center; align-items:center; z-index:99; border-top:1px solid #eee; }
+.bottom .brand { color:#e60000; font-size:22px; font-weight:800; letter-spacing:4px; }
 #wxpop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:999; align-items:center; justify-content:center; padding:24px; }
 #wxpop .box { background:#fff; padding:22px 20px; border-radius:18px; text-align:center; max-width:320px; width:100%; }
-#wxpop .box img { width:220px; height:300px; object-fit:contain; border-radius:10px; }
+#wxpop .box img { width:220px; height:auto; object-fit:contain; border-radius:10px; }
 #wxpop .wxid { margin:14px 0 4px; font-weight:700; font-size:18px; }
 #wxpop .tip { color:#666; font-size:13px; }
 #wxpop .close { margin-top:14px; padding:8px 26px; border:none; border-radius:999px; background:#000; color:#fff; font-size:15px; cursor:pointer; }
@@ -57,38 +54,31 @@ h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin
 
 <div class="nav">
   <a class="active" href="index.html">首页</a>
-  <a class="item" onclick="openWx()">巅峰商城</a>
-  <a class="item" onclick="openWx()">Peak正品</a>
-  <a class="item" onclick="openWx()">线下拜师</a>
-  <a class="item" onclick="openWx()">其它</a>
+  <a class="item">巅峰商城</a>
+  <a class="item">Peak正品</a>
+  <a class="item">其它</a>
 </div>
 
-<div class="banner" onclick="openWx()">
-  <img src="1795341736070.png" alt="Peak">
+<div class="banner">
+  <img src="banner.png" alt="宣传图">
 </div>
 
-  https://github.com/wangruonan520/Peak.github.io/blob/main/mmqrcode1797048842363.png
-  
 <button class="order-btn" onclick="openWx()">自助下单</button>
 
 <div class="cards">
-  <a class="card dy" href="https://www.douyin.com/search/SE8F" target="_blank" rel="noopener">
+  <a class="card dy" href="https://v.douyin.com/bPiMZNcSTog/" target="_blank" rel="noopener">
     <div class="dy-title">官方账号</div>
-    <div class="dy-id">https://v.douyin.com/bPiMZNcSTog/ 8@8.com :4pm</div>
+    <div class="dy-id">抖音：SE8F</div>
   </a>
 </div>
 
 <div class="bottom">
-  <a class="item" href="index.html"><span class="ico">⌂</span>首页</a>
-  <a class="item" onclick="openWx()"><span class="ico">▣</span>巅峰商城</a>
-  <a class="center" onclick="openWx()">Peak</a>
-  <a class="item" onclick="openWx()"><span class="ico">▯</span>线下拜师</a>
-  <a class="item" onclick="openWx()"><span class="ico">♙</span>关于我</a>
+  <span class="brand">巅峰服饰</span>
 </div>
 
 <div id="wxpop" onclick="closeWx(event)">
   <div class="box" onclick="event.stopPropagation()">
-    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K5nEbgHM1o8j08xkc3hciWbNnxh" alt="微信二维码">
+    <img src="mmqrcode1797048842363.png" alt="微信二维码">
     <div class="wxid">微信号：FYG_886</div>
     <div class="tip">长按二维码识别添加好友</div>
     <button class="close" onclick="closeWx()">关闭</button>
