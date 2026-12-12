@@ -89,6 +89,30 @@ h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin
   .bottom { margin-top:0; padding:8px clamp(16px,3vw,48px) 12px; }
   .bottom .brand { font-size:15px; letter-spacing:1px; }
 }
+
+/* ===== 超大屏（2K/4K 显示器，宽 2200px 以上）：字号与间距整体放大 ===== */
+@media (min-width: 2200px){
+  .mission { font-size:20px; padding-top:26px; }
+  .topbar { padding:26px 96px; }
+  .logo { font-size:56px; }
+  .consult { padding:14px 36px; font-size:22px; border-width:3px; }
+  .slogan-wrap { margin:10px 96px 26px; }
+  .slogan-bar { height:5px; }
+  .slogan { font-size:88px; letter-spacing:26px; padding:16px 0 12px; }
+  h1 { font-size:80px; margin:0 10px 38px; }
+  .nav { padding:0 96px 30px; font-size:34px; gap:40px; }
+  .nav .active::after { width:14px; height:14px; bottom:-14px; }
+  .main { gap:80px; padding:0 96px 32px; grid-template-columns:minmax(0,1.4fr) minmax(520px,1fr); }
+  .side { gap:34px; }
+  .order-btn, .music-btn { height:100px; font-size:34px; letter-spacing:4px; }
+  .card { border-radius:30px; }
+  .card.dy { min-height:300px; }
+  .card.dy .dy-title { font-size:56px; }
+  .card.dy .dy-id { font-size:30px; }
+  .banner, .banner img { border-radius:34px; }
+  .bottom { padding:26px 96px 34px; }
+  .bottom .brand { font-size:30px; letter-spacing:5px; }
+}
 </style>
 </head>
 <body>
