@@ -8,6 +8,7 @@
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:"PingFang SC","Microsoft YaHei",serif; background:#fff; color:#000; }
 a { text-decoration:none; color:inherit; }
+.mission { text-align:center; color:#e60000; font-size:clamp(12px,3.4vw,15px); font-weight:600; letter-spacing:1px; line-height:1.5; padding:16px 18px 0; }
 .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; }
 .logo { font-size:clamp(22px,6.4vw,38px); font-weight:900; letter-spacing:1px; white-space:nowrap; }
 .top-right { display:flex; align-items:center; gap:14px; }
@@ -22,7 +23,7 @@ h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin
 .nav .item { cursor:pointer; }
 .nav .nav-en { letter-spacing:.5px; }
 .banner { margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; }
-.banner img { width:100%; height:auto; display:block; }
+.banner img { width:100%; height:auto; display:block; touch-action:pan-y; }
 .cards { margin:0 24px; }
 .card { border-radius:18px; overflow:hidden; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
 .order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
@@ -50,6 +51,8 @@ h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin
 </style>
 </head>
 <body>
+
+<div class="mission">做人人都能买得起的好衣服</div>
 
 <div class="topbar">
   <div class="logo">PINNACLE</div>
@@ -131,7 +134,7 @@ function eggTap(){ var now=Date.now(); if(now-eggLast<300){ openEgg(); } eggLast
 function openEgg(){ document.getElementById('eggpov').style.display='flex'; document.getElementById('eggvid').play(); }
 function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
 
-/* 首页横幅：六张新宣传图，每 3 秒自动换一张 */
+/* 首页横幅：六张新宣传图，每 3 秒自动换一张，也可手指左右滑动 */
 var bannerPhotos = [
   "file_00000000ff388243b1b849e7db28ddab.png",
   "file_00000000391c821093462c9f4206f25c.png",
@@ -141,10 +144,33 @@ var bannerPhotos = [
   "file_00000000f58c81f4b7526b8343ed9eb7.png"
 ];
 var bannerIdx = 0;
-setInterval(function(){
-  bannerIdx = (bannerIdx + 1) % bannerPhotos.length;
-  document.getElementById('bannerImg').src = bannerPhotos[bannerIdx];
-}, 3000);
+var bannerTimer = null;
+var bannerImg = document.getElementById('bannerImg');
+
+function showBanner(i){
+  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
+  bannerImg.src = bannerPhotos[bannerIdx];
+}
+function startBannerTimer(){
+  stopBannerTimer();
+  bannerTimer = setInterval(function(){ showBanner(bannerIdx + 1); }, 3000);
+}
+function stopBannerTimer(){
+  if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
+}
+
+var bTouchX = 0;
+bannerImg.addEventListener('touchstart', function(e){
+  bTouchX = e.touches[0].clientX;
+}, {passive:true});
+bannerImg.addEventListener('touchend', function(e){
+  var dx = e.changedTouches[0].clientX - bTouchX;
+  if(Math.abs(dx) > 30){
+    if(dx < 0){ showBanner(bannerIdx + 1); } else { showBanner(bannerIdx - 1); }
+    startBannerTimer();
+  }
+}, {passive:true});
+startBannerTimer();
 
 /* 人民万岁弹窗：保持原来的两张图和原来的逻辑，不改 */
 var photos = ["1797074331328.png", "1796890326290.jpg"];
