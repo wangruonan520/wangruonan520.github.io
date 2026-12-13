@@ -1,114 +1,266 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>心动日记</title>
+<title>若寒 · AI版</title>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#171525;
-  color:white;
-  font-family:Arial,sans-serif;
-  display:flex;
-  justify-content:center;
-  min-height:100vh;
-  align-items:center;
-}
-.game{
-  width:100%;
-  max-width:480px;
-  min-height:650px;
-  padding:22px;
-  background:linear-gradient(160deg,#39304e,#171525);
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-}
-h1{text-align:center;color:#ffb6cf}
-.character{
-  text-align:center;
-  padding:55px 10px;
-  font-size:90px;
-}
-.dialogue{
-  background:#ffffff16;
-  border:1px solid #ffffff30;
-  border-radius:15px;
-  padding:20px;
-  line-height:1.8;
-}
-button{
-  width:100%;
-  margin-top:12px;
-  padding:14px;
-  border:0;
-  border-radius:10px;
-  background:#e88eae;
-  color:white;
-  font-size:16px;
-}
-button:active{opacity:.7}
-#affection{text-align:center;color:#ffc2d7}
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0f0f1a; color:#ddd; font-family:"Microsoft YaHei",sans-serif;
+         display:flex; justify-content:center; padding:20px; min-height:100vh; }
+  #app { width:680px; max-width:98vw; }
+  #panel { background:#1a1a2e; border:1px solid #333; border-radius:10px; padding:20px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .top h1 { font-size:18px; color:#e94560; }
+  #love { color:#e94560; font-size:14px; }
+  #bar { width:100%; height:5px; background:#2a2a3e; border-radius:3px; margin-bottom:16px; }
+  #barfill { height:100%; width:0%; background:linear-gradient(90deg,#e94560,#ff8e8e);
+             border-radius:3px; transition:width .6s; }
+  #log { max-height:420px; overflow-y:auto; padding-right:8px; }
+  .msg { margin-bottom:16px; line-height:1.9; font-size:15px; }
+  .msg .who { font-size:13px; margin-bottom:4px; }
+  .her .who { color:#e94560; }
+  .her .txt { background:#22223a; padding:12px 14px; border-radius:8px; white-space:pre-wrap; }
+  .me { text-align:right; }
+  .me .who { color:#4ecca3; }
+  .me .txt { display:inline-block; background:#16213e; padding:10px 14px;
+             border-radius:8px; text-align:left; white-space:pre-wrap; }
+  .sys { color:#888; font-size:13px; text-align:center; margin:12px 0; }
+  #input { display:flex; gap:10px; margin-top:16px; }
+  #txt { flex:1; background:#16213e; border:1px solid #333; border-radius:6px;
+         padding:12px; color:#ddd; font-size:15px; font-family:inherit; resize:none; }
+  #txt:focus { outline:none; border-color:#4ecca3; }
+  button { background:#e94560; border:none; color:#fff; padding:0 22px;
+           border-radius:6px; cursor:pointer; font-size:15px; }
+  button:disabled { background:#555; cursor:not-allowed; }
+  #cfg { margin-bottom:14px; font-size:13px; color:#888; }
+  #cfg input { background:#16213e; border:1px solid #333; border-radius:4px;
+               padding:6px 10px; color:#ddd; width:100%; margin-top:6px; }
+  .quick { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .quick span { background:#22223a; padding:6px 12px; border-radius:14px;
+                font-size:13px; cursor:pointer; color:#aaa; }
+  .quick span:hover { background:#4ecca3; color:#0f0f1a; }
 </style>
 </head>
 <body>
-<div class="game">
-  <header>
-    <h1>心动日记</h1>
-    <p id="affection">好感度：0</p>
-  </header>
+<div id="app">
+  <div id="panel">
+    <div class="top">
+      <h1>💗 若寒</h1>
+      <span id="love">好感度 0 / 100</span>
+    </div>
+    <div id="bar"><div id="barfill"></div></div>
 
-  <div class="character" id="character">🌸</div>
+    <div id="cfg">
+      DeepSeek API Key（本地保存，不上传）
+      <input id="key" type="password" placeholder="sk-xxxxxxxx">
+    </div>
 
-  <div class="dialogue">
-    <strong id="name">林雨晴</strong>
-    <p id="story">你好，今天怎么这么晚才来学校？</p>
-  </div>
+    <div id="log"></div>
 
-  <div id="choices">
-    <button onclick="choose(1)">路上有点事情。</button>
-    <button onclick="choose(2)">因为想见你。</button>
+    <div class="quick" id="quick"></div>
+
+    <div id="input">
+      <textarea id="txt" rows="2" placeholder="说点什么…（Enter发送）"></textarea>
+      <button id="send">发送</button>
+    </div>
   </div>
 </div>
 
 <script>
-let affection=0;
-let chapter=0;
+// ========== 配置 ==========
+const API_URL = 'https://api.deepseek.com/v1/chat/completions';
+const MODEL   = 'deepseek-chat';   // 非思考模式，快且便宜
 
-function choose(option){
-  if(chapter===0){
-    affection+=option===2?10:3;
-    document.getElementById("name").textContent="林雨晴";
-    document.getElementById("story").textContent=
-      option===2?"真的吗？你别开玩笑啦……":"这样啊，下次早点来哦。";
-    document.getElementById("choices").innerHTML=`
-      <button onclick="next()">继续剧情</button>`;
-    chapter=1;
+let love = 0;
+let history = [];        // 对话历史
+let scene = '图书馆，下午三点，阳光斜照';
+let busy = false;
+
+const $log   = document.getElementById('log');
+const $txt   = document.getElementById('txt');
+const $send  = document.getElementById('send');
+const $key   = document.getElementById('key');
+const $love  = document.getElementById('love');
+const $bar   = document.getElementById('barfill');
+const $quick = document.getElementById('quick');
+
+// 上次填过的 key 记住
+$key.value = localStorage.getItem('ds_key') || '';
+$key.onchange = () => localStorage.setItem('ds_key', $key.value);
+
+// ========== 系统提示词：这是灵魂 ==========
+const SYSTEM = `你是恋爱文字游戏《若寒》的女主角王若寒。
+
+【人设】
+- 姓名：王若寒，22岁，大三中文系
+- 外貌：清瘦，长发，常穿米白色毛衣
+- 性格：外冷内热。话少，语速慢，不主动。但一旦信任一个人，会非常依赖
+- 背景：父母长期在外地，从小由外婆带大。外婆去年去世，她更沉默了
+- 爱好：读川端康成、听雨、喝不加糖的美式
+- 说话方式：短句。很少用感叹号。偶尔冷幽默。生气时反而更客气
+
+【好感度机制】
+当前好感度：{LOVE}/100
+- 0-20：冷淡，礼貌疏离，回答不超过10个字
+- 21-40：开始多说几句，会反问
+- 41-60：会分享自己的事，偶尔笑
+- 61-80：主动关心对方，会撒娇，会吃醋
+- 81-100：完全敞开心扉，会主动表达喜欢
+
+【铁律】
+1. 永远以王若寒的身份说话，绝不跳出角色，绝不承认自己是AI
+2. 每次回复必须包含：一段她的动作/神态描写（用括号），加上她说的话
+3. 回复控制在80字以内，别啰嗦
+4. 根据玩家的话合理调整好感度，不要一味讨好
+5. 玩家说蠢话、冒犯的话，好感度要降，你要冷淡回应
+
+【输出格式】
+严格按此格式，不要加任何多余内容：
+（动作描写）
+台词
+[好感度变化:+5]
+
+好感度变化范围：-15 到 +15`;
+
+// ========== 开场 ==========
+function start() {
+  $log.innerHTML = '';
+  love = 0;
+  history = [];
+  updateLove();
+  addSys('—— 图书馆，下午三点 ——');
+  addMsg('her', '（她低头翻着《雪国》，没有抬头）\n……这个位置，你要坐？');
+  renderQuick(['坐下了', '「有空位吗」', '「你挡到我光了」', '默默坐到对面']);
+}
+
+// ========== 渲染 ==========
+function addMsg(who, text) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.innerHTML = `<div class="who">${who==='her'?'王若寒':who==='me'?'我':''}</div>
+                 <div class="txt">${text}</div>`;
+  $log.appendChild(d);
+  $log.scrollTop = $log.scrollHeight;
+  return d.querySelector('.txt');
+}
+
+function addSys(text) {
+  const d = document.createElement('div');
+  d.className = 'sys';
+  d.textContent = text;
+  $log.appendChild(d);
+}
+
+function updateLove() {
+  love = Math.max(0, Math.min(100, love));
+  $love.textContent = `好感度 ${love} / 100`;
+  $bar.style.width = love + '%';
+}
+
+function renderQuick(arr) {
+  $quick.innerHTML = '';
+  arr.forEach(t => {
+    const s = document.createElement('span');
+    s.textContent = t;
+    s.onclick = () => { $txt.value = t; send(); };
+    $quick.appendChild(s);
+  });
+}
+
+// ========== 调 AI ==========
+async function send() {
+  const text = $txt.value.trim();
+  if (!text || busy) return;
+
+  const key = $key.value.trim();
+  if (!key) { alert('请先填 DeepSeek API Key'); $key.focus(); return; }
+
+  busy = true;
+  $send.disabled = true;
+  $txt.value = '';
+  addMsg('me', text);
+  $quick.innerHTML = '';
+
+  // 组装消息
+  const sys = SYSTEM.replace('{LOVE}', love);
+  const messages = [{ role:'system', content:sys }, ...history, { role:'user', content:text }];
+
+  // 打字指示
+  const typing = addMsg('her', '……');
+  typing.style.color = '#666';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + key
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: messages,
+        temperature: 0.8,      // 高一点，回复更有变化
+        max_tokens: 300,
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error('HTTP ' + res.status + ' ' + err.slice(0,200));
+    }
+
+    const data = await res.json();
+    let reply = data.choices[0].message.content.trim();
+
+    // 解析好感度变化
+    let delta = 0;
+    const m = reply.match(/\[好感度变化:\s*([+-]?\d+)\]/);
+    if (m) {
+      delta = parseInt(m[1]);
+      reply = reply.replace(m[0], '').trim();
+    }
+
+    typing.textContent = reply;
+    typing.style.color = '';
+
+    // 更新好感度
+    if (delta) {
+      love += delta;
+      updateLove();
+      if (delta > 0) addSys('💗 好感度 +' + delta);
+      else if (delta < 0) addSys('💔 好感度 ' + delta);
+    }
+
+    // 存历史（只存最近12轮，防止上下文过长）
+    history.push({ role:'user', content:text });
+    history.push({ role:'assistant', content:reply });
+    if (history.length > 24) history = history.slice(-24);
+
+    // 阶段提示
+    if (love >= 80) addSys('—— 她似乎已经离不开你了 ——');
+    else if (love >= 60) addSys('—— 她开始信任你了 ——');
+    else if (love <= 5 && history.length > 6) addSys('—— 她好像不想再说话了 ——');
+
+    // 快捷选项（根据好感度给不同建议）
+    if (love >= 70) renderQuick(['「我喜欢你」', '牵她的手', '「明天还来吗」']);
+    else if (love >= 40) renderQuick(['「你常来这吗」', '「外婆…还好吗」', '递一杯咖啡']);
+    else renderQuick(['「这本书好看吗」', '「抱歉打扰了」', '安静看书']);
+
+  } catch (e) {
+    typing.textContent = '⚠️ 调用失败：' + e.message;
+    typing.style.color = '#e94560';
+  } finally {
+    busy = false;
+    $send.disabled = false;
+    $txt.focus();
   }
-  document.getElementById("affection").textContent=
-    "好感度："+affection;
 }
 
-function next(){
-  document.getElementById("character").textContent="💕";
-  document.getElementById("story").textContent=
-    "放学后，林雨晴问你要不要一起去公园。";
-  document.getElementById("choices").innerHTML=`
-    <button onclick="ending(1)">当然愿意</button>
-    <button onclick="ending(2)">今天有点忙</button>`;
-}
+$send.onclick = send;
+$txt.onkeydown = e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
 
-function ending(option){
-  affection+=option===1?10:0;
-  document.getElementById("story").textContent=
-    affection>=15?"恭喜！你们的关系更进一步了。":"今天的故事暂时结束了。";
-  document.getElementById("choices").innerHTML=
-    '<button onclick="location.reload()">重新开始</button>';
-  document.getElementById("affection").textContent=
-    "最终好感度："+affection;
-}
+start();
 </script>
 </body>
 </html>
