@@ -1,600 +1,297 @@
-'use strict';
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PINNACLE官方网站</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"PingFang SC","Microsoft YaHei",serif; background:#fff; color:#000; max-width:720px; margin:0 auto; }
+a { text-decoration:none; color:inherit; }
+.mission { text-align:center; color:#e60000; font-size:clamp(12px,3.4vw,15px); font-weight:600; letter-spacing:1px; line-height:1.5; padding:16px 18px 0; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; }
+.logo { font-size:clamp(22px,6.4vw,38px); font-weight:900; letter-spacing:1px; white-space:nowrap; }
+.top-right { display:flex; align-items:center; gap:14px; }
+.consult { border:2px solid #000; border-radius:999px; padding:clamp(7px,1.8vw,10px) clamp(15px,3.6vw,22px); font-size:clamp(14px,3.4vw,18px); background:#fff; white-space:nowrap; cursor:pointer; }
+.slogan-wrap { margin:6px 24px 22px; }
+.slogan-bar { height:3px; background:#e60000; border-radius:2px; }
+.slogan { text-align:center; color:#e60000; font-size:clamp(30px,9vw,44px); font-weight:900; letter-spacing:clamp(6px,3vw,14px); padding:12px 0 10px; cursor:pointer; touch-action:manipulation; font-family:"STXingkai","华文行楷","KaiTi","楷体","PingFang SC",serif; }
+h1 { text-align:center; font-size:clamp(34px,10vw,46px); font-weight:900; margin:0 10px 28px; }
+.nav { display:flex; justify-content:flex-start; gap:20px; padding:0 24px 24px; font-size:clamp(18px,5vw,22px); font-weight:700; overflow-x:auto; white-space:nowrap; }
+.nav .active { position:relative; }
+.nav .active::after { content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:10px; height:10px; background:#000; border-radius:50%; }
+.nav .item { cursor:pointer; }
+.nav .nav-en { letter-spacing:.5px; }
+.banner { margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; }
+.banner img { width:100%; height:auto; display:block; touch-action:pan-y; }
+.cards { margin:0 24px 28px; }
+.card { border-radius:18px; overflow:hidden; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
+.order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+.card.dy { height:220px; background:linear-gradient(135deg,#111,#000); flex-direction:column; gap:10px; }
+.card.dy .dy-title { font-size:28px; font-weight:800; }
+.card.dy .dy-id { font-size:18px; color:#bbb; }
+.bottom { position:relative; margin-top:34px; padding:26px 24px 34px; border-top:1px solid #eee; display:flex; justify-content:center; align-items:center; }
+.bottom .brand { position:absolute; left:50%; transform:translateX(-50%); color:#b8860b; font-size:clamp(18px,5vw,20px); font-weight:800; letter-spacing:2px; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
+#wxpop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:999; align-items:center; justify-content:center; padding:24px; }
+#wxpop .box { background:#fff; padding:22px 20px; border-radius:18px; text-align:center; max-width:320px; width:100%; }
+#wxpop .box img { width:220px; height:auto; object-fit:contain; border-radius:10px; }
+#wxpop .wxid { margin:14px 0 4px; font-weight:700; font-size:18px; }
+#wxpop .tip { color:#666; font-size:13px; }
+#wxpop .close { margin-top:14px; padding:8px 26px; border:none; border-radius:999px; background:#000; color:#fff; font-size:15px; cursor:pointer; }
+.music-btn { display:block; width:calc(100% - 48px); margin:0 24px 28px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+#eggpov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:999; align-items:center; justify-content:center; padding:24px; }
+#eggpov .box { max-width:560px; width:100%; }
+#eggpov video { width:100%; height:auto; border-radius:14px; display:block; }
+#eggpov .close { margin:14px auto 0; display:block; padding:8px 26px; border:none; border-radius:999px; background:#fff; color:#000; font-size:15px; cursor:pointer; }
+#photo { display:none; position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:1000; align-items:center; justify-content:center; padding:24px; }
+#photo .stage { position:relative; width:100%; max-width:560px; display:flex; align-items:center; justify-content:center; }
+#photoImg { max-width:100%; max-height:74vh; border-radius:14px; display:block; }
+#photo .count { position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#fff; font-size:14px; }
+#photo .close { position:absolute; top:0; right:0; width:38px; height:38px; border:none; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
 
-/**
- * 北京政务服务网登录流程
- * 运行环境：Node.js 20+
- * 验证码由用户手动输入。
- */
-
-const crypto = require('node:crypto');
-const fs = require('node:fs/promises');
-const os = require('node:os');
-const path = require('node:path');
-const readline = require('node:readline/promises');
-const { stdin, stdout } = require('node:process');
-
-const USER = process.env.BJT_USER;
-const PWD = process.env.BJT_PASSWORD;
-
-const UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
-  '(KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36';
-
-const HOSTS = {
-  recept: 'https://recept.banshi.beijing.gov.cn',
-  bjt: 'https://bjt.beijing.gov.cn/renzheng',
-  portal: 'https://portal.bjt.beijing.gov.cn',
-};
-
-const REF = {
-  accept: 'https://recept.banshi.beijing.gov.cn/online/accept',
-  transfer: 'https://portal.bjt.beijing.gov.cn/p/transfer/transfer.html',
-  login: 'https://portal.bjt.beijing.gov.cn/p/login/login.html',
-};
-
-const COOKIE_MODE = process.argv.includes('--cookie');
-const log = (...args) => console.error('[login]', ...args);
-
-class CookieJar {
-  constructor() {
-    this.cookies = [];
-  }
-
-  set(host, setCookie) {
-    const parts = setCookie.split(';');
-    const first = parts.shift()?.trim();
-    if (!first) return;
-
-    const eq = first.indexOf('=');
-    if (eq <= 0) return;
-
-    const name = first.slice(0, eq).trim();
-    const value = first.slice(eq + 1).trim();
-
-    let domain = host.toLowerCase();
-    let hostOnly = true;
-    let cookiePath = '/';
-    let expiresAt = null;
-    let secure = false;
-
-    for (const part of parts) {
-      const item = part.trim();
-      const lower = item.toLowerCase();
-
-      if (lower.startsWith('domain=')) {
-        domain = item.slice(7).replace(/^\./, '').toLowerCase();
-        hostOnly = false;
-      } else if (lower.startsWith('path=')) {
-        cookiePath = item.slice(5) || '/';
-      } else if (lower.startsWith('max-age=')) {
-        const seconds = Number(item.slice(8));
-        if (Number.isFinite(seconds)) {
-          expiresAt = Date.now() + seconds * 1000;
-        }
-      } else if (lower.startsWith('expires=')) {
-        const date = Date.parse(item.slice(8));
-        if (Number.isFinite(date)) expiresAt = date;
-      } else if (lower === 'secure') {
-        secure = true;
-      }
-    }
-
-    this.cookies = this.cookies.filter(
-      c => !(c.name === name && c.domain === domain && c.path === cookiePath)
-    );
-
-    if (expiresAt !== null && expiresAt <= Date.now()) return;
-
-    this.cookies.push({
-      name,
-      value,
-      domain,
-      hostOnly,
-      path: cookiePath,
-      expiresAt,
-      secure,
-    });
-  }
-
-  headerFor(url) {
-    const u = new URL(url);
-    const host = u.hostname.toLowerCase();
-    const now = Date.now();
-
-    this.cookies = this.cookies.filter(
-      c => c.expiresAt === null || c.expiresAt > now
-    );
-
-    return this.cookies
-      .filter(c => {
-        const domainMatches = c.hostOnly
-          ? host === c.domain
-          : host === c.domain || host.endsWith('.' + c.domain);
-
-        const pathMatches =
-          u.pathname === c.path ||
-          u.pathname.startsWith(
-            c.path.endsWith('/') ? c.path : c.path + '/'
-          );
-
-        const secureMatches = !c.secure || u.protocol === 'https:';
-
-        return domainMatches && pathMatches && secureMatches;
-      })
-      .map(c => `${c.name}=${c.value}`)
-      .join('; ');
-  }
-
-  toObject() {
-    const result = {};
-
-    for (const c of this.cookies) {
-      if (!(c.name in result)) result[c.name] = c.value;
-    }
-
-    return result;
-  }
-
-  names() {
-    return [...new Set(
-      this.cookies.map(c => `${c.domain}:${c.name}`)
-    )];
-  }
+/* ===== 电脑端（横屏）：手机布局完全不变，仅宽屏生效；随屏幕尺寸自适应铺满 ===== */
+@media (min-width: 900px){
+  body { max-width:none; width:100%; display:flex; flex-direction:column; min-height:100vh; }
+  .mission { padding-top:18px; font-size:15px; }
+  .topbar { padding:18px clamp(18px,3.5vw,64px); }
+  .slogan-wrap { margin:6px clamp(18px,3.5vw,64px) 20px; }
+  .nav { padding:0 clamp(18px,3.5vw,64px) 22px; }
+  .main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); gap:clamp(20px,3vw,56px); align-items:stretch; padding:0 clamp(18px,3.5vw,64px) 24px; flex:1; min-height:300px; }
+  .banner { width:100%; max-width:none; margin:0; border-radius:24px; display:flex; height:100%; position:relative; overflow:hidden; }
+  .banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:24px; }
+  .side { display:flex; flex-direction:column; gap:clamp(14px,1.6vw,24px); height:100%; }
+  .order-btn, .music-btn { width:100%; margin:0; height:clamp(56px,4.6vw,72px); font-size:clamp(20px,1.5vw,26px); }
+  .cards { margin:0; flex:1; display:flex; min-height:0; }
+  .card.dy { flex:1; height:auto; min-height:180px; }
+  .card.dy .dy-title { font-size:clamp(24px,2.2vw,34px); }
+  .card.dy .dy-id { font-size:clamp(16px,1.3vw,20px); }
+  .bottom { margin-top:6px; padding:22px clamp(18px,3.5vw,64px) 30px; }
 }
 
-const jar = new CookieJar();
-async function request(url, options = {}) {
-  const {
-    method = 'GET',
-    form,
-    referer,
-    accept = 'application/json, text/plain, */*',
-    redirectFollow = 0,
-    timeoutMs = 20000,
-  } = options;
-
-  let currentUrl = url;
-  const chain = [];
-
-  for (let hop = 0; hop <= redirectFollow; hop++) {
-    const headers = {
-      'User-Agent': UA,
-      Accept: accept,
-    };
-
-    const cookie = jar.headerFor(currentUrl);
-    if (cookie) headers.Cookie = cookie;
-    if (referer) headers.Referer = referer;
-
-    let body;
-
-    if (form) {
-      headers['Content-Type'] =
-        'application/x-www-form-urlencoded; charset=UTF-8';
-
-      body = new URLSearchParams(form).toString();
-    }
-
-    const controller = new AbortController();
-
-    const timeout = setTimeout(
-      () => controller.abort(),
-      timeoutMs
-    );
-
-    let response;
-
-    try {
-      response = await fetch(currentUrl, {
-        method: hop > 0 ? 'GET' : method,
-        headers,
-        body: hop > 0 ? undefined : body,
-        redirect: 'manual',
-        signal: controller.signal,
-      });
-    } catch (error) {
-      if (error.name === 'AbortError') {
-        throw new Error(
-          `请求超时（${timeoutMs}ms）：${new URL(currentUrl).hostname}`
-        );
-      }
-
-      throw error;
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    const setCookies =
-      response.headers.getSetCookie?.() || [];
-
-    for (const setCookie of setCookies) {
-      jar.set(new URL(currentUrl).hostname, setCookie);
-    }
-
-    const location = response.headers.get('location');
-
-    chain.push({
-      url: currentUrl,
-      status: response.status,
-      location,
-    });
-
-    if (
-      response.status >= 300 &&
-      response.status < 400 &&
-      location
-    ) {
-      if (hop >= redirectFollow) {
-        return {
-          response,
-          chain,
-          finalUrl: currentUrl,
-        };
-      }
-
-      currentUrl = new URL(location, currentUrl).toString();
-      continue;
-    }
-
-    return {
-      response,
-      chain,
-      finalUrl: currentUrl,
-    };
-  }
-
-  throw new Error('重定向次数超出限制');
+/* ===== 小屏电脑（如 1366×768、1280×720）：整体收紧，仍一屏放下 ===== */
+@media (min-width: 900px) and (max-height: 820px){
+  .mission { padding-top:8px; font-size:13px; }
+  .topbar { padding:8px clamp(16px,3vw,48px); }
+  .logo { font-size:clamp(24px,2.4vw,30px); }
+  .consult { padding:6px 16px; font-size:14px; }
+  .slogan-wrap { margin:2px clamp(16px,3vw,48px) 10px; }
+  .slogan { font-size:clamp(26px,2.6vw,34px); padding:4px 0; }
+  .slogan-bar { height:2px; }
+  h1 { font-size:clamp(26px,2.8vw,34px); margin:0 10px 12px; }
+  .nav { padding:0 clamp(16px,3vw,48px) 10px; font-size:clamp(15px,1.4vw,17px); gap:16px; }
+  .nav .active::after { width:7px; height:7px; bottom:-7px; }
+  .main { min-height:0; padding:0 clamp(16px,3vw,48px) 10px; gap:clamp(16px,2.2vw,32px); }
+  .side { gap:12px; }
+  .order-btn, .music-btn { height:clamp(44px,4vw,52px); font-size:clamp(16px,1.3vw,18px); }
+  .card.dy { min-height:130px; }
+  .card.dy .dy-title { font-size:clamp(20px,1.8vw,26px); }
+  .card.dy .dy-id { font-size:clamp(14px,1.1vw,16px); }
+  .bottom { margin-top:0; padding:8px clamp(16px,3vw,48px) 12px; }
+  .bottom .brand { font-size:15px; letter-spacing:1px; }
 }
 
-async function readJson(response, label) {
-  const text = await response.text();
+/* ===== 超大屏（2K/4K 显示器，宽 2200px 以上）：字号与间距整体放大 ===== */
+@media (min-width: 2200px){
+  .mission { font-size:20px; padding-top:26px; }
+  .topbar { padding:26px 96px; }
+  .logo { font-size:56px; }
+  .consult { padding:14px 36px; font-size:22px; border-width:3px; }
+  .slogan-wrap { margin:10px 96px 26px; }
+  .slogan-bar { height:5px; }
+  .slogan { font-size:88px; letter-spacing:26px; padding:16px 0 12px; }
+  h1 { font-size:80px; margin:0 10px 38px; }
+  .nav { padding:0 96px 30px; font-size:34px; gap:40px; }
+  .nav .active::after { width:14px; height:14px; bottom:-14px; }
+  .main { gap:80px; padding:0 96px 32px; grid-template-columns:minmax(0,1.4fr) minmax(520px,1fr); }
+  .side { gap:34px; }
+  .order-btn, .music-btn { height:100px; font-size:34px; letter-spacing:4px; }
+  .card { border-radius:30px; }
+  .card.dy { min-height:300px; }
+  .card.dy .dy-title { font-size:56px; }
+  .card.dy .dy-id { font-size:30px; }
+  .banner, .banner img { border-radius:34px; }
+  .bottom { padding:26px 96px 34px; }
+  .bottom .brand { font-size:30px; letter-spacing:5px; }
+}
+</style>
+</head>
+<body>
 
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(
-      `${label}：服务器没有返回有效 JSON（HTTP ${response.status}）`
-    );
-  }
+<div class="mission">做人人都能买得起的好衣服</div>
+
+<div class="topbar">
+  <div class="logo">PINNACLE</div>
+  <div class="top-right">
+    <button class="consult" onclick="openWx()">↻ 在线咨询</button>
+  </div>
+</div>
+
+<div class="slogan-wrap">
+  <div class="slogan-bar"></div>
+  <div class="slogan" onclick="sloganTap()">人民万岁</div>
+  <div class="slogan-bar"></div>
+</div>
+
+<h1>PINNACLE官方网站</h1>
+
+<div class="nav">
+  <a class="active" href="index.html">首页</a>
+  <a class="item">PINNACLE商城</a>
+  <a class="item"><span class="nav-en">PINNACLE</span><span>正品</span></a>
+</div>
+
+<div class="main">
+  <div class="banner">
+    <img id="bannerImg" src="file_00000000ff388243b1b849e7db28ddab.png" alt="宣传图">
+  </div>
+
+  <div class="side">
+    <button class="order-btn" onclick="openWx()">自助下单</button>
+
+    <div class="cards">
+      <a class="card dy" href="https://v.douyin.com/bPiMZNcSTog/" target="_blank" rel="noopener">
+        <div class="dy-title">官方账号</div>
+        <div class="dy-id">抖音：SE8F</div>
+      </a>
+    </div>
+
+    <button class="music-btn" onclick="toggleMusic()">🎵 音乐</button>
+  </div>
+</div>
+
+<div class="bottom">
+  <span class="brand" onclick="eggTap()">PINNACLE服饰</span>
+</div>
+
+<div id="wxpop" onclick="closeWx(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <img src="mmqrcode1797048842363.png" alt="微信二维码">
+    <div class="wxid">微信号：FYG_886</div>
+    <div class="tip">长按二维码识别添加好友</div>
+    <button class="close" onclick="closeWx()">关闭</button>
+  </div>
+</div>
+
+<div id="eggpov" onclick="closeEgg(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <video id="eggvid" src="mmexport1795950766348.mp4" controls playsinline loop></video>
+    <button class="close" onclick="closeEgg()">关闭</button>
+  </div>
+</div>
+
+<div id="photo" onclick="closePhoto(event)">
+  <div class="stage">
+    <button class="close" onclick="closePhoto()">✕</button>
+    <img id="photoImg" src="1797074331328.png" alt="图片">
+    <div class="count" id="photoCount">1 / 2</div>
+  </div>
+</div>
+
+<audio id="bgm" loop preload="auto" playsinline webkit-playsinline>
+  <source src="./music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="galleryMusic" loop preload="auto" playsinline webkit-playsinline>
+  <source src="./VIDEO1797075372781.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+function openWx(){ document.getElementById('wxpop').style.display='flex'; }
+function closeWx(e){ if(e && e.target!==document.getElementById('wxpop')) return; document.getElementById('wxpop').style.display='none'; }
+
+var eggLast=0;
+function eggTap(){ var now=Date.now(); if(now-eggLast<300){ openEgg(); } eggLast=now; }
+function openEgg(){ document.getElementById('eggpov').style.display='flex'; document.getElementById('eggvid').play(); }
+function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
+
+/* 首页横幅：六张新宣传图，每 3 秒自动换一张，也可手指左右滑动 */
+var bannerPhotos = [
+  "file_00000000ff388243b1b849e7db28ddab.png",
+  "file_00000000391c821093462c9f4206f25c.png",
+  "file_000000007bb88243a959b2b6d0d4ac4d.png",
+  "file_00000000e97c82108f0f92edb247b520.png",
+  "file_00000000ea48821094cf634aad9ca9d3.png",
+  "file_00000000f58c81f4b7526b8343ed9eb7.png"
+];
+var bannerIdx = 0;
+var bannerTimer = null;
+var bannerImg = document.getElementById('bannerImg');
+
+function showBanner(i){
+  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
+  bannerImg.src = bannerPhotos[bannerIdx];
+}
+function startBannerTimer(){
+  stopBannerTimer();
+  bannerTimer = setInterval(function(){ showBanner(bannerIdx + 1); }, 3000);
+}
+function stopBannerTimer(){
+  if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
 }
 
-function rsaEncryptUnicodeLong(publicKeyBase64, plainText) {
-  const key = crypto.createPublicKey({
-    key: Buffer.from(publicKeyBase64, 'base64'),
-    format: 'der',
-    type: 'spki',
-  });
-
-  const modulusBytes = key.asymmetricKeyDetails?.modulusLength
-    ? key.asymmetricKeyDetails.modulusLength / 8
-    : 0;
-
-  if (!modulusBytes) {
-    throw new Error('无法读取 RSA 公钥长度');
+var bTouchX = 0;
+bannerImg.addEventListener('touchstart', function(e){
+  bTouchX = e.touches[0].clientX;
+}, {passive:true});
+bannerImg.addEventListener('touchend', function(e){
+  var dx = e.changedTouches[0].clientX - bTouchX;
+  if(Math.abs(dx) > 30){
+    if(dx < 0){ showBanner(bannerIdx + 1); } else { showBanner(bannerIdx - 1); }
+    startBannerTimer();
   }
+}, {passive:true});
+startBannerTimer();
 
-  const maxChunkBytes = modulusBytes - 11;
+/* 人民万岁弹窗：保持原来的两张图和原来的逻辑，不改 */
+var photos = ["1797074331328.png", "1796890326290.jpg"];
+var photoIdx = 0;
+var slideTimer = null;
 
-  const input = Buffer.from(plainText, 'utf8');
-  const chunks = [];
-
-  for (
-    let offset = 0;
-    offset < input.length;
-    offset += maxChunkBytes
-  ) {
-    chunks.push(
-      crypto.publicEncrypt(
-        {
-          key,
-          padding: crypto.constants.RSA_PKCS1_PADDING,
-        },
-        input.subarray(offset, offset + maxChunkBytes)
-      )
-    );
-  }
-
-  return Buffer.concat(chunks).toString('base64');
+function startAutoSlide(){
+  stopAutoSlide();
+  slideTimer = setInterval(function(){
+    showPhoto(photoIdx + 1);
+  }, 1000);
+}
+function stopAutoSlide(){
+  if(slideTimer){ clearInterval(slideTimer); slideTimer = null; }
+}
+function openPhoto(){
+  document.getElementById('photo').style.display='flex';
+  showPhoto(0);
+  startAutoSlide();
+  if(!bgm.paused){ bgm.pause(); }
+  var gm=document.getElementById('galleryMusic');
+  gm.currentTime=0;
+  gm.play().catch(function(){});
+}
+function showPhoto(i){
+  photoIdx = (i + photos.length) % photos.length;
+  document.getElementById('photoImg').src = photos[photoIdx];
+  document.getElementById('photoCount').textContent = (photoIdx + 1) + ' / ' + photos.length;
+}
+function closePhoto(e){
+  if(e && e.target!==document.getElementById('photo')) return;
+  stopAutoSlide();
+  document.getElementById('photo').style.display='none';
+  var gm=document.getElementById('galleryMusic');
+  gm.pause(); gm.currentTime=0;
 }
 
-function buildEncrypted(publicKeyBase64, username, password) {
-  const passwordMd5 = crypto
-    .createHash('md5')
-    .update(password, 'utf8')
-    .digest('hex');
+var sloganLast=0;
+function sloganTap(){ var now=Date.now(); if(now-sloganLast<300){ openPhoto(); } sloganLast=now; }
 
-  const weakPassword = !/^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{8,20}$/.test(
-    password
-  );
-
-  const plain = JSON.stringify({
-    userIdentity: username,
-    resetFlag: weakPassword,
-    encryptedPwd: passwordMd5,
-  });
-
-  return rsaEncryptUnicodeLong(
-    publicKeyBase64,
-    plain
-  );
+var bgm=document.getElementById('bgm');
+var bgmWanted=false;
+function toggleMusic(){
+  if(bgm.paused){ bgmWanted=true; bgm.play().catch(function(){}); }
+  else{ bgmWanted=false; bgm.pause(); }
 }
+bgm.addEventListener('playing', function(){ bgmWanted=true; });
+bgm.addEventListener('stalled', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('waiting', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('ended', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+</script>
 
-async function askForCaptcha(imagePath) {
-  const rl = readline.createInterface({
-    input: stdin,
-    output: stdout,
-  });
-
-  try {
-    const answer = await rl.question(
-      `请打开验证码图片并手动输入验证码：\n` +
-      `图片路径：${imagePath}\n验证码：`
-    );
-
-    return answer.trim();
-  } finally {
-    rl.close();
-  }
-}
-async function main() {
-  if (!USER || !PWD) {
-    throw new Error(
-      '请先设置环境变量 BJT_USER 和 BJT_PASSWORD，' +
-      '不要把真实密码写进代码。'
-    );
-  }
-
-  const now = Date.now();
-
-  const bizUrl =
-    `${HOSTS.recept}/matter/reception?t=${now}&t=${now}` +
-    '&bizMode=normal&endpoint=online&matterId=11102742002324' +
-    '&matterType=union&openRouteEnvFlag=prod&useDetailNew=true' +
-    '&guc-accountType=person&guc-endpoint=C&guc-platform=pc';
-
-  // 1. 获取业务入口
-  const step1 = await request(bizUrl, {
-    referer: REF.accept,
-  });
-
-  const data1 = await readJson(
-    step1.response,
-    '获取业务入口失败'
-  );
-
-  const goUrl = data1.data;
-
-  if (data1.errorCode !== '401' || !goUrl) {
-    throw new Error(
-      `业务入口返回异常：${JSON.stringify(data1).slice(0, 240)}`
-    );
-  }
-
-  log('[1] 已取得登录跳转地址');
-
-  // 2. 访问登录跳转地址
-  const step2 = await request(goUrl, {
-    referer: bizUrl,
-    accept: '*/*',
-    redirectFollow: 5,
-  });
-
-  log(
-    '[2] 登录跳转链：',
-    step2.chain.map(x => x.status).join(' -> ')
-  );
-
-  // 3. 获取客户端信息
-  const clientUrl =
-    `${HOSTS.bjt}/inner/client/getClientInfo?r=${Date.now()}`;
-
-  const step3 = await request(clientUrl, {
-    referer: REF.transfer,
-  });
-
-  const data3 = await readJson(
-    step3.response,
-    '获取客户端信息失败'
-  );
-
-  if (!data3.data || data3.meta?.code !== '0') {
-    throw new Error(
-      `客户端信息异常：${JSON.stringify(data3).slice(0, 240)}`
-    );
-  }
-
-  const {
-    pubKey,
-    clientId,
-    state,
-    bizType,
-  } = data3.data;
-
-  if (!pubKey || !clientId || !state || !bizType) {
-    throw new Error('服务器返回的登录参数不完整');
-  }
-
-  log('[3] 已取得登录参数');
-
-  // 4. 加密密码
-  const encryptData = buildEncrypted(
-    pubKey,
-    USER,
-    PWD
-  );
-
-  // 5. 获取验证码并由用户手动输入
-  let loginSucceeded = false;
-  let finalMessage = '';
-
-  for (
-    let attempt = 1;
-    attempt <= 3 && !loginSucceeded;
-    attempt++
-  ) {
-    const captchaResponse = await request(
-      `${HOSTS.bjt}/common/generateCaptcha?r=${Date.now()}`,
-      {
-        referer: REF.login,
-        accept:
-          'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-      }
-    );
-
-    if (!captchaResponse.response.ok) {
-      throw new Error(
-        `获取验证码失败：HTTP ${captchaResponse.response.status}`
-      );
-    }
-
-    const imageBuffer = Buffer.from(
-      await captchaResponse.response.arrayBuffer()
-    );
-
-    if (imageBuffer.length < 100) {
-      throw new Error('验证码图片内容异常');
-    }
-
-    const imagePath = path.join(
-      os.tmpdir(),
-      `bjt_captcha_${Date.now()}_${attempt}.jpg`
-    );
-
-    await fs.writeFile(imagePath, imageBuffer);
-
-    try {
-      const captcha = await askForCaptcha(imagePath);
-
-      if (!/^[0-9a-zA-Z]{4}$/.test(captcha)) {
-        log('验证码格式不正确，请重新获取。');
-        continue;
-      }
-
-      const loginResponse = await request(
-        `${HOSTS.bjt}/inner/login/doUserLoginByPwd`,
-        {
-          method: 'POST',
-          form: {
-            encryptData,
-            captcha,
-          },
-          referer: REF.login,
-        }
-      );
-
-      const loginData = await readJson(
-        loginResponse.response,
-        '登录接口返回异常'
-      );
-
-      const meta = loginData.meta || {};
-
-      finalMessage =
-        `${meta.code ?? '未知'}：${meta.message ?? '无说明'}`;
-
-      if (meta.code === '0') {
-        loginSucceeded = true;
-        log('[5] 登录接口返回成功');
-      } else {
-        log(
-          `[5] 第 ${attempt} 次登录未成功：${finalMessage}`
-        );
-
-        if (!/(验证码|图形|验证|6113|5000)/.test(finalMessage)) {
-          break;
-        }
-      }
-    } finally {
-      await fs.rm(imagePath, { force: true }).catch(() => {});
-    }
-  }
-
-  if (!loginSucceeded) {
-    throw new Error(
-      `登录未成功：${finalMessage || '请检查账号、密码或验证码'}`
-    );
-  }
-
-  // 6. 获取授权回跳地址
-  const redirectResponse = await request(
-    `${HOSTS.bjt}/inner/info/getRedirectUri?${Date.now()}`,
-    {
-      method: 'POST',
-      form: {
-        clientId,
-        state,
-        bizType,
-        authCode: 'login',
-      },
-      referer: REF.login,
-    }
-  );
-
-  const redirectData = await readJson(
-    redirectResponse.response,
-    '获取登录回跳地址失败'
-  );
-
-  const homeUrl = redirectData.data?.homePageUrl;
-
-  if (!homeUrl) {
-    throw new Error(
-      `服务器未返回 homePageUrl：` +
-      `${JSON.stringify(redirectData).slice(0, 240)}`
-    );
-  }
-
-  log(
-    '[6] 授权信息：',
-    redirectData.data.redirectText || '',
-    '认证等级：',
-    redirectData.data.certLevel ?? '未知'
-  );
-
-  // 7. 跟随回跳
-  const finalResponse = await request(homeUrl, {
-    referer: REF.login,
-    accept:
-      'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-    redirectFollow: 8,
-  });
-
-  for (const item of finalResponse.chain) {
-    log(
-      '[跳转]',
-      item.status,
-      new URL(item.url).hostname,
-      item.location
-        ? `-> ${new URL(item.location, item.url).hostname}`
-        : ''
-    );
-  }
-
-  log(
-    '[7] 最终 HTTP 状态：',
-    finalResponse.response.status
-  );
-
-  log(
-    '[7] 最终域名：',
-    new URL(finalResponse.finalUrl).hostname
-  );
-
-  if (COOKIE_MODE) {
-    stdout.write(
-      `${JSON.stringify(jar.toObject())}\n`
-    );
-  } else {
-    log('登录流程结束。Cookie 未输出。');
-
-    log(
-      '已获取的 Cookie 名称：\n' +
-      jar.names().join('\n')
-    );
-  }
-}
-
-main().catch(error => {
-  console.error('\n登录流程失败：', error.message);
-  process.exitCode = 1;
-});
+</body>
+</html>
