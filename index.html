@@ -2,378 +2,450 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>模拟来电</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>来电模拟</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background:#000; color:#fff; overflow:hidden;
-    height:100vh; width:100vw;
-    user-select:none;
-  }
-
-  /* ═══════════ 手机主屏幕 ═══════════ */
-  #home {
-    height:100%; display:flex; flex-direction:column;
-    background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
-    position:relative; z-index:1;
-  }
-  .status-bar {
-    display:flex; justify-content:space-between; align-items:center;
-    padding:12px 20px 8px; font-size:14px; font-weight:600;
-  }
-  .status-bar .right { display:flex; gap:6px; align-items:center; }
-  
-  .clock {
-    text-align:center; margin-top:60px;
-  }
-  .clock .time { font-size:68px; font-weight:200; letter-spacing:2px; }
-  .clock .date { font-size:17px; color:rgba(255,255,255,.7); margin-top:4px; }
-
-  .apps {
-    flex:1; display:grid; grid-template-columns:repeat(4,1fr);
-    gap:24px 12px; padding:40px 20px; align-content:start;
-  }
-  .app { text-align:center; cursor:pointer; }
-  .app .icon {
-    width:60px; height:60px; border-radius:14px; margin:0 auto 6px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:28px; box-shadow:0 4px 12px rgba(0,0,0,.3);
-  }
-  .app .name { font-size:11px; color:rgba(255,255,255,.85); }
-  
-  .phone-icon { background:linear-gradient(135deg,#4cd964,#2bb04a); }
-  .msg-icon { background:linear-gradient(135deg,#5ac8fa,#0a84ff); }
-  .cam-icon { background:linear-gradient(135deg,#8e8e93,#636366); }
-  .set-icon { background:linear-gradient(135deg,#a0a0a5,#7c7c80); }
-
-  .home-bar {
-    height:5px; width:130px; background:rgba(255,255,255,.4);
-    border-radius:3px; margin:0 auto 8px;
-  }
-
-  /* ═══════════ 来电界面 ═══════════ */
-  #incoming {
-    position:fixed; inset:0; z-index:100;
-    background:linear-gradient(180deg,rgba(20,20,30,.98),rgba(10,10,18,.99));
-    display:none; flex-direction:column; align-items:center;
-    backdrop-filter:blur(30px);
-    animation:slideIn .4s cubic-bezier(.2,.9,.3,1);
-  }
-  #incoming.show { display:flex; }
-  @keyframes slideIn { from{transform:translateY(-100%)} to{transform:none} }
-
-  .call-top { margin-top:70px; text-align:center; }
-  .call-status { font-size:15px; color:rgba(255,255,255,.6); letter-spacing:1px; }
-  
-  .avatar {
-    width:96px; height:96px; border-radius:50%; margin:24px auto 16px;
-    background:linear-gradient(135deg,#e94560,#c73652);
-    display:flex; align-items:center; justify-content:center;
-    font-size:40px; font-weight:300;
-    box-shadow:0 8px 32px rgba(233,69,96,.35);
-    animation:pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%,100%{transform:scale(1);box-shadow:0 8px 32px rgba(233,69,96,.35)}
-    50%{transform:scale(1.04);box-shadow:0 8px 48px rgba(233,69,96,.55)}
-  }
-  
-  .caller-name { font-size:30px; font-weight:400; text-align:center; }
-  .caller-num { font-size:16px; color:rgba(255,255,255,.5); margin-top:8px; text-align:center; }
-
-  /* 来电波纹 */
-  .rings {
-    position:absolute; top:130px; left:50%; transform:translateX(-50%);
-    width:96px; height:96px; pointer-events:none;
-  }
-  .ring {
-    position:absolute; inset:0; border-radius:50%;
-    border:2px solid rgba(233,69,96,.4);
-    animation:ring 2s ease-out infinite;
-  }
-  .ring:nth-child(2){ animation-delay:.6s; }
-  .ring:nth-child(3){ animation-delay:1.2s; }
-  @keyframes ring {
-    from{transform:scale(1);opacity:1}
-    to{transform:scale(2.2);opacity:0}
-  }
-
-  /* 接听/挂断滑块 */
-  .slide-area {
-    margin-top:auto; margin-bottom:50px; width:100%;
-    padding:0 30px; text-align:center;
-  }
-  .slide-hint { font-size:14px; color:rgba(255,255,255,.5); margin-bottom:16px; }
-  
-  .slide-track {
-    position:relative; height:70px; border-radius:35px;
-    background:rgba(255,255,255,.08); overflow:hidden;
-  }
-  .slide-fill {
-    position:absolute; inset:0; background:rgba(76,217,100,.15);
-    transform:scaleX(0); transform-origin:left;
-  }
-  .slide-thumb {
-    position:absolute; left:5px; top:5px;
-    width:60px; height:60px; border-radius:50%;
-    background:linear-gradient(135deg,#4cd964,#2bb04a);
-    display:flex; align-items:center; justify-content:center;
-    font-size:26px; cursor:grab; touch-action:none;
-    box-shadow:0 4px 16px rgba(0,0,0,.4);
-    transition:transform .15s;
-  }
-  .slide-thumb:active { cursor:grabbing; transform:scale(1.08); }
-  .slide-label {
-    position:absolute; right:24px; top:50%; transform:translateY(-50%);
-    font-size:15px; color:rgba(255,255,255,.6); pointer-events:none;
-  }
-
-  /* ═══════════ 通话中 ═══════════ */
-  #calling {
-    position:fixed; inset:0; z-index:101;
-    background:linear-gradient(180deg,#1a1a2e,#0f0f1a);
-    display:none; flex-direction:column; align-items:center;
-  }
-  #calling.show { display:flex; }
-  
-  .call-timer {
-    margin-top:80px; font-size:20px; font-weight:300;
-    color:rgba(255,255,255,.8); letter-spacing:2px;
-    font-variant-numeric:tabular-nums;
-  }
-  .call-state { font-size:14px; color:rgba(255,255,255,.4); margin-top:8px; }
-  
-  .wave-container {
-    margin:40px auto; display:flex; gap:4px; height:40px; align-items:center;
-  }
-  .wave {
-    width:3px; background:#4cd964; border-radius:2px;
-    animation:wave 1s ease-in-out infinite;
-  }
-  @keyframes wave {
-    0%,100%{height:8px;opacity:.4}
-    50%{height:32px;opacity:1}
-  }
-
-  .call-controls {
-    margin-top:auto; margin-bottom:50px;
-    display:flex; gap:40px; align-items:center;
-  }
-  .ctrl-btn {
-    width:68px; height:68px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-size:26px; cursor:pointer; transition:.2s;
-    border:none; color:#fff;
-  }
-  .ctrl-btn:active { transform:scale(.92); }
-  .ctrl-mute { background:rgba(255,255,255,.12); }
-  .ctrl-mute.on { background:#fff; color:#000; }
-  .ctrl-speaker { background:rgba(255,255,255,.12); }
-  .ctrl-speaker.on { background:#fff; color:#000; }
-  .ctrl-hangup { 
-    background:linear-gradient(135deg,#ff3b30,#d70015);
-    width:76px; height:76px; font-size:30px;
-    box-shadow:0 6px 24px rgba(255,59,48,.4);
-  }
-
-  /* ═══════════ 通话记录弹出 ═══════════ */
-  #toast {
-    position:fixed; top:60px; left:50%; transform:translateX(-50%) translateY(-100px);
-    background:rgba(40,40,50,.95); backdrop-filter:blur(20px);
-    padding:14px 24px; border-radius:16px; z-index:200;
-    display:flex; align-items:center; gap:12px;
-    box-shadow:0 8px 32px rgba(0,0,0,.5);
-    transition:transform .4s cubic-bezier(.2,.9,.3,1);
-    max-width:90vw;
-  }
-  #toast.show { transform:translateX(-50%) translateY(0); }
-  #toast .t-icon { font-size:22px; }
-  #toast .t-body { font-size:14px; }
-  #toast .t-sub { font-size:12px; color:rgba(255,255,255,.5); margin-top:2px; }
-
-  /* ═══════════ 拨号盘 ═══════════ */
-  #dialer {
-    position:fixed; inset:0; z-index:50;
-    background:linear-gradient(180deg,#1a1a2e,#0f0f1a);
-    display:none; flex-direction:column;
-  }
-  #dialer.show { display:flex; }
-  
-  .dial-display {
-    text-align:center; padding:40px 20px 20px;
-    font-size:36px; font-weight:300; letter-spacing:3px;
-    min-height:100px; word-break:break-all;
-  }
-  .dial-grid {
-    flex:1; display:grid; grid-template-columns:repeat(3,1fr);
-    gap:16px; padding:20px 40px; align-content:center;
-  }
-  .dial-key {
-    aspect-ratio:1; border-radius:50%; background:rgba(255,255,255,.08);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-size:30px; font-weight:300; cursor:pointer; transition:.15s;
-    border:none; color:#fff;
-  }
-  .dial-key:active { background:rgba(255,255,255,.2); transform:scale(.95); }
-  .dial-key small { font-size:9px; color:rgba(255,255,255,.5); letter-spacing:2px; margin-top:2px; }
-  .dial-call { background:linear-gradient(135deg,#4cd964,#2bb04a); font-size:28px; }
-  .dial-del { background:transparent; font-size:22px; color:rgba(255,255,255,.6); }
-  
-  .dial-bottom { padding:20px; text-align:center; }
-  .dial-back { 
-    background:none; border:none; color:#4cd964; 
-    font-size:16px; padding:12px 24px; cursor:pointer;
-  }
-
-  /* 振动动画 */
-  @keyframes vibrate {
-    0%,100%{transform:translateX(0)}
-    10%,30%,50%,70%,90%{transform:translateX(-2px)}
-    20%,40%,60%,80%{transform:translateX(2px)}
-  }
-  .vibrating { animation:vibrate .5s ease-in-out; }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#000;color:#fff;position:relative
+}
+/* ============ 主屏/拨号盘 ============ */
+#dialer{height:100%;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#111118 0%,#05050a 100%)}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+  padding:14px 24px calc(6px + env(safe-area-inset-top));font-size:14px;font-weight:600}
+.topbar .bat{display:flex;align-items:center;gap:4px}
+.num-display{
+  text-align:center;padding:24px 20px 12px;min-height:108px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:42px;font-weight:300;letter-spacing:2px;word-break:break-all;
+  font-variant-numeric:tabular-nums
+}
+.num-display .ph{color:rgba(255,255,255,.25);font-size:30px}
+.contact-hint{
+  text-align:center;font-size:14px;color:#4cd964;min-height:22px;
+  transition:.2s;letter-spacing:.5px
+}
+.pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px 26px;padding:14px 52px;align-content:center;max-width:420px;margin:0 auto;width:100%}
+.key{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:34px;font-weight:300;cursor:pointer;transition:.12s;border:none;color:#fff}
+.key:active{background:rgba(255,255,255,.28);transform:scale(.94)}
+.key small{font-size:9px;letter-spacing:3px;color:rgba(255,255,255,.55);margin-top:1px;height:10px}
+.key.blank{background:transparent}
+.bottom-row{display:flex;align-items:center;justify-content:center;
+  gap:40px;padding:22px 0 calc(20px + env(safe-area-inset-bottom))}
+.act-btn{width:70px;height:70px;border-radius:50%;border:none;background:transparent;
+  color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.act-btn:active{transform:scale(.9)}
+.call-btn{width:70px;height:70px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:32px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 20px rgba(43,176,74,.5);transition:.15s}
+.call-btn:active{transform:scale(.92)}
+.call-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.del-btn{visibility:hidden}
+.del-btn.show{visibility:visible}
+.home-ind{height:5px;width:120px;background:rgba(255,255,255,.35);border-radius:3px;margin:0 auto 8px}
+/* ============ 来电全屏界面 ============ */
+.overlay{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center}
+.overlay.show{display:flex}
+#incoming{background:linear-gradient(180deg,#1c1c28 0%,#0a0a14 100%);animation:oc .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes oc{from{transform:translateY(-100%)}to{transform:none}}
+.inc-tag{margin-top:calc(56px + env(safe-area-inset-top));font-size:15px;
+  color:rgba(255,255,255,.55);letter-spacing:1px}
+.av-wrap{position:relative;margin-top:34px;width:110px;height:110px}
+.av{width:110px;height:110px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:44px;font-weight:300;color:#fff;position:relative;z-index:2;
+  box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.av.vibrate{animation:vib .12s linear infinite}
+@keyframes vib{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.ripple{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(233,69,96,.5);
+  animation:rip 1.8s ease-out infinite;opacity:0}
+.ripple:nth-child(2){animation-delay:.6s}
+.ripple:nth-child(3){animation-delay:1.2s}
+@keyframes rip{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+.inc-name{font-size:32px;font-weight:400;margin-top:26px}
+.inc-num{font-size:17px;color:rgba(255,255,255,.55);margin-top:8px;letter-spacing:.5px}
+.slide-area{margin-top:auto;margin-bottom:calc(48px + env(safe-area-inset-bottom));width:100%;padding:0 28px}
+.slide-tip{font-size:13px;color:rgba(255,255,255,.45);text-align:center;margin-bottom:14px}
+.track{position:relative;height:66px;border-radius:33px;background:rgba(255,255,255,.1);overflow:hidden;
+  display:flex;align-items:center}
+.track .fill{position:absolute;inset:0;background:rgba(91,227,111,.2);transform-origin:left;transform:scaleX(0)}
+.track .lbl{position:absolute;right:22px;font-size:15px;color:rgba(255,255,255,.6);pointer-events:none}
+.thumb{position:absolute;left:6px;width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,#5be36f,#2bb04a);display:flex;align-items:center;
+  justify-content:center;font-size:24px;cursor:grab;touch-action:none;z-index:3;
+  box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.thumb.dragging{cursor:grabbing}
+.reject-line{position:absolute;left:22px;font-size:15px;color:#ff453a;pointer-events:none;z-index:1}
+/* ============ 通话中界面 ============ */
+#calling{background:linear-gradient(180deg,#1a1a26,#08080f);animation:oc .4s}
+.call-av{width:96px;height:96px;border-radius:50%;margin-top:calc(64px + env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:300;
+  box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.call-name{font-size:24px;font-weight:400;margin-top:18px}
+.call-time{font-size:19px;font-weight:300;color:rgba(255,255,255,.85);margin-top:10px;
+  font-variant-numeric:tabular-nums;letter-spacing:2px}
+.wave{display:flex;gap:5px;height:30px;align-items:center;margin-top:24px}
+.wave i{display:block;width:4px;height:8px;border-radius:2px;background:rgba(255,255,255,.5);
+  animation:wd 1s ease-in-out infinite}
+.wave.muted i{animation:none;height:6px;background:rgba(255,255,255,.25)}
+@keyframes wd{0%,100%{height:8px;opacity:.5}50%{height:26px;opacity:1}}
+.controls{margin-top:auto;margin-bottom:calc(40px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:repeat(3,1fr);gap:34px;padding:0 48px;width:100%;max-width:460px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ctl .cbtn{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;border:none;color:#fff;transition:.15s}
+.ctl .cbtn.on{background:#fff;color:#000}
+.ctl .cbtn:active{transform:scale(.92)}
+.ctl small{font-size:13px;color:rgba(255,255,255,.6)}
+.end-btn{grid-column:2;background:linear-gradient(135deg,#ff453a,#d70015)!important;font-size:30px;
+  box-shadow:0 6px 22px rgba(255,69,58,.45)}
+/* ============ Toast ============ */
+#toast{position:fixed;top:calc(44px + env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%) translateY(-160px);background:rgba(30,30,40,.92);
+  backdrop-filter:blur(20px);padding:13px 20px;border-radius:18px;z-index:200;
+  display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.6);
+  transition:transform .45s cubic-bezier(.2,.9,.3,1);max-width:88vw}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast .ti{font-size:22px}
+#toast .tt{font-size:14px;font-weight:600}
+#toast .ts{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px}
 </style>
 </head>
 <body>
 
-<!-- ═══════ 主屏幕 ═══════ -->
-<div id="home">
-  <div class="status-bar">
-    <span id="sb-time">9:41</span>
-    <div class="right">
-      <span></span><span></span>
-    </div>
-  </div>
-  
-  <div class="clock">
-    <div class="time" id="clk-time">9:41</div>
-    <div class="date" id="clk-date">12月13日 星期日</div>
-  </div>
-  
-  <div class="apps">
-    <div class="app" onclick="openDialer()">
-      <div class="icon phone-icon"></div>
-      <div class="name">电话</div>
-    </div>
-    <div class="app">
-      <div class="icon msg-icon"></div>
-      <div class="name">信息</div>
-    </div>
-    <div class="app">
-      <div class="icon cam-icon"></div>
-      <div class="name">相机</div>
-    </div>
-    <div class="app">
-      <div class="icon set-icon">️</div>
-      <div class="name">设置</div>
-    </div>
-  </div>
-  
-  <div class="home-bar"></div>
-</div>
-
-<!-- ═══════ 来电界面 ═══════ -->
-<div id="incoming">
-  <div class="call-top">
-    <div class="call-status" id="inc-status">来电</div>
-  </div>
-  
-  <div class="rings">
-    <div class="ring"></div>
-    <div class="ring"></div>
-    <div class="ring"></div>
-  </div>
-  <div class="avatar" id="inc-avatar">王</div>
-  
-  <div class="caller-name" id="inc-name">王若寒</div>
-  <div class="caller-num" id="inc-num">138****5678</div>
-  
-  <div class="slide-area">
-    <div class="slide-hint">向右滑动接听</div>
-    <div class="slide-track" id="slide-track">
-      <div class="slide-fill" id="slide-fill"></div>
-      <div class="slide-label">接听</div>
-      <div class="slide-thumb" id="slide-thumb"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════ 通话中 ═══════ -->
-<div id="calling">
-  <div class="avatar" id="call-avatar" style="animation:none;margin-top:60px">王</div>
-  <div class="caller-name" id="call-name" style="margin-top:16px">王若寒</div>
-  <div class="call-timer" id="call-timer">00:00</div>
-  <div class="call-state" id="call-state">正在通话…</div>
-  
-  <div class="wave-container" id="wave-box"></div>
-  
-  <div class="call-controls">
-    <button class="ctrl-btn ctrl-mute" id="btn-mute" onclick="toggleMute()"></button>
-    <button class="ctrl-btn ctrl-hangup" onclick="hangup()"></button>
-    <button class="ctrl-btn ctrl-speaker" id="btn-spk" onclick="toggleSpeaker()"></button>
-  </div>
-</div>
-
-<!-- ═══════ 拨号盘 ═══════ -->
+<!-- 拨号盘 -->
 <div id="dialer">
-  <div class="dial-display" id="dial-num"></div>
-  <div class="dial-grid" id="dial-grid"></div>
-  <div class="dial-bottom">
-    <button class="dial-back" onclick="closeDialer()">← 返回主屏幕</button>
+  <div class="topbar">
+    <span id="top-time">23:27</span>
+    <div class="bat"><span id="top-sig">5G</span><span>📶</span><span id="top-bat">85%</span></div>
+  </div>
+  <div class="num-display" id="disp"><span class="ph">输入号码</span></div>
+  <div class="contact-hint" id="hint"></div>
+  <div class="pad" id="pad"></div>
+  <div class="bottom-row">
+    <button class="act-btn" style="visibility:hidden">➕</button>
+    <button class="call-btn" id="callBtn" onclick="doCall()" disabled>📞</button>
+    <button class="act-btn del-btn" id="delBtn" onclick="delNum()">⌫</button>
+  </div>
+  <div class="home-ind"></div>
+</div>
+
+<!-- 来电 -->
+<div id="incoming" class="overlay">
+  <div class="inc-tag" id="incTag">移动 · 0:00 来电</div>
+  <div class="av-wrap">
+    <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+    <div class="av vibrate" id="incAv">📞</div>
+  </div>
+  <div class="inc-name" id="incName">未知号码</div>
+  <div class="inc-num" id="incNum"></div>
+  <div class="slide-area">
+    <div class="slide-tip">滑动接听</div>
+    <div class="track" id="track">
+      <div class="fill" id="fill"></div>
+      <div class="reject-line">拒接</div>
+      <div class="lbl">接听 ›</div>
+      <div class="thumb" id="thumb">📞</div>
+    </div>
   </div>
 </div>
 
-<!-- ═══════ 通知 ═══════ -->
-<div id="toast">
-  <div class="t-icon" id="toast-icon"></div>
-  <div>
-    <div class="t-body" id="toast-title">未接来电</div>
-    <div class="t-sub" id="toast-sub">王若寒</div>
+<!-- 通话中 -->
+<div id="calling" class="overlay">
+  <div class="call-av" id="callAv">📞</div>
+  <div class="call-name" id="callName">通话中</div>
+  <div class="call-time" id="callTime">00:00</div>
+  <div class="wave" id="wave"></div>
+  <div class="controls">
+    <div class="ctl"><button class="cbtn" id="muteBtn" onclick="toggle('mute')">🎙️</button><small>静音</small></div>
+    <div class="ctl"><button class="cbtn" onclick="toggle('key')">🔢</button><small>键盘</small></div>
+    <div class="ctl"><button class="cbtn" id="spkBtn" onclick="toggle('spk')">🔊</button><small>免提</small></div>
+    <div class="ctl"><button class="cbtn" id="addBtn" onclick="toggle('add')">➕</button><small>添加</small></div>
+    <div class="ctl"><button class="cbtn end-btn" onclick="hangup()">📞</button></div>
+    <div class="ctl"><button class="cbtn" id="holdBtn" onclick="toggle('hold')">⏸️</button><small>保留</small></div>
   </div>
+</div>
+
+<div id="toast">
+  <div class="ti" id="toastIco">📵</div>
+  <div><div class="tt" id="toastT">未接来电</div><div class="ts" id="toastS"></div></div>
 </div>
 
 <script>
-// ═══════════════════════════════════════════
-//  配置
-// ═══════════════════════════════════════════
-const CONTACTS = [
-  { name:'王若寒', num:'138****5678', avatar:'王', color:'linear-gradient(135deg,#e94560,#c73652)' },
-  { name:'妈妈',   num:'139****1234', avatar:'妈', color:'linear-gradient(135deg,#ff9500,#ff6b00)' },
-  { name:'外卖',   num:'1010****888', avatar:'', color:'linear-gradient(135deg,#ffcc00,#ff9500)' },
-  { name:'陌生号码',num:'021-****6666', avatar:'?', color:'linear-gradient(135deg,#8e8e93,#636366)' },
-];
+/* ==========================================================
+   联系人簿：号码 → 姓名/头像/颜色（输入这些号会显示姓名）
+   ========================================================== */
+const CONTACTS = {
+  '13800138000':{name:'王若寒',ico:'❄️',bg:'linear-gradient(135deg,#e94560,#c73652)'},
+  '13900139000':{name:'妈妈',  ico:'❤️',bg:'linear-gradient(135deg,#ff9500,#ff6b00)'},
+  '10086':      {name:'中国移动',ico:'📶',bg:'linear-gradient(135deg,#5ac8fa,#0a84ff)'},
+  '13800138888':{name:'老板',  ico:'💼',bg:'linear-gradient(135deg,#8e8e93,#5a5a5f)'},
+};
 
-let callState = 'idle'; // idle | ringing | calling | ended
-let callTimer = null;
-let callSeconds = 0;
-let currentContact = null;
-let ringInterval = null;
-let autoAnswerTimer = null;
+/* ==========================================================
+   铃声引擎 —— Web Audio 合成经典马林巴来电铃
+   （无外部 mp3，github.io 静态托管零依赖）
+   ========================================================== */
+let audioCtx=null, ringNodes=null, ringTimer=null;
 
-// ═══════════════════════════════════════════
-//  时钟
-// ═══════════════════════════════════════════
-function updateClock() {
-  const now = new Date();
-  const h = now.getHours(), m = now.getMinutes();
-  const timeStr = h + ':' + String(m).padStart(2,'0');
-  document.getElementById('clk-time').textContent = timeStr;
-  document.getElementById('sb-time').textContent = timeStr;
-  
-  const week = ['日','一','二','三','四','五','六'];
-  document.getElementById('clk-date').textContent = 
-    `${now.getMonth()+1}月${now.getDate()}日 星期${week[now.getDay()]}`;
+function initAudio(){
+  if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
 }
-setInterval(updateClock, 1000);
-updateClock();
 
-// ═
+// 合成一个马林巴音（正弦+倍频泛音，快速衰减）
+function bell(freq, t, gainVal){
+  if(!audioCtx) return;
+  const master=audioCtx.createGain();
+  master.gain.setValueAtTime(0.0001,t);
+  master.gain.exponentialRampToValueAtTime(gainVal,t+0.01);
+  master.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+  master.connect(audioCtx.destination);
+  [[1,1],[2,0.4],[3,0.15]].forEach(([m,amp])=>{
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(freq*m,t);
+    g.gain.value=amp;
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t+0.5);
+  });
+}
 
-[(doc_common_card_1)]
+// 一段铃声动机（4个音，像 iPhone 开场）
+const MOTIF=[659.25,587.33,493.88,392.00,440.00,587.33];
+function playRingLoop(){
+  if(!audioCtx) return;
+  const t0=audioCtx.currentTime+0.02;
+  MOTIF.forEach((f,i)=> bell(f, t0+i*0.18, 0.28));
+}
+function startRing(){
+  initAudio();
+  playRingLoop();
+  ringTimer=setInterval(playRingLoop, 1700);
+}
+function stopRing(){
+  if(ringTimer){ clearInterval(ringTimer); ringTimer=null; }
+}
 
----
-需要我把这个来电系统与之前的王若寒剧情结合，在特定好感度下触发她的专属来电事件吗？
-[[inline_action_reply_1]]
+/* 短促提示音（拨号键 / 挂断） */
+function blip(freq,dur=0.07,vol=0.12){
+  initAudio(); if(!audioCtx) return;
+  const t=audioCtx.currentTime;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type='sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t+dur);
+}
+/* 振动 */
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+function buzzPattern(){ try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){} }
+
+/* ==========================================================
+   拨号盘
+   ========================================================== */
+const KEYS=[
+  ['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],
+  ['7','PQRS'],['8','TUV'],['9','WXYZ'],['✱',''],['0','+'],['#','']
+];
+let number='';
+
+const pad=document.getElementById('pad');
+KEYS.forEach(([d,l])=>{
+  const b=document.createElement('button');
+  b.className='key'; b.innerHTML=`${d}<small>${l}</small>`;
+  b.onclick=()=>press(d);
+  pad.appendChild(b);
+});
+// 呼叫键插入中间最后一行：调整布局，把呼叫键放到 pad 之外（底部已有）
+
+function press(d){
+  if(d==='✱') d='*'; 
+  number+=d;
+  blip(700+Math.random()*200);
+  buzz(10);
+  renderNum();
+}
+function delNum(){
+  number=number.slice(0,-1);
+  blip(500,0.05);
+  renderNum();
+}
+function renderNum(){
+  const disp=document.getElementById('disp');
+  const hint=document.getElementById('hint');
+  const del=document.getElementById('delBtn');
+  const call=document.getElementById('callBtn');
+  disp.innerHTML = number ? number : '<span class="ph">输入号码</span>';
+  const c=CONTACTS[number];
+  hint.textContent = c ? c.name : '';
+  del.classList.toggle('show', number.length>0);
+  call.disabled = number.length<3;
+}
+renderNum();
+
+/* ==========================================================
+   呼叫流程
+   ========================================================== */
+let current=null;
+
+function doCall(){
+  initAudio(); buzz(15);
+  const raw=number;
+  current=CONTACTS[raw] ? {...CONTACTS[raw], num:raw} : {name:'未知号码', ico:'📞',
+    bg:'linear-gradient(135deg,#5a5a6e,#3a3a4a)', num:raw};
+
+  // 显示"正在呼叫"
+  const disp=document.getElementById('disp');
+  disp.innerHTML=`<span style="font-size:22px;color:#4cd964">正在呼叫 ${current.num} …</span>`;
+  document.getElementById('hint').textContent=current.name;
+
+  // 模拟：拨号2秒后，对方"打回来"式全屏来电弹出
+  setTimeout(showIncoming, 2200);
+}
+
+function showIncoming(){
+  document.getElementById('incName').textContent=current.name;
+  document.getElementById('incNum').textContent=current.num;
+  const av=document.getElementById('incAv');
+  av.textContent=current.ico; av.style.background=current.bg;
+  document.getElementById('incTag').textContent = fmtTag();
+  const inc=document.getElementById('incoming');
+  inc.classList.add('show');
+  startRing(); buzzPattern();
+  resetSlider();
+  // 18秒无人接 → 自动未接
+  autoTimeout=setTimeout(()=>{ stopRing(); closeIncoming(); missedToast(); }, 18000);
+}
+
+function fmtTag(){
+  const n=new Date();
+  const carrier=['中国移动','中国联通','中国电信'][Math.floor(Math.random()*3)];
+  return `${carrier} · ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')} 来电`;
+}
+
+let autoTimeout=null;
+function closeIncoming(){
+  document.getElementById('incoming').classList.remove('show');
+  if(autoTimeout){ clearTimeout(autoTimeout); autoTimeout=null; }
+  stopRing();
+}
+function missedToast(){
+  document.getElementById('dialer').classList.remove('flash');
+  showToast('📵','未接来电', current.name+' · '+current.num);
+  number=''; renderNum();
+}
+
+/* 滑动接听 */
+const thumb=document.getElementById('thumb');
+const track=document.getElementById('track');
+const fill=document.getElementById('fill');
+let dragging=false, startX=0, maxMove=0;
+
+function resetSlider(){
+  thumb.style.transform=''; fill.style.transform='scaleX(0)';
+  maxMove=track.clientWidth-thumb.offsetWidth-12;
+}
+function onDown(e){ dragging=true; thumb.classList.add('dragging');
+  startX=(e.touches?e.touches[0]:e).clientX; }
+function onMove(e){
+  if(!dragging) return;
+  const x=(e.touches?e.touches[0]:e).clientX;
+  let dx=Math.max(0,Math.min(maxMove,x-startX));
+  thumb.style.transform=`translateX(${dx}px)`;
+  fill.style.transform=`scaleX(${dx/maxMove})`;
+  if(dx>=maxMove-4) onUp(true);
+}
+function onUp(done){
+  if(!dragging) return;
+  dragging=false; thumb.classList.remove('dragging');
+  if(done){ answer(); }
+  else { thumb.style.transform=''; fill.style.transform='scaleX(0)'; }
+}
+thumb.addEventListener('mousedown',onDown);
+thumb.addEventListener('touchstart',onDown,{passive:true});
+window.addEventListener('mousemove',onMove);
+window.addEventListener('touchmove',onMove,{passive:true});
+window.addEventListener('mouseup',()=>onUp(false));
+window.addEventListener('touchend',()=>onUp(false));
+
+/* 接听 */
+function answer(){
+  stopRing(); if(autoTimeout){clearTimeout(autoTimeout);autoTimeout=null;}
+  buzz(30);
+  document.getElementById('incoming').classList.remove('show');
+  const cav=document.getElementById('callAv');
+  cav.textContent=current.ico; cav.style.background=current.bg;
+  document.getElementById('callName').textContent=current.name;
+  document.getElementById('calling').classList.add('show');
+  // 波形动画条
+  const w=document.getElementById('wave'); w.innerHTML=''; w.classList.remove('muted');
+  for(let i=0;i<9;i++){ const b=document.createElement('i');
+    b.style.animationDelay=(i*0.08)+'s'; w.appendChild(b); }
+  startTimer();
+}
+
+/* 通话计时 */
+let secs=0, timer=null;
+function startTimer(){
+  secs=0; updateTimer();
+  timer=setInterval(()=>{ secs++; updateTimer(); },1000);
+}
+function updateTimer(){
+  const m=String(Math.floor(secs/60)).padStart(2,'0');
+  const s=String(secs%60).padStart(2,'0');
+  document.getElementById('callTime').textContent=`${m}:${s}`;
+}
+function toggle(k){
+  const map={mute:'muteBtn',spk:'spkBtn',add:'addBtn',hold:'holdBtn',key:'key'};
+  if(k==='mute'){ const b=document.getElementById('muteBtn'); b.classList.toggle('on');
+    document.getElementById('wave').classList.toggle('muted'); }
+  else if(k==='spk'){ document.getElementById('spkBtn').classList.toggle('on'); }
+  else if(k==='hold'){ document.getElementById('holdBtn').classList.toggle('on'); }
+  blip(600,0.05); buzz(10);
+}
+function hangup(){
+  stopTimer();
+  const dur=secs;
+  document.getElementById('calling').classList.remove('show');
+  showToast('✅','通话结束', current.name+' · 时长 '+formatDur(dur));
+  number=''; renderNum();
+  blip(400,0.1);
+}
+function stopTimer(){ if(timer){clearInterval(timer);timer=null;} }
+function formatDur(s){
+  if(s===0) return '0秒';
+  const m=Math.floor(s/60), ss=s%60;
+  return (m?m+'分':'')+ss+'秒';
+}
+
+/* Toast */
+let toastTimer=null;
+function showToast(ico,t,s){
+  document.getElementById('toastIco').textContent=ico;
+  document.getElementById('toastT').textContent=t;
+  document.getElementById('toastS').textContent=s;
+  const el=document.getElementById('toast');
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* 状态栏时间/电量 */
+function tick(){
+  const n=new Date();
+  document.getElementById('top-time').textContent=
+    `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+setInterval(tick,1000); tick();
+</script>
+</body>
+</html>
