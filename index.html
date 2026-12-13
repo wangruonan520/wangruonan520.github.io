@@ -1,114 +1,172 @@
-import base64
-import json
-import requests
-from gmssl.sm2 import CryptSM2
+'use strict';
+const { execFileSync } = require('child_process');
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
-#云兮 and Er 制作分享
-#  频道 @YTFNG
+const USER = process.argv[2] || '北京政务网账号';
+const PWD = process.argv[3] || '北京政务网密码';
+const COOKIE_MODE = process.argv.includes('--cookie');
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36';
+const OCR_PY = path.join(__dirname, 'ocr_worker.py');
 
-SM2_PUB_KEY_HEX = "04A2C5ABFE372540F0CFAB644776B1CEC911F21739042D9FDF8326324357790DBA3E3900338DE4FFDBA48204A176D444687904422180E0B1E3AF316C4CA09AA704"
-URL = "https://www.qhzwfw.gov.cn/epoint-web-zwfwsform/rest/qhsform/getHjxx"
+const HOSTS = {
+  recept: 'https://recept.banshi.beijing.gov.cn',
+  bjt: 'https://bjt.beijing.gov.cn/renzheng',
+  portal: 'https://portal.bjt.beijing.gov.cn',
+};
+const REF = {
+  accept: 'https://recept.banshi.beijing.gov.cn/online/accept',
+  transfer: 'https://portal.bjt.beijing.gov.cn/p/transfer/transfer.html',
+  login: 'https://portal.bjt.beijing.gov.cn/p/login/login.html',
+};
 
-sm2_crypt = CryptSM2(public_key=SM2_PUB_KEY_HEX, private_key="", mode=0)
+const log = COOKIE_MODE ? (...a) => console.error('[login]', ...a) : (...a) => console.log(...a);
 
-def sm2_encrypt(plaintext_bytes: bytes) -> str:
-    ciphertext_bytes = sm2_crypt.encrypt(plaintext_bytes)
-    ciphertext_hex = ciphertext_bytes.hex()
-    if not ciphertext_hex.startswith("04"):
-        ciphertext_hex = "04" + ciphertext_hex
-    return ciphertext_hex
-
-def format_date(ymd: str) -> str:
-    if not ymd or len(ymd) != 8:
-        return ymd
-    return f"{ymd[:4]}年{ymd[4:6]}月{ymd[6:8]}日"
-
-def format_datetime(dt_str: str) -> str:
-    if not dt_str or len(dt_str) != 14:
-        return dt_str
-    return f"{dt_str[:4]}年{dt_str[4:6]}月{dt_str[6:8]}日 {dt_str[8:10]}:{dt_str[10:12]}:{dt_str[12:14]}"
-
-def main():
-    id_number = input("请输入身份证号: ").strip()
-    if not id_number:
-        print("错误：身份证号不能为空")
-        return
-
-    id_b64 = base64.b64encode(id_number.encode('utf-8')).decode('utf-8')
-    first_cipher = sm2_encrypt(id_b64.encode('utf-8'))
-    mid_json = json.dumps({"idnumber": first_cipher}, ensure_ascii=False)
-    mid_b64 = base64.b64encode(mid_json.encode('utf-8')).decode('utf-8')
-    final_cipher = sm2_encrypt(mid_b64.encode('utf-8'))
-
-    headers = {
-        "Content-Type": "text/plain",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+class CookieJar {
+  constructor() { this.cookies = []; }
+  set(host, setCookie) {
+    const parts = setCookie.split(';');
+    const [name, ...v] = parts[0].trim().split('=');
+    const value = v.join('=');
+    let domain = null, hostOnly = true;
+    for (let i = 1; i < parts.length; i++) {
+      const kv = parts[i].trim();
+      if (/^domain=/i.test(kv)) { domain = kv.slice(7).replace(/^\./, '').toLowerCase(); hostOnly = false; }
     }
-    try:
-        resp = requests.post(URL, data=final_cipher, headers=headers, timeout=15)
-        resp.raise_for_status()
-    except requests.RequestException as e:
-        print(f"请求失败: {e}")
-        return
+    const effDomain = (domain || host.toLowerCase());
+    this.cookies = this.cookies.filter(c => !(c.name === name && c.domain === effDomain));
+    this.cookies.push({ name, value, domain: effDomain, hostOnly });
+  }
+  headerFor(host) {
+    return this.cookies
+      .filter(c => c.hostOnly ? c.domain === host : host === c.domain || host.endsWith('.' + c.domain))
+      .map(c => `${c.name}=${c.value}`).join('; ');
+  }
+}
 
-    try:
-        resp_json = resp.json()
-    except json.JSONDecodeError:
-        print("响应不是合法JSON格式")
-        print("原始响应:", resp.text[:500])
-        return
+async function req(url, { method = 'GET', form, referer, accept, redirectFollow = 0 } = {}) {
+  let cur = url;
+  const chain = [];
+  for (let hop = 0; hop <= redirectFollow; hop++) {
+    const u = new URL(cur);
+    const headers = { 'User-Agent': UA, 'Accept': accept || 'application/json, text/plain, */*' };
+    const cookie = jar.headerFor(u.hostname);
+    if (cookie) headers['Cookie'] = cookie;
+    if (referer) headers['Referer'] = referer;
+    let body;
+    if (form) { headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8'; body = new URLSearchParams(form).toString(); }
+    const r = await fetch(cur, { method: hop > 0 ? 'GET' : method, headers, body, redirect: 'manual' });
+    for (const sc of (r.headers.getSetCookie ? r.headers.getSetCookie() : [])) jar.set(u.hostname, sc);
+    const loc = r.headers.get('location');
+    chain.push({ url: cur, status: r.status, loc });
+    if (r.status >= 300 && r.status < 400 && loc) {
+      if (hop >= redirectFollow) return { r, chain, finalUrl: cur };
+      cur = new URL(loc, cur).toString();
+      continue;
+    }
+    return { r, chain, finalUrl: cur };
+  }
+  return { r: null, chain, finalUrl: cur };
+}
 
-    try:
-        result_list = resp_json.get("payLoad", {}).get("Message", {}).get("Reuoult")
-        if not result_list:
-            result_list = resp_json.get("payLoad", {}).get("Message", {}).get("Result")
-        if not result_list:
-            print("响应JSON中未找到户籍数据，完整响应：")
-            print(json.dumps(resp_json, indent=2, ensure_ascii=False))
-            return
-        info = result_list[0]
-    except (KeyError, IndexError, TypeError):
-        print("无法解析户籍数据，完整响应：")
-        print(json.dumps(resp_json, indent=2, ensure_ascii=False))
-        return
+function rsaEncryptUnicodeLong(pubKeyB64, plainText) {
+  const key = crypto.createPublicKey({ key: Buffer.from(pubKeyB64, 'base64'), format: 'der', type: 'spki' });
+  const block = key.asymmetricKeyDetails.modulusLength / 8 - 11;
+  const buf = Buffer.from(plainText, 'utf8');
+  const out = [];
+  for (let i = 0; i < buf.length; i += block) {
+    out.push(crypto.publicEncrypt({ key, padding: crypto.constants.RSA_PKCS1_PADDING }, buf.subarray(i, i + block)));
+  }
+  return Buffer.concat(out).toString('base64');
+}
 
-    fields = [
-        ("HLX", "户类型"),
-        ("HH", "户口编号"),
-        ("XM", "姓名"),
-        ("CYM", "曾用名"),
-        ("CSD", "出生地"),
-        ("JG", "籍贯"),
-        ("DZ", "现住址/详细地址"),
-        ("GMSFHM", "身份证号码"),
-        ("WHCD", "文化程度"),
-        ("FWCS", "服务处所/工作单位"),
-        ("QRRQ", "迁入日期"),
-        ("HDQRDZXZ", "户籍地详细住址"),
-        ("YHZGX", "与户主关系"),
-        ("XB", "性别"),
-        ("MZ", "民族"),
-        ("CSRQ", "出生日期"),
-        ("ZJXY", "宗教信仰"),
-        ("SG", "身高"),
-        ("XX", "血型"),
-        ("HYZK", "婚姻状况"),
-        ("ZY", "职业"),
-        ("DJSJ", "登记时间")
-    ]
+function buildEncrypted(pubKeyB64, user, pwd) {
+  const pwdMd5 = crypto.createHash('md5').update(pwd, 'utf8').digest('hex');
+  const weak = !/^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{8,20}$/.test(pwd);
+  const plain = JSON.stringify({ userIdentity: user, resetFlag: weak, encryptedPwd: pwdMd5 });
+  return { pwdMd5, plain, encryptData: rsaEncryptUnicodeLong(pubKeyB64, plain) };
+}
 
-    print("\n========== 查询结果 ==========")
-    for key, title in fields:
-        value = info.get(key, "").strip()
-        if value == "":
-            value = "无"
-        if key == "CSRQ":
-            value = format_date(value)
-        elif key == "DJSJ":
-            value = format_datetime(value)
-        elif key == "SG" and value != "无":
-            value = f"{value}cm"
-        print(f"{title}：{value}")
+const jar = new CookieJar();
 
-if __name__ == "__main__":
-    main()
+async function main() {
+  const now = Date.now();
+
+  const biz = `${HOSTS.recept}/matter/reception?t=${now}&t=${now}&bizMode=normal&endpoint=online&matterId=11102742002324&matterType=union&openRouteEnvFlag=prod&useDetailNew=true&guc-accountType=person&guc-endpoint=C&guc-platform=pc`;
+  const { r: r1 } = await req(biz, { referer: REF.accept });
+  const j1 = JSON.parse(await r1.text());
+  const goUrl = j1.data;
+  if (j1.errorCode !== '401' || !goUrl) throw new Error('matter/reception 未返回登录 URL: ' + JSON.stringify(j1).slice(0, 200));
+  log('[1] matter/reception', r1.status, 'errorCode=' + j1.errorCode);
+
+  const g = await req(goUrl, { referer: biz, accept: '*/*' });
+  log('[2] goUserLogin', g.chain.map(h => `${h.status}->${(h.loc || '').split('?')[0]}`).join(' | '));
+
+  const { r: r3 } = await req(`${HOSTS.bjt}/inner/client/getClientInfo?r=${Date.now()}`, { referer: REF.transfer });
+  const j3 = await r3.json();
+  if (!j3.data || j3.meta.code !== '0') throw new Error('getClientInfo 失败: ' + JSON.stringify(j3).slice(0, 300));
+  const { pubKey, clientId, state, bizType } = j3.data;
+  log('[3] getClientInfo ok clientId=' + clientId, 'bizType=' + bizType, 'pubKeyLen=' + pubKey.length);
+
+  const cred = buildEncrypted(pubKey, USER, PWD);
+  log('[4] md5=' + cred.pwdMd5, 'resetFlag=' + cred.plain.includes('"resetFlag":true'), 'plainLen=' + cred.plain.length, 'encryptDataLen=' + cred.encryptData.length);
+
+  let ok = false, finalMsg = '';
+  for (let att = 1; att <= 6 && !ok; att++) {
+    const cap = await req(`${HOSTS.bjt}/common/generateCaptcha?r=${Math.random()}`, { referer: REF.login, accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8' });
+    const imgBuf = Buffer.from(await cap.r.arrayBuffer());
+    const imgPath = path.join(os.tmpdir(), `bjt_captcha_${Date.now()}_${att}.jpg`);
+    fs.writeFileSync(imgPath, imgBuf);
+    let code = '';
+    try { code = execFileSync('python', [OCR_PY, imgPath], { encoding: 'utf8' }).trim(); }
+    catch (e) { log('  OCR 进程异常:', e.message.split('\n')[0]); }
+    fs.rmSync(imgPath, { force: true });
+    if (!/^[0-9a-zA-Z]{4}$/.test(code)) { log(`  [4.${att}] OCR 结果异常("${code}")，刷新重试`); continue; }
+
+    const lr = await req(`${HOSTS.bjt}/inner/login/doUserLoginByPwd`, {
+      method: 'POST', form: { encryptData: cred.encryptData, captcha: code }, referer: REF.login,
+    });
+    const lj = await lr.r.json();
+    const meta = lj.meta || {};
+    finalMsg = `${meta.code}:${meta.message}`;
+    log(`  [4.${att}] captcha=${code} -> login meta ${finalMsg}`);
+    if (meta.code === '0') { ok = true; break; }
+    const hint = meta.code + meta.message;
+    if (!/(验证码|图形|验证|6113|5000)/.test(hint)) break;
+  }
+  if (!ok) throw new Error('账号密码登录未成功: ' + finalMsg);
+  log('[4] 登录成功，已获得 zhengtoon_sso_ticket');
+
+  const gr = await req(`${HOSTS.bjt}/inner/info/getRedirectUri?${Date.now()}`, {
+    method: 'POST', form: { clientId, state, bizType, authCode: 'login' }, referer: REF.login,
+  });
+  const gj = await gr.r.json();
+  const home = gj.data && gj.data.homePageUrl;
+  if (!home) throw new Error('getRedirectUri 失败: ' + JSON.stringify(gj).slice(0, 300));
+  log('[5] getRedirectUri ->', gj.data.redirectText || '', gj.data.certLevel, gj.data.grantLevel);
+
+  log('[6] 回跳并跟跳:');
+  const fb = await req(home, { referer: REF.login, accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', redirectFollow: 8 });
+  for (const h of fb.chain) {
+    log('   ', h.status, h.url.split('?')[0], h.loc ? '-> ' + h.loc.split('?')[0] : '');
+  }
+  const j6 = (fb.r.headers.get('content-type') || '').includes('json') ? JSON.parse(await fb.r.text().catch(() => '{}')) : null;
+  log('[7] 最终状态', fb.r.status, 'URL:', fb.finalUrl.split('?')[0]);
+  if (j6 && (j6.errorCode || j6.meta)) log('     响应:', JSON.stringify(j6).slice(0, 300));
+
+  log('\n=== 登录链路完成。cookie 摘要 ===');
+  const names = [...new Set(jar.cookies.map(c => `${c.domain}:${c.name}`))];
+  log(names.join('\n'));
+}
+
+function cookieMap() {
+  const m = {};
+  for (const c of jar.cookies) if (!(c.name in m)) m[c.name] = c.value;
+  return m;
+}
+
+main()
+  .then(() => { if (COOKIE_MODE) console.log(JSON.stringify(cookieMap())); process.exit(0); })
+  .catch(e => { console.error('\n!! 失败:', e.message); process.exit(1); });
