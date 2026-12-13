@@ -3,31 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>来电模拟 · AI版</title>
+<title>来电模拟</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#000;color:#fff}
+
+/* ===== 拨号盘 ===== */
 #dialer{height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#111118,#05050a)}
 .topbar{display:flex;justify-content:space-between;padding:14px 24px;font-size:14px;font-weight:600}
-.num-display{text-align:center;padding:24px 20px 12px;min-height:100px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:300;letter-spacing:2px;word-break:break-all}
-.num-display .ph{color:rgba(255,255,255,.25);font-size:28px}
-.hint{text-align:center;font-size:14px;color:#4cd964;min-height:22px}
-.pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 26px;padding:14px 52px;align-content:center;max-width:420px;margin:0 auto;width:100%}
-.key{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:300;color:#fff;border:none}
+.num-display{text-align:center;padding:20px 20px 10px;min-height:90px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:300;letter-spacing:2px;word-break:break-all}
+.num-display .ph{color:rgba(255,255,255,.25);font-size:26px}
+.hint{text-align:center;font-size:14px;color:#4cd964;min-height:20px}
+.pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 24px;padding:12px 50px;align-content:center;max-width:420px;margin:0 auto;width:100%}
+.key{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:32px;font-weight:300;color:#fff;border:none}
 .key:active{background:rgba(255,255,255,.28);transform:scale(.94)}
 .key small{font-size:9px;letter-spacing:3px;color:rgba(255,255,255,.55);margin-top:1px;height:10px}
-.row{display:flex;align-items:center;justify-content:center;gap:40px;padding:22px 0 26px}
-.call-btn{width:70px;height:70px;border-radius:50%;border:none;background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:32px;box-shadow:0 6px 20px rgba(43,176,74,.5)}
+.row{display:flex;align-items:center;justify-content:center;gap:40px;padding:18px 0 24px}
+.call-btn{width:68px;height:68px;border-radius:50%;border:none;background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:30px;box-shadow:0 6px 20px rgba(43,176,74,.5)}
 .call-btn:disabled{opacity:.4;box-shadow:none}
 .call-btn:active{transform:scale(.92)}
-.act-btn{width:70px;height:70px;border-radius:50%;border:none;background:transparent;color:#fff;font-size:26px;visibility:hidden}
+.act-btn{width:68px;height:68px;border-radius:50%;border:none;background:transparent;color:#fff;font-size:25px;visibility:hidden}
 .act-btn.show{visibility:visible}
+
+/* ===== 通用遮罩 ===== */
 .ov{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center}
 .ov.show{display:flex}
 #incoming{background:linear-gradient(180deg,#1c1c28,#0a0a14);animation:oc .45s cubic-bezier(.2,.9,.3,1)}
 #calling{background:linear-gradient(180deg,#1a1a26,#08080f);animation:oc .4s}
 @keyframes oc{from{transform:translateY(-100%)}to{transform:none}}
+
+/* ===== 来电 ===== */
 .tag{margin-top:56px;font-size:15px;color:rgba(255,255,255,.55)}
 .av-wrap{position:relative;margin-top:34px;width:110px;height:110px}
 .av{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;position:relative;z-index:2;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -45,40 +51,50 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
 .lbl{position:absolute;right:22px;font-size:15px;color:rgba(255,255,255,.6);pointer-events:none}
 .rj{position:absolute;left:22px;font-size:15px;color:#ff453a;pointer-events:none}
 .thumb{position:absolute;left:6px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#5be36f,#2bb04a);display:flex;align-items:center;justify-content:center;font-size:24px;touch-action:none;z-index:3;box-shadow:0 3px 12px rgba(0,0,0,.4)}
-.call-av{width:96px;height:96px;border-radius:50%;margin-top:40px;display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 8px 30px rgba(0,0,0,.5);flex-shrink:0}
-.call-name{font-size:22px;margin-top:12px}
-.call-time{font-size:17px;color:rgba(255,255,255,.85);margin-top:6px;letter-spacing:2px}
+
+/* ===== 通话中 ===== */
 #wrapper{display:flex;flex-direction:column;align-items:center;width:100%;height:100%}
-#chat{flex:1;width:100%;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-.msg{max-width:78%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.5;word-break:break-word;animation:mi .25s}
+.call-av{width:76px;height:76px;border-radius:50%;margin-top:20px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.call-name{font-size:19px;margin-top:8px}
+.call-time{font-size:15px;color:rgba(255,255,255,.85);margin-top:3px;letter-spacing:2px}
+.wave{display:flex;gap:4px;height:22px;align-items:center;margin-top:8px}
+.wave i{display:block;width:3px;height:6px;border-radius:2px;background:rgba(255,255,255,.35)}
+.wave.talking i{background:rgba(91,227,111,.9);animation:wd .5s ease-in-out infinite}
+@keyframes wd{0%,100%{height:6px;opacity:.6}50%{height:20px;opacity:1}}
+
+#chat{flex:1;width:100%;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.msg{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.5;word-break:break-word;animation:mi .25s}
 @keyframes mi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .msg.them{align-self:flex-start;background:rgba(255,255,255,.12);border-bottom-left-radius:5px}
 .msg.me{align-self:flex-end;background:linear-gradient(135deg,#5be36f,#2bb04a);border-bottom-right-radius:5px}
-.msg.sys{align-self:center;background:none;color:rgba(255,255,255,.4);font-size:12px;padding:2px}
-.typing{display:flex;gap:4px;padding:12px 16px}
-.typing i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);animation:ty 1s infinite}
+.typing{display:flex;gap:4px;padding:10px 14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);animation:ty 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes ty{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
-#inputBar{display:flex;gap:8px;padding:10px 14px 16px;width:100%;background:rgba(0,0,0,.3);flex-shrink:0}
-#inp{flex:1;background:rgba(255,255,255,.1);border:none;border-radius:20px;padding:11px 16px;color:#fff;font-size:15px;outline:none}
+
+.qbar{display:flex;gap:8px;padding:0 12px 8px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;width:100%}
+.qbar::-webkit-scrollbar{display:none}
+.q{flex-shrink:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:6px 13px;font-size:13px;color:rgba(255,255,255,.85);white-space:nowrap}
+.q:active{background:rgba(255,255,255,.22)}
+#inputBar{display:flex;gap:8px;padding:8px 12px 12px;width:100%;flex-shrink:0}
+#inp{flex:1;background:rgba(255,255,255,.1);border:none;border-radius:20px;padding:10px 15px;color:#fff;font-size:15px;outline:none}
 #inp::placeholder{color:rgba(255,255,255,.35)}
-#sendBtn{width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:18px;flex-shrink:0}
-#sendBtn:disabled{opacity:.4}
-.ctrls{display:flex;justify-content:center;gap:26px;padding:0 20px 18px;width:100%;flex-shrink:0}
-.cbtn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:22px;border:none;color:#fff}
+#sendBtn{width:42px;height:42px;border-radius:50%;border:none;background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:17px;flex-shrink:0}
+#sendBtn:active{transform:scale(.92)}
+.ctrls{display:flex;justify-content:center;gap:24px;padding:0 20px 18px;width:100%;flex-shrink:0}
+.cbtn{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:21px;border:none;color:#fff}
 .cbtn.on{background:#fff;color:#000}
 .cbtn:active{transform:scale(.92)}
-.end{background:linear-gradient(135deg,#ff453a,#d70015)!important;font-size:24px}
+.end{background:linear-gradient(135deg,#ff453a,#d70015)!important;font-size:23px;box-shadow:0 6px 20px rgba(255,69,58,.45)}
+
 #toast{position:fixed;top:44px;left:50%;transform:translateX(-50%) translateY(-160px);background:rgba(30,30,40,.92);padding:13px 20px;border-radius:18px;z-index:200;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.9,.3,1)}
 #toast.show{transform:translateX(-50%) translateY(0)}
 #toast .ts{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px}
-.qbar{display:flex;gap:8px;padding:0 14px 10px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
-.qbar::-webkit-scrollbar{display:none}
-.q{flex-shrink:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:7px 14px;font-size:13px;color:rgba(255,255,255,.85);white-space:nowrap}
-.q:active{background:rgba(255,255,255,.22)}
 </style>
 </head>
 <body>
+
+<!-- 拨号盘 -->
 <div id="dialer">
   <div class="topbar"><span id="tTime">00:00</span><span id="tBat">85% 📶</span></div>
   <div class="num-display" id="disp"><span class="ph">输入号码</span></div>
@@ -91,6 +107,7 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
   </div>
 </div>
 
+<!-- 来电 -->
 <div id="incoming" class="ov">
   <div class="tag" id="incTag">来电</div>
   <div class="av-wrap"><div class="rip"></div><div class="rip"></div><div class="rip"></div><div class="av vib" id="incAv">📞</div></div>
@@ -101,95 +118,409 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
   </div>
 </div>
 
+<!-- 通话中 -->
 <div id="calling" class="ov">
- <div id="wrapper">
-  <div class="call-av" id="callAv">📞</div>
-  <div class="call-name" id="callName">通话中</div>
-  <div class="call-time" id="callTime">00:00</div>
-  <div id="chat"></div>
-  <div class="qbar" id="qbar"></div>
-  <div id="inputBar">
-    <input id="inp" placeholder="说点什么…" autocomplete="off">
-    <button id="sendBtn" onclick="sendMsg()">➤</button>
+  <div id="wrapper">
+    <div class="call-av" id="callAv">📞</div>
+    <div class="call-name" id="callName">通话中</div>
+    <div class="call-time" id="callTime">00:00</div>
+    <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="chat"></div>
+    <div class="qbar" id="qbar"></div>
+    <div id="inputBar">
+      <input id="inp" placeholder="说点什么…" autocomplete="off">
+      <button id="sendBtn" onclick="sendMsg()">➤</button>
+    </div>
+    <div class="ctrls">
+      <button class="cbtn" id="muteBtn" onclick="tg('mute')">🎙️</button>
+      <button class="cbtn" id="spkBtn" onclick="tg('spk')">🔊</button>
+      <button class="cbtn end" onclick="hangup()">📞</button>
+    </div>
   </div>
-  <div class="ctrls">
-    <button class="cbtn" id="muteBtn" onclick="tg('mute')">🎙️</button>
-    <button class="cbtn" id="spkBtn" onclick="tg('spk')">🔊</button>
-    <button class="cbtn end" onclick="hangup()">📞</button>
-  </div>
- </div>
 </div>
 
 <div id="toast"><div id="tIco">📵</div><div><div id="tT">未接来电</div><div class="ts" id="tS"></div></div></div>
 
 <script>
-/* ============ AI 配置区：想接真大模型，填这里 ============ */
-const AI_CONFIG = {
-  enabled: false,          // 改成 true 启用真 AI
-  baseUrl: 'https://api.deepseek.com',   // 或 https://open.bigmodel.cn/api/paas/v4
-  apiKey: '',              // 你的 Key（注意：会暴露在源码里，仅本地自用）
-  model: 'deepseek-chat'   // 或 glm-4-flash
+/* ==========================================================
+   联系人 & 人格
+   ========================================================== */
+const CONTACTS = {
+ '13800138000':{name:'王若寒',ico:'❄️',bg:'linear-gradient(135deg,#e94560,#c73652)'},
+ '13900139000':{name:'妈妈',  ico:'❤️',bg:'linear-gradient(135deg,#ff9500,#ff6b00)'},
+ '10086':      {name:'中国移动',ico:'📶',bg:'linear-gradient(135deg,#5ac8fa,#0a84ff)'},
+ '13800138888':{name:'老板',  ico:'💼',bg:'linear-gradient(135deg,#8e8e93,#5a5a5f)'}
 };
 
-/* ============ 联系人 & 人格定义 ============ */
-const CONTACTS = {
- '13800138000': {
-  name:'王若寒', ico:'❄️', bg:'linear-gradient(135deg,#e94560,#c73652)',
-  persona:`你是王若寒，25岁女生，性格外冷内热、说话简洁带点傲娇，喜欢猫和咖啡。
-和用户是暧昧中的关系，会关心但不好意思直说，被戳穿会转移话题。
-回复必须口语化、短句为主（1-2句），不要书面语，不要用markdown，不要说自己是AI。`,
-  greet:['喂……怎么这个点打过来。','嗯，我在。有事？'],
-  quick:['在干嘛','想你了','出来吃饭'],
+/* 每人的回复库 + 音色参数 */
+const BRAIN = {
+ '13800138000':{
+  rate:0.95, pitch:1.25,
   rules:[
-   {k:['在干嘛','做什么','忙吗'], r:['在撸猫，它今天特别黏人。','刚煮了杯咖啡，你呢？','没干嘛，躺着。']},
-   {k:['想你','喜欢','爱'], r:['……突然说这个干嘛。','嗯，知道了。（耳朵有点红）','你今天吃错药了？']},
-   {k:['吃饭','约','出来','见'], r:['看情况吧，我看看安排。','……行，那老地方？','你请客我就去。']},
-   {k:['猫','宠物'], r:['它叫团子，橘色的，很胖。','刚给它剪了指甲，被挠了。','你要来看看吗……算了。']},
-   {k:['咖啡'], r:['手冲的，豆子是新买的。','你要是不嫌苦，下次给你带。']},
-   {k:['天气','冷','热'], r:['挺冷的，多穿点。','你又不穿秋裤是吧。']}
+   {k:['在干嘛','做什么','忙吗','忙不忙'],r:['在撸猫，它今天特别黏人。','刚煮了杯咖啡，你呢？','没干嘛，躺着。']},
+   {k:['想你','喜欢','爱'],r:['……突然说这个干嘛。','嗯，知道了。','你今天吃错药了？']},
+   {k:['吃饭','约','出来','见'],r:['看情况吧，我看看安排。','……行，那老地方？','你请客我就去。']},
+   {k:['猫','团子'],r:['它叫团子，橘色的，很胖。','刚给它剪了指甲，被挠了。']},
+   {k:['咖啡'],r:['手冲的，豆子是新买的。']},
+   {k:['天气','冷','热'],r:['挺冷的，多穿点。','你又不穿秋裤是吧。']},
+   {k:['名字','你是谁'],r:['王若寒，你连我名字都忘了？']}
   ],
-  fallback:['嗯。','哦，然后呢？','……你说得对。','我不太懂这个。','所以呢？']
+  fallback:['嗯。','哦，然后呢？','……你说得对。','我不太懂这个。','所以呢？'],
+  quick:['在干嘛','想你了','出来吃饭']
  },
- '13900139000': {
-  name:'妈妈', ico:'❤️', bg:'linear-gradient(135deg,#ff9500,#ff6b00)',
-  persona:`你是用户的妈妈，52岁，说话唠叨但充满关心，爱问吃饭、穿衣、工作、找对象。
-语气亲切实在，会重复叮嘱，偶尔抱怨用户不常回家。
-回复口语化、短句，不要说自己是AI。`,
-  greet:['喂，儿子/女儿啊，吃饭了没？','哎，你终于接了，妈想跟你说个事。'],
-  quick:['吃了','工作忙','最近挺好的'],
+ '13900139000':{
+  rate:0.88, pitch:0.9,
   rules:[
-   {k:['吃了','吃饭','没吃'], r:['吃了就好，别老点外卖，不健康。','多吃点蔬菜，光吃肉不行。']},
-   {k:['忙','加班','工作'], r:['工作再忙也要按时吃饭啊。','别老熬夜，妈看你朋友圈都两点了。']},
-   {k:['挺好','还好','不错'], r:['那就好，妈就放心了。','钱够不够花？不够妈给你转。']},
-   {k:['冷','天气','穿'], r:['降温了，秋裤穿上！','别要风度不要温度。']},
-   {k:['对象','结婚','谈'], r:['隔壁阿姨家姑娘不错，要不要见见？','你也不小了，妈着急啊。']},
-   {k:['回家','过年','回来'], r:['回来啊！妈给你做红烧肉。','路上注意安全，到了给妈打电话。']}
+   {k:['吃了','吃饭','没吃'],r:['吃了就好，别老点外卖，不健康。','多吃点蔬菜，光吃肉不行。']},
+   {k:['忙','加班','工作'],r:['工作再忙也要按时吃饭啊。','别老熬夜，妈看你都两点了。']},
+   {k:['挺好','还好','不错'],r:['那就好，妈就放心了。','钱够不够花？不够妈给你转。']},
+   {k:['冷','天气','穿'],r:['降温了，秋裤穿上！','别要风度不要温度。']},
+   {k:['对象','结婚','谈'],r:['隔壁阿姨家姑娘不错，要不要见见？','你也不小了，妈着急啊。']},
+   {k:['回家','过年','回来'],r:['回来啊！妈给你做红烧肉。','路上注意安全，到了给妈打电话。']}
   ],
-  fallback:['嗯嗯，妈知道了。','那你注意点啊。','有空多给妈打个电话。','行行，你自己看着办。']
+  fallback:['嗯嗯，妈知道了。','那你注意点啊。','有空多给妈打个电话。','行行，你自己看着办。'],
+  quick:['吃了','工作忙','最近挺好的']
  },
- '10086': {
-  name:'中国移动', ico:'📶', bg:'linear-gradient(180deg,#5ac8fa,#0a84ff)',
-  persona:`你是中国移动10086智能语音客服，语气标准、礼貌、程式化。
-只能回答话费、流量、套餐、宽带、充值相关问题，其他问题引导用户转人工。
-回复简短，带"请问""您可以"这类客服用语，不要说自己是AI。`,
-  greet:['您好，欢迎致电中国移动，请问有什么可以帮您？'],
-  quick:['查话费','查流量','转人工'],
+ '10086':{
+  rate:1.1, pitch:1.0,
   rules:[
-   {k:['话费','余额','欠费'], r:['您当前账户余额为 87.50 元，请问还需要办理其他业务吗？']},
-   {k:['流量','剩余'], r:['您本月套餐流量剩余 12.3GB，已使用 8.7GB。']},
-   {k:['套餐','改'], r:['您可以登录中国移动APP，在"我的套餐"中自助变更。']},
-   {k:['宽带','装','报修'], r:['宽带报修请拨打 10086 转 5，或联系您所在片区装维师傅。']},
-   {k:['人工','客服','真人'], r:['正在为您转接人工坐席，请稍候……']}
+   {k:['话费','余额','欠费'],r:['您当前账户余额为八十七元五角，请问还需要办理其他业务吗？']},
+   {k:['流量','剩余'],r:['您本月套餐流量剩余十二点三GB，已使用八点七GB。']},
+   {k:['套餐','改'],r:['您可以登录中国移动APP，在我的套餐中自助变更。']},
+   {k:['宽带','装','报修'],r:['宽带报修请拨打一零零八六转五。']},
+   {k:['人工','客服','真人'],r:['正在为您转接人工坐席，请稍候。']}
   ],
-  fallback:['抱歉，您的问题我暂时无法处理，您可以拨打 10086 转 0 联系人工客服。']
+  fallback:['抱歉，您的问题我暂时无法处理，您可以拨打一零零八六转零联系人工客服。'],
+  quick:['查话费','查流量','转人工']
  },
- '13800138888': {
-  name:'老板', ico:'💼', bg:'linear-gradient(135deg,#8e8e93,#5a5a5f)',
-  persona:`你是用户的直属领导，45岁男性，说话直接、结果导向、爱催进度、偶尔画饼。
-语气干练，常用"这个事""尽快""对齐一下"。回复简短有力，
+ '13800138888':{
+  rate:1.0, pitch:0.8,
+  rules:[
+   {k:['进度','项目','做完'],r:['这个事尽快给我个结果。','今天下班前对齐一下。']},
+   {k:['请假','休息','病假'],r:['把手上的事交接好再走。']},
+   {k:['工资','涨薪','钱'],r:['年底一起谈，先把手上的活干好。']},
+   {k:['加班','忙'],r:['辛苦一下，这个季度冲一冲。']}
+  ],
+  fallback:['嗯，我知道了。','这个事你跟进一下。','尽快给我答复。','行，就这样。'],
+  quick:['项目进度','想请假','工资']
+ },
+ _default:{
+  rate:1.0, pitch:1.0,
+  rules:[],
+  fallback:['喂？','你是谁啊？','打错了。','哦，好的。'],
+  quick:['你好','你是谁']
+ }
+};
 
----
-代码显示不完整，需要我补全剩余联系人的定义，并整理成完整的可直接运行的HTML文件吗？
-[[inline_action_reply_1]]
+/* ==========================================================
+   音频：铃声 + 语音播报
+   ========================================================== */
+let AC=null, ringT=null;
+function initAudio(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC && AC.state==='suspended') AC.resume();
+}
+function bell(f,t,v){
+  if(!AC) return;
+  const m=AC.createGain();
+  m.gain.setValueAtTime(.0001,t);
+  m.gain.exponentialRampToValueAtTime(v,t+.01);
+  m.gain.exponentialRampToValueAtTime(.0001,t+.5);
+  m.connect(AC.destination);
+  [[1,1],[2,.4],[3,.15]].forEach(([mm,a])=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f*mm,t); g.gain.value=a;
+    o.connect(g); g.connect(m); o.start(t); o.stop(t+.5);
+  });
+}
+const MOTIF=[659.25,587.33,493.88,392,440,587.33];
+function ringOnce(){ if(!AC)return; const t=AC.currentTime+.02; MOTIF.forEach((f,i)=>bell(f,t+i*.18,.28)); }
+function startRing(){ initAudio(); ringOnce(); ringT=setInterval(ringOnce,1700); }
+function stopRing(){ if(ringT){clearInterval(ringT);ringT=null;} }
+function blip(f,d=.07,v=.12){
+  initAudio(); if(!AC)return;
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);
+}
+function buzz(m){ try{ navigator.vibrate && navigator.vibrate(m); }catch(e){} }
 
-[(video_note_list_1)]
+/* ---------- TTS 语音 ---------- */
+let zhVoice=null, ttsReady=false;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  if(!vs || !vs.length) return;
+  // 优先中文女声
+  zhVoice = vs.find(v=>/zh[-_]?CN/i.test(v.lang) && /ting|mei|xiao|女|female/i.test(v.name))
+         || vs.find(v=>/zh/i.test(v.lang))
+         || vs.find(v=>/cmn/i.test(v.lang))
+         || null;
+  ttsReady = true;
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+  // 有些浏览器要延迟才有列表
+  setTimeout(pickVoice, 300);
+  setTimeout(pickVoice, 1000);
+}
+// 预热（必须在用户手势里调用）
+function warmTTS(){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    const u=new SpeechSynthesisUtterance(' ');
+    u.volume=0; u.rate=2;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speak(text, rate=1, pitch=1){
+  if(!('speechSynthesis' in window')) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN';
+    u.rate=rate; u.pitch=pitch; u.volume=1;
+    if(zhVoice) u.voice=zhVoice;
+    // 说话时声波跳动
+    const w=document.getElementById('wave');
+    w.classList.add('talking');
+    u.onend=u.onerror=()=>w.classList.remove('talking');
+    // 兜底：3秒后一定停
+    setTimeout(()=>w.classList.remove('talking'), Math.min(text.length*260+1500, 8000));
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ==========================================================
+   拨号盘
+   ========================================================== */
+const KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['✱',''],['0','+'],['#','']];
+let number='', cur=null, curKey=null;
+const pad=document.getElementById('pad');
+KEYS.forEach(([d,l])=>{
+  const b=document.createElement('button');
+  b.className='key'; b.innerHTML=d+'<small>'+l+'</small>';
+  b.onclick=()=>press(d);
+  pad.appendChild(b);
+});
+function press(d){ number += (d==='✱'?'*':d); blip(700+Math.random()*200); buzz(10); renderNum(); }
+function delNum(){ number=number.slice(0,-1); blip(500,.05); renderNum(); }
+function renderNum(){
+  const c=CONTACTS[number];
+  document.getElementById('disp').innerHTML = number || '<span class="ph">输入号码</span>';
+  document.getElementById('hint').textContent = c?c.name:'';
+  document.getElementById('delBtn').classList.toggle('show', number.length>0);
+  document.getElementById('callBtn').disabled = number.length<3;
+}
+renderNum();
+
+/* ==========================================================
+   呼叫流程
+   ========================================================== */
+let autoT=null;
+function doCall(){
+  initAudio(); warmTTS(); buzz(15);
+  const r=number;
+  cur = CONTACTS[r] ? {...CONTACTS[r], num:r}
+                    : {name:'未知号码', ico:'📞', bg:'linear-gradient(135deg,#5a5a6e,#3a3a4a)', num:r};
+  curKey = CONTACTS[r] ? r : '_default';
+  document.getElementById('disp').innerHTML='<span style="font-size:20px;color:#4cd964">正在呼叫 '+cur.num+' …</span>';
+  document.getElementById('hint').textContent=cur.name;
+  setTimeout(showIncoming, 2000);
+}
+
+function showIncoming(){
+  document.getElementById('incName').textContent=cur.name;
+  document.getElementById('incNum').textContent=cur.num;
+  const av=document.getElementById('incAv');
+  av.textContent=cur.ico; av.style.background=cur.bg;
+  const n=new Date();
+  document.getElementById('incTag').textContent =
+    ['中国移动','中国联通','中国电信'][Math.floor(Math.random()*3)]+' · '+
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' 来电';
+  document.getElementById('incoming').classList.add('show');
+  startRing();
+  try{ navigator.vibrate && navigator.vibrate([400,200,400,200,400]); }catch(e){}
+  resetSlider();
+  autoT=setTimeout(()=>{ stopRing(); closeIncoming(); toast('📵','未接来电',cur.name+' · '+cur.num); number=''; renderNum(); },18000);
+}
+function closeIncoming(){
+  document.getElementById('incoming').classList.remove('show');
+  if(autoT){clearTimeout(autoT);autoT=null;}
+  stopRing();
+}
+
+/* 滑动接听 */
+const thumb=document.getElementById('thumb'), track=document.getElementById('track'), fill=document.getElementById('fill');
+let drag=false, sx=0, mx=0;
+function resetSlider(){ thumb.style.transform=''; fill.style.transform='scaleX(0)'; mx=track.clientWidth-thumb.offsetWidth-12; }
+function dn(e){ drag=true; sx=(e.touches?e.touches[0]:e).clientX; }
+function mv(e){
+  if(!drag)return;
+  const x=(e.touches?e.touches[0]:e).clientX;
+  let d=Math.max(0,Math.min(mx,x-sx));
+  thumb.style.transform='translateX('+d+'px)';
+  fill.style.transform='scaleX('+(d/mx)+')';
+  if(d>=mx-4) up(true);
+}
+function up(done){
+  if(!drag)return; drag=false;
+  if(done) answer();
+  else { thumb.style.transform=''; fill.style.transform='scaleX(0)'; }
+}
+thumb.addEventListener('mousedown',dn);
+thumb.addEventListener('touchstart',dn,{passive:true});
+window.addEventListener('mousemove',mv);
+window.addEventListener('touchmove',mv,{passive:true});
+window.addEventListener('mouseup',()=>up(false));
+window.addEventListener('touchend',()=>up(false));
+
+/* ==========================================================
+   接听 + 聊天
+   ========================================================== */
+let secs=0, timer=null;
+function answer(){
+  stopRing();
+  if(autoT){clearTimeout(autoT);autoT=null;}
+  buzz(30);
+  warmTTS();               // 关键：在点击手势里预热 TTS
+  document.getElementById('incoming').classList.remove('show');
+  const a=document.getElementById('callAv');
+  a.textContent=cur.ico; a.style.background=cur.bg;
+  document.getElementById('callName').textContent=cur.name;
+  document.getElementById('calling').classList.add('show');
+  document.getElementById('chat').innerHTML='';
+  renderQuick();
+
+  // 接通后先说「喂」
+  const brain = BRAIN[curKey] || BRAIN._default;
+  setTimeout(()=>{
+    addMsg('them','喂', brain);
+    // 3秒内你没回话，她自己接第二句
+    setTimeout(()=>{
+      const mine = document.querySelectorAll('#chat .msg.me').length;
+      if(mine===0){
+        const second = curKey==='10086'
+          ? '您好，欢迎致电中国移动，请问有什么可以帮您？'
+          : curKey==='13800138000' ? '怎么这个点打过来。'
+          : curKey==='13900139000' ? '吃饭了没？'
+          : curKey==='13800138888' ? '什么事，说。'
+          : '有事吗？';
+        addMsg('them', second, brain);
+      }
+    }, 3000);
+  }, 500);
+
+  secs=0; updateTimer();
+  timer=setInterval(()=>{secs++;updateTimer();},1000);
+}
+function updateTimer(){
+  document.getElementById('callTime').textContent =
+    String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+}
+
+/* ---------- 消息 ---------- */
+function addMsg(who, text, brain){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg '+who;
+  d.textContent=text;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+  if(who==='them' && brain){
+    speak(text, brain.rate||1, brain.pitch||1);
+  }
+  return d;
+}
+function showTyping(){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg them typing'; d.id='typingBox';
+  d.innerHTML='<i></i><i></i><i></i>';
+  chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
+}
+function hideTyping(){ const t=document.getElementById('typingBox'); if(t)t.remove(); }
+
+function getReply(text){
+  const brain = BRAIN[curKey] || BRAIN._default;
+  for(const rule of (brain.rules||[])){
+    if(rule.k.some(k=>text.includes(k)))
+      return rule.r[Math.floor(Math.random()*rule.r.length)];
+  }
+  const fb = brain.fallback || ['嗯。'];
+  return fb[Math.floor(Math.random()*fb.length)];
+}
+function renderQuick(){
+  const brain = BRAIN[curKey] || BRAIN._default;
+  const bar=document.getElementById('qbar');
+  bar.innerHTML='';
+  (brain.quick||[]).forEach(t=>{
+    const s=document.createElement('div');
+    s.className='q'; s.textContent=t;
+    s.onclick=()=>{ document.getElementById('inp').value=t; sendMsg(); };
+    bar.appendChild(s);
+  });
+}
+function sendMsg(){
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  addMsg('me', text);
+  blip(880,.05);
+  showTyping();
+  const brain = BRAIN[curKey] || BRAIN._default;
+  setTimeout(()=>{
+    hideTyping();
+    addMsg('them', getReply(text), brain);
+  }, 700+Math.random()*700);
+}
+document.getElementById('inp').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
+
+/* ---------- 通话控制 ---------- */
+function tg(k){
+  if(k==='mute'){
+    document.getElementById('muteBtn').classList.toggle('on');
+    if(document.getElementById('muteBtn').classList.contains('on')){
+      try{speechSynthesis.cancel();}catch(e){}
+      document.getElementById('wave').classList.remove('talking');
+    }
+  }
+  else if(k==='spk') document.getElementById('spkBtn').classList.toggle('on');
+  blip(600,.05); buzz(10);
+}
+function hangup(){
+  if(timer){clearInterval(timer);timer=null;}
+  try{speechSynthesis.cancel();}catch(e){}
+  document.getElementById('wave').classList.remove('talking');
+  const d=secs;
+  document.getElementById('calling').classList.remove('show');
+  const m=Math.floor(d/60), s=d%60;
+  toast('✅','通话结束', cur.name+' · '+(m?m+'分':'')+s+'秒');
+  number=''; renderNum(); blip(400,.1);
+}
+
+/* ---------- Toast ---------- */
+let tt=null;
+function toast(i,t,s){
+  document.getElementById('tIco').textContent=i;
+  document.getElementById('tT').textContent=t;
+  document.getElementById('tS').textContent=s;
+  const e=document.getElementById('toast');
+  e.classList.add('show');
+  if(tt)clearTimeout(tt);
+  tt=setTimeout(()=>e.classList.remove('show'),3000);
+}
+
+/* ---------- 状态栏 ---------- */
+function tick(){
+  const n=new Date();
+  document.getElementById('tTime').textContent =
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+setInterval(tick,1000); tick();
+</script>
+</body>
+</html>
