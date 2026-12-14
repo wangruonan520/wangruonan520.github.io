@@ -1,515 +1,366 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>来电模拟</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PINNACLE官方网站</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#000;color:#fff}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"PingFang SC","Microsoft YaHei",serif; background:#fff; color:#000; max-width:720px; margin:0 auto; }
+a { text-decoration:none; color:inherit; }
+.mission { text-align:center; color:#e60000; font-size:clamp(12px,3.4vw,15px); font-weight:600; letter-spacing:1px; line-height:1.5; padding:16px 18px 0; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; }
+.logo { font-size:clamp(22px,6.4vw,38px); font-weight:900; letter-spacing:1px; white-space:nowrap; }
+.top-right { display:flex; align-items:center; gap:14px; }
+.consult { border:2px solid #000; border-radius:999px; padding:clamp(7px,1.8vw,10px) clamp(15px,3.6vw,22px); font-size:clamp(14px,3.4vw,18px); background:#fff; white-space:nowrap; cursor:pointer; }
+.slogan-wrap { margin:6px 24px 22px; }
+.slogan-bar { height:3px; background:#e60000; border-radius:2px; }
+.slogan { text-align:center; color:#e60000; font-size:clamp(30px,9vw,44px); font-weight:900; letter-spacing:clamp(6px,3vw,14px); padding:12px 0 10px; cursor:pointer; touch-action:manipulation; font-family:"STXingkai","华文行楷","KaiTi","楷体","PingFang SC",serif; }
+h1 { text-align:center; font-size:clamp(23px,6.6vw,46px); font-weight:900; margin:0 8px 26px; white-space:nowrap; }
+.nav { display:flex; justify-content:flex-start; gap:clamp(10px,2.8vw,20px); padding:0 18px 22px; font-size:clamp(15px,4.2vw,22px); font-weight:700; white-space:nowrap; }
+.nav .active { position:relative; }
+.nav .active::after { content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:10px; height:10px; background:#000; border-radius:50%; }
+.nav .item { cursor:pointer; }
+.nav .nav-en { letter-spacing:.5px; }
+.banner { position:relative; margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; aspect-ratio:3/2; background:#f0f0f0; touch-action:pan-y; }
+.banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .45s ease; }
+.banner img.on { opacity:1; }
+.cards { margin:0 24px 28px; }
+.card { border-radius:18px; overflow:hidden; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
+.order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+.card.dy { height:220px; background:linear-gradient(135deg,#111,#000); flex-direction:column; gap:10px; }
+.card.dy .dy-title { font-size:28px; font-weight:800; }
+.card.dy .dy-id { font-size:18px; color:#bbb; }
+.bottom { position:relative; margin-top:34px; padding:26px 24px 34px; border-top:1px solid #eee; display:flex; justify-content:center; align-items:center; }
+.bottom .brand { position:absolute; left:50%; transform:translateX(-50%); color:#b8860b; font-size:clamp(18px,5vw,20px); font-weight:800; letter-spacing:2px; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
+#wxpop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:999; align-items:center; justify-content:center; padding:24px; }
+#wxpop .box { background:#fff; padding:22px 20px; border-radius:18px; text-align:center; max-width:320px; width:100%; }
+#wxpop .box img { width:220px; height:auto; object-fit:contain; border-radius:10px; }
+#wxpop .wxid { margin:14px 0 4px; font-weight:700; font-size:18px; }
+#wxpop .tip { color:#666; font-size:13px; }
+#wxpop .close { margin-top:14px; padding:8px 26px; border:none; border-radius:999px; background:#000; color:#fff; font-size:15px; cursor:pointer; }
+.music-btn { display:block; width:calc(100% - 48px); margin:0 24px 28px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+#eggpov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:999; align-items:center; justify-content:center; padding:14px; overflow:hidden; }
+#eggpov .box { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; }
+#eggpov .frame { display:flex; align-items:center; justify-content:center; width:100%; min-height:0; flex:1; }
+#eggpov video { max-width:100%; max-height:100%; width:auto; height:auto; border-radius:14px; display:block; background:#000; object-fit:contain; }
+#eggpov .close { flex:0 0 auto; padding:8px 26px; border:none; border-radius:999px; background:#fff; color:#000; font-size:15px; cursor:pointer; }
+#photo { display:none; position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:1000; align-items:center; justify-content:center; padding:24px; }
+#photo .stage { position:relative; width:100%; max-width:560px; display:flex; align-items:center; justify-content:center; }
+#photoImg { max-width:100%; max-height:74vh; border-radius:14px; display:block; }
+#photo .count { position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#fff; font-size:14px; }
+#photo .close { position:absolute; top:0; right:0; width:38px; height:38px; border:none; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
 
-/* ===== 拨号盘 ===== */
-#dialer{width:100%;height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#111118,#05050a)}
-.topbar{flex:0 0 auto;display:flex;justify-content:space-between;padding:14px 24px;font-size:14px;font-weight:600}
-.num-display{flex:0 0 auto;text-align:center;padding:20px 16px 8px;min-height:80px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:300;letter-spacing:2px;word-break:break-all}
-.num-display .ph{color:rgba(255,255,255,.25);font-size:26px}
-.hint{flex:0 0 auto;text-align:center;font-size:14px;color:#4cd964;min-height:20px;margin-bottom:6px}
-#pad{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,84px);grid-auto-rows:84px;gap:14px 28px;justify-content:center;align-content:center;width:100%;padding:8px 0;overflow:hidden}
-.key{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:300;color:#fff;border:none;padding:0;margin:0;-webkit-appearance:none;appearance:none;font-family:inherit}
-.key:active{background:rgba(255,255,255,.3);transform:scale(.93)}
-.key small{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.55);margin-top:1px;height:10px;line-height:10px}
-.row{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:36px;padding:16px 0 26px}
-.call-btn{width:66px;height:66px;border-radius:50%;border:none;background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:28px;box-shadow:0 6px 20px rgba(43,176,74,.5);-webkit-appearance:none;appearance:none}
-.call-btn:disabled{opacity:.4;box-shadow:none}
-.call-btn:active{transform:scale(.92)}
-.act-btn{width:66px;height:66px;border-radius:50%;border:none;background:transparent;color:#fff;font-size:24px;visibility:hidden;-webkit-appearance:none;appearance:none}
-.act-btn.show{visibility:visible}
+/* ===== 电脑端（横屏）：手机布局完全不变，仅宽屏生效；随屏幕尺寸自适应铺满 ===== */
+@media (min-width: 900px){
+  body { max-width:none; width:100%; display:flex; flex-direction:column; min-height:100vh; }
+  .mission { padding-top:18px; font-size:15px; }
+  .topbar { padding:18px clamp(18px,3.5vw,64px); }
+  .slogan-wrap { margin:6px clamp(18px,3.5vw,64px) 20px; }
+  .nav { padding:0 clamp(18px,3.5vw,64px) 22px; }
+  .main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); gap:clamp(20px,3vw,56px); align-items:stretch; padding:0 clamp(18px,3.5vw,64px) 24px; flex:1; min-height:300px; }
+  .banner { width:100%; max-width:none; margin:0; border-radius:24px; height:100%; aspect-ratio:auto; }
+  .banner img { border-radius:24px; }
+  .side { display:flex; flex-direction:column; gap:clamp(14px,1.6vw,24px); height:100%; }
+  .order-btn, .music-btn { width:100%; margin:0; height:clamp(56px,4.6vw,72px); font-size:clamp(20px,1.5vw,26px); }
+  .cards { margin:0; flex:1; display:flex; min-height:0; }
+  .card.dy { flex:1; height:auto; min-height:180px; }
+  .card.dy .dy-title { font-size:clamp(24px,2.2vw,34px); }
+  .card.dy .dy-id { font-size:clamp(16px,1.3vw,20px); }
+  .bottom { margin-top:6px; padding:22px clamp(18px,3.5vw,64px) 30px; }
+}
 
-/* ===== 遮罩层 ===== */
-.ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;display:none;flex-direction:column;align-items:center}
-.ov.show{display:flex}
-#incoming{background:linear-gradient(180deg,#1c1c28,#0a0a14)}
-#calling{background:linear-gradient(180deg,#1a1a26,#08080f)}
+/* ===== 小屏电脑（如 1366×768、1280×720）：整体收紧，仍一屏放下 ===== */
+@media (min-width: 900px) and (max-height: 820px){
+  .mission { padding-top:8px; font-size:13px; }
+  .topbar { padding:8px clamp(16px,3vw,48px); }
+  .logo { font-size:clamp(24px,2.4vw,30px); }
+  .consult { padding:6px 16px; font-size:14px; }
+  .slogan-wrap { margin:2px clamp(16px,3vw,48px) 10px; }
+  .slogan { font-size:clamp(26px,2.6vw,34px); padding:4px 0; }
+  .slogan-bar { height:2px; }
+  h1 { font-size:clamp(26px,2.8vw,34px); margin:0 10px 12px; }
+  .nav { padding:0 clamp(16px,3vw,48px) 10px; font-size:clamp(15px,1.4vw,17px); gap:16px; }
+  .nav .active::after { width:7px; height:7px; bottom:-7px; }
+  .main { min-height:0; padding:0 clamp(16px,3vw,48px) 10px; gap:clamp(16px,2.2vw,32px); }
+  .side { gap:12px; }
+  .order-btn, .music-btn { height:clamp(44px,4vw,52px); font-size:clamp(16px,1.3vw,18px); }
+  .card.dy { min-height:130px; }
+  .card.dy .dy-title { font-size:clamp(20px,1.8vw,26px); }
+  .card.dy .dy-id { font-size:clamp(14px,1.1vw,16px); }
+  .bottom { margin-top:0; padding:8px clamp(16px,3vw,48px) 12px; }
+  .bottom .brand { font-size:15px; letter-spacing:1px; }
+}
 
-/* ===== 来电 ===== */
-.tag{margin-top:50px;font-size:15px;color:rgba(255,255,255,.55);text-align:center;padding:0 16px}
-.av-wrap{position:relative;margin-top:30px;width:108px;height:108px}
-.av{width:108px;height:108px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;color:#fff;position:relative;z-index:2;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.av.vib{animation:vib .12s linear infinite}
-@keyframes vib{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-.rip{position:absolute;left:0;top:0;width:108px;height:108px;border-radius:50%;border:1.5px solid rgba(233,69,96,.5);animation:rip 1.8s ease-out infinite;opacity:0}
-.rip:nth-child(2){animation-delay:.6s}
-.rip:nth-child(3){animation-delay:1.2s}
-@keyframes rip{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.1);opacity:0}}
-.name{font-size:30px;margin-top:24px}
-.num{font-size:16px;color:rgba(255,255,255,.55);margin-top:8px}
-.slide{margin-top:auto;margin-bottom:44px;width:100%;padding:0 26px}
-.tip{font-size:13px;color:rgba(255,255,255,.45);text-align:center;margin-bottom:14px}
-.track{position:relative;height:64px;border-radius:32px;background:rgba(255,255,255,.1);overflow:hidden}
-.fill{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(91,227,111,.2);transform-origin:left;transform:scaleX(0)}
-.lbl{position:absolute;right:22px;top:22px;font-size:15px;color:rgba(255,255,255,.6)}
-.rj{position:absolute;left:22px;top:22px;font-size:15px;color:#ff453a}
-.thumb{position:absolute;left:6px;top:5px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#5be36f,#2bb04a);display:flex;align-items:center;justify-content:center;font-size:24px;touch-action:none;z-index:3;box-shadow:0 3px 12px rgba(0,0,0,.4)}
-
-/* ===== 通话中 ===== */
-#wrapper{display:flex;flex-direction:column;align-items:center;width:100%;height:100%}
-.call-av{flex:0 0 auto;width:72px;height:72px;border-radius:50%;margin-top:18px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.call-name{flex:0 0 auto;font-size:19px;margin-top:8px}
-.call-time{flex:0 0 auto;font-size:15px;color:rgba(255,255,255,.85);margin-top:3px;letter-spacing:2px}
-.wave{flex:0 0 auto;display:flex;gap:4px;height:22px;align-items:center;margin-top:8px}
-.wave i{display:block;width:3px;height:6px;border-radius:2px;background:rgba(255,255,255,.35)}
-.wave.talking i{background:rgba(91,227,111,.9);animation:wd .5s ease-in-out infinite}
-@keyframes wd{0%,100%{height:6px;opacity:.6}50%{height:20px;opacity:1}}
-#chat{flex:1 1 auto;width:100%;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
-.msg{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.5;word-break:break-word}
-.msg.them{align-self:flex-start;background:rgba(255,255,255,.12);border-bottom-left-radius:5px}
-.msg.me{align-self:flex-end;background:linear-gradient(135deg,#5be36f,#2bb04a);border-bottom-right-radius:5px}
-.typing{display:flex;gap:4px;padding:10px 14px}
-.typing i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);animation:ty 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}
-.typing i:nth-child(3){animation-delay:.3s}
-@keyframes ty{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
-.qbar{flex:0 0 auto;display:flex;gap:8px;padding:0 12px 8px;overflow-x:auto;width:100%}
-.qbar::-webkit-scrollbar{display:none}
-.q{flex:0 0 auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:6px 13px;font-size:13px;color:rgba(255,255,255,.85);white-space:nowrap}
-.q:active{background:rgba(255,255,255,.22)}
-#inputBar{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px 12px;width:100%}
-#inp{flex:1;background:rgba(255,255,255,.1);border:none;border-radius:20px;padding:10px 15px;color:#fff;font-size:15px;outline:none;font-family:inherit}
-#inp::placeholder{color:rgba(255,255,255,.35)}
-#sendBtn{width:42px;height:42px;border-radius:50%;border:none;background:linear-gradient(135deg,#5be36f,#2bb04a);color:#fff;font-size:17px;flex:0 0 auto;-webkit-appearance:none;appearance:none}
-.ctrls{flex:0 0 auto;display:flex;justify-content:center;gap:24px;padding:0 20px 18px;width:100%}
-.cbtn{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:21px;border:none;color:#fff;-webkit-appearance:none;appearance:none}
-.cbtn.on{background:#fff;color:#000}
-.cbtn:active{transform:scale(.92)}
-.end{background:linear-gradient(135deg,#ff453a,#d70015)!important;font-size:23px;box-shadow:0 6px 20px rgba(255,69,58,.45)}
-
-/* ===== Toast ===== */
-#toast{position:fixed;top:44px;left:50%;transform:translateX(-50%) translateY(-160px);background:rgba(30,30,40,.92);padding:13px 20px;border-radius:18px;z-index:200;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,.9,.3,1);white-space:nowrap}
-#toast.show{transform:translateX(-50%) translateY(0)}
-#toast .ts{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px}
+/* ===== 超大屏（2K/4K 显示器，宽 2200px 以上）：字号与间距整体放大 ===== */
+@media (min-width: 2200px){
+  .mission { font-size:20px; padding-top:26px; }
+  .topbar { padding:26px 96px; }
+  .logo { font-size:56px; }
+  .consult { padding:14px 36px; font-size:22px; border-width:3px; }
+  .slogan-wrap { margin:10px 96px 26px; }
+  .slogan-bar { height:5px; }
+  .slogan { font-size:88px; letter-spacing:26px; padding:16px 0 12px; }
+  h1 { font-size:80px; margin:0 10px 38px; }
+  .nav { padding:0 96px 30px; font-size:34px; gap:40px; }
+  .nav .active::after { width:14px; height:14px; bottom:-14px; }
+  .main { gap:80px; padding:0 96px 32px; grid-template-columns:minmax(0,1.4fr) minmax(520px,1fr); }
+  .side { gap:34px; }
+  .order-btn, .music-btn { height:100px; font-size:34px; letter-spacing:4px; }
+  .card { border-radius:30px; }
+  .card.dy { min-height:300px; }
+  .card.dy .dy-title { font-size:56px; }
+  .card.dy .dy-id { font-size:30px; }
+  .banner, .banner img { border-radius:34px; }
+  .bottom { padding:26px 96px 34px; }
+  .bottom .brand { font-size:30px; letter-spacing:5px; }
+}
 </style>
 </head>
 <body>
 
-<!-- 拨号盘 -->
-<div id="dialer">
-  <div class="topbar"><span id="tTime">00:00</span><span id="tBat">85% 📶</span></div>
-  <div class="num-display" id="disp"><span class="ph">输入号码</span></div>
-  <div class="hint" id="hint"></div>
-  <div id="pad"></div>
-  <div class="row">
-    <button class="act-btn" style="visibility:hidden">➕</button>
-    <button class="call-btn" id="callBtn" onclick="doCall()" disabled>📞</button>
-    <button class="act-btn" id="delBtn" onclick="delNum()">⌫</button>
+<div class="mission">做人人都能买得起的好衣服</div>
+
+<div class="topbar">
+  <div class="logo">PINNACLE</div>
+  <div class="top-right">
+    <button class="consult" onclick="openWx()">↻ 在线咨询</button>
   </div>
 </div>
 
-<!-- 来电 -->
-<div id="incoming" class="ov">
-  <div class="tag" id="incTag">来电</div>
-  <div class="av-wrap"><div class="rip"></div><div class="rip"></div><div class="rip"></div><div class="av vib" id="incAv">📞</div></div>
-  <div class="name" id="incName">未知号码</div>
-  <div class="num" id="incNum"></div>
-  <div class="slide">
-    <div class="tip">滑动接听</div>
-    <div class="track" id="track">
-      <div class="fill" id="fill"></div>
-      <div class="rj">拒接</div>
-      <div class="lbl">接听 ›</div>
-      <div class="thumb" id="thumb">📞</div>
+<div class="slogan-wrap">
+  <div class="slogan-bar"></div>
+  <div class="slogan" onclick="sloganTap()">人民万岁</div>
+  <div class="slogan-bar"></div>
+</div>
+
+<h1>PINNACLE官方网站</h1>
+
+<div class="nav">
+  <a class="active" href="index.html">首页</a>
+  <a class="item">PINNACLE商城</a>
+  <a class="item"><span class="nav-en">PINNACLE</span><span>正品</span></a>
+</div>
+
+<div class="main">
+  <div class="banner" id="bannerBox">
+    <img id="bnA" class="on" src="banner-1.jpg" alt="宣传图">
+    <img id="bnB" src="" alt="">
+  </div>
+
+  <div class="side">
+    <button class="order-btn" onclick="openWx()">自助下单</button>
+
+    <div class="cards">
+      <a class="card dy" href="https://v.douyin.com/bPiMZNcSTog/" target="_blank" rel="noopener">
+        <div class="dy-title">官方账号</div>
+        <div class="dy-id">抖音：SE8F</div>
+      </a>
     </div>
+
+    <button class="music-btn" onclick="toggleMusic()">🎵 音乐</button>
   </div>
 </div>
 
-<!-- 通话中 -->
-<div id="calling" class="ov">
-  <div id="wrapper">
-    <div class="call-av" id="callAv">📞</div>
-    <div class="call-name" id="callName">通话中</div>
-    <div class="call-time" id="callTime">00:00</div>
-    <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div id="chat"></div>
-    <div class="qbar" id="qbar"></div>
-    <div id="inputBar">
-      <input id="inp" placeholder="说点什么…" autocomplete="off">
-      <button id="sendBtn" onclick="sendMsg()">➤</button>
-    </div>
-    <div class="ctrls">
-      <button class="cbtn" id="muteBtn" onclick="tg('mute')">🎙️</button>
-      <button class="cbtn" id="spkBtn" onclick="tg('spk')">🔊</button>
-      <button class="cbtn end" onclick="hangup()">📞</button>
-    </div>
+<div class="bottom">
+  <span class="brand" onclick="eggTap()">PINNACLE服饰</span>
+</div>
+
+<div id="wxpop" onclick="closeWx(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <img src="mmqrcode1797048842363.png" alt="微信二维码">
+    <div class="wxid">微信号：FYG_886</div>
+    <div class="tip">长按二维码识别添加好友</div>
+    <button class="close" onclick="closeWx()">关闭</button>
   </div>
 </div>
 
-<div id="toast"><div id="tIco">📵</div><div><div id="tT">未接来电</div><div class="ts" id="tS"></div></div></div>
+<div id="eggpov" onclick="closeEgg(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <div class="frame">
+      <video id="eggvid" src="egg_h264.mp4" controls preload="metadata" playsinline webkit-playsinline loop></video>
+    </div>
+    <button class="close" onclick="closeEgg()">关闭</button>
+  </div>
+</div>
+
+<div id="photo" onclick="closePhoto(event)">
+  <div class="stage">
+    <button class="close" onclick="closePhoto()">✕</button>
+    <img id="photoImg" src="1797074331328.png" alt="图片">
+    <div class="count" id="photoCount">1 / 2</div>
+  </div>
+</div>
+
+<audio id="bgm" loop preload="auto" playsinline webkit-playsinline>
+  <source src="./music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="galleryMusic" loop preload="auto" playsinline webkit-playsinline>
+  <source src="./VIDEO1797075372781.mp3" type="audio/mpeg">
+</audio>
 
 <script>
-/* ==========================================================
-   联系人 & 人格
-   ========================================================== */
-var CONTACTS = {
- '13800138000':{name:'王若寒',ico:'❄️',bg:'linear-gradient(135deg,#e94560,#c73652)'},
- '13900139000':{name:'妈妈',  ico:'❤️',bg:'linear-gradient(135deg,#ff9500,#ff6b00)'},
- '10086':      {name:'中国移动',ico:'📶',bg:'linear-gradient(135deg,#5ac8fa,#0a84ff)'},
- '13800138888':{name:'老板',  ico:'💼',bg:'linear-gradient(135deg,#8e8e93,#5a5a5f)'}
-};
+function openWx(){ document.getElementById('wxpop').style.display='flex'; }
+function closeWx(e){ if(e && e.target!==document.getElementById('wxpop')) return; document.getElementById('wxpop').style.display='none'; }
 
-var BRAIN = {
- '13800138000':{
-  rate:0.95, pitch:1.25,
-  rules:[
-   {k:['在干嘛','做什么','忙吗','忙不忙'],r:['在撸猫，它今天特别黏人。','刚煮了杯咖啡，你呢？','没干嘛，躺着。']},
-   {k:['想你','喜欢','爱'],r:['……突然说这个干嘛。','嗯，知道了。','你今天吃错药了？']},
-   {k:['吃饭','约','出来','见'],r:['看情况吧，我看看安排。','……行，那老地方？','你请客我就去。']},
-   {k:['猫','团子'],r:['它叫团子，橘色的，很胖。','刚给它剪了指甲，被挠了。']},
-   {k:['咖啡'],r:['手冲的，豆子是新买的。']},
-   {k:['天气','冷','热'],r:['挺冷的，多穿点。','你又不穿秋裤是吧。']},
-   {k:['名字','你是谁'],r:['王若寒，你连我名字都忘了？']}
-  ],
-  fallback:['嗯。','哦，然后呢？','……你说得对。','我不太懂这个。','所以呢？'],
-  quick:['在干嘛','想你了','出来吃饭']
- },
- '13900139000':{
-  rate:0.88, pitch:0.9,
-  rules:[
-   {k:['吃了','吃饭','没吃'],r:['吃了就好，别老点外卖，不健康。','多吃点蔬菜，光吃肉不行。']},
-   {k:['忙','加班','工作'],r:['工作再忙也要按时吃饭啊。','别老熬夜，妈看你都两点了。']},
-   {k:['挺好','还好','不错'],r:['那就好，妈就放心了。','钱够不够花？不够妈给你转。']},
-   {k:['冷','天气','穿'],r:['降温了，秋裤穿上！','别要风度不要温度。']},
-   {k:['对象','结婚','谈'],r:['隔壁阿姨家姑娘不错，要不要见见？','你也不小了，妈着急啊。']},
-   {k:['回家','过年','回来'],r:['回来啊！妈给你做红烧肉。','路上注意安全，到了给妈打电话。']}
-  ],
-  fallback:['嗯嗯，妈知道了。','那你注意点啊。','有空多给妈打个电话。','行行，你自己看着办。'],
-  quick:['吃了','工作忙','最近挺好的']
- },
- '10086':{
-  rate:1.1, pitch:1.0,
-  rules:[
-   {k:['话费','余额','欠费'],r:['您当前账户余额为八十七元五角，请问还需要办理其他业务吗？']},
-   {k:['流量','剩余'],r:['您本月套餐流量剩余十二点三GB，已使用八点七GB。']},
-   {k:['套餐','改'],r:['您可以登录中国移动APP，在我的套餐中自助变更。']},
-   {k:['宽带','装','报修'],r:['宽带报修请拨打一零零八六转五。']},
-   {k:['人工','客服','真人'],r:['正在为您转接人工坐席，请稍候。']}
-  ],
-  fallback:['抱歉，您的问题我暂时无法处理，您可以拨打一零零八六转零联系人工客服。'],
-  quick:['查话费','查流量','转人工']
- },
- '13800138888':{
-  rate:1.0, pitch:0.8,
-  rules:[
-   {k:['进度','项目','做完'],r:['这个事尽快给我个结果。','今天下班前对齐一下。']},
-   {k:['请假','休息','病假'],r:['把手上的事交接好再走。']},
-   {k:['工资','涨薪','钱'],r:['年底一起谈，先把手上的活干好。']},
-   {k:['加班','忙'],r:['辛苦一下，这个季度冲一冲。']}
-  ],
-  fallback:['嗯，我知道了。','这个事你跟进一下。','尽快给我答复。','行，就这样。'],
-  quick:['项目进度','想请假','工资']
- },
- _default:{
-  rate:1.0, pitch:1.0,
-  rules:[],
-  fallback:['喂？','你是谁啊？','打错了吧。','哦，好的。'],
-  quick:['你好','你是谁']
- }
-};
-
-/* ==========================================================
-   音频
-   ========================================================== */
-var AC=null, ringT=null;
-function initAudio(){
-  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
-  if(AC && AC.state==='suspended') AC.resume();
+var eggLast=0;
+function eggTap(){ var now=Date.now(); if(now-eggLast<300){ openEgg(); } eggLast=now; }
+function openEgg(){
+  var pov = document.getElementById('eggpov');
+  var v = document.getElementById('eggvid');
+  pov.style.display = 'flex';
+  try { v.currentTime = 0; } catch(e){}
+  var p = v.play();
+  if(p && p.catch){ p.catch(function(){}); }
 }
-function bell(f,t,v){
-  if(!AC) return;
-  var m=AC.createGain();
-  m.gain.setValueAtTime(.0001,t);
-  m.gain.exponentialRampToValueAtTime(v,t+.01);
-  m.gain.exponentialRampToValueAtTime(.0001,t+.5);
-  m.connect(AC.destination);
-  [[1,1],[2,.4],[3,.15]].forEach(function(p){
-    var o=AC.createOscillator(),g=AC.createGain();
-    o.type='sine'; o.frequency.setValueAtTime(f*p[0],t); g.gain.value=p[1];
-    o.connect(g); g.connect(m); o.start(t); o.stop(t+.5);
+function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
+
+/* 首页横幅：六张宣传图（已压缩成 jpg，加载快），每 3 秒自动换，也可手指左右滑动 */
+var bannerPhotos = ["banner-1.jpg","banner-2.jpg","banner-3.jpg","banner-4.jpg","banner-5.jpg","banner-6.jpg"];
+var bannerIdx = 0;
+var bannerTimer = null;
+var bannerBox = document.getElementById('bannerBox');
+var bnA = document.getElementById('bnA');
+var bnB = document.getElementById('bnB');
+var bnFront = 'A';          /* 当前显示的是哪一层 */
+var bnCurUrl = bannerPhotos[0];
+var bnCache = {};           /* 预加载缓存，图片对象挂在全局，手机不会因为内存回收变空白 */
+
+/* 预加载六张，进页面就把图抓到本地 */
+bannerPhotos.forEach(function(u){ var im = new Image(); im.src = u; bnCache[u] = im; });
+
+function fitBox(w, h){
+  if(w && h && window.matchMedia('(max-width: 899px)').matches){
+    bannerBox.style.aspectRatio = w + ' / ' + h;
+  }
+}
+
+/* 换了新图：先等它真正加载完，再淡入，绝不出现空白 */
+function showBanner(i, instant){
+  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
+  var url = bannerPhotos[bannerIdx];
+  bnCurUrl = url;
+  var cached = bnCache[url];
+  var ready = cached && cached.complete && cached.naturalWidth > 0;
+  if(ready){ applyBanner(url, cached.naturalWidth, cached.naturalHeight, instant); return; }
+  var im = new Image();
+  im.onload = function(){ bnCache[url] = im; applyBanner(url, im.naturalWidth, im.naturalHeight, instant); };
+  im.onerror = function(){};
+  im.src = url;
+}
+
+function applyBanner(url, w, h, instant){
+  var front = (bnFront === 'A') ? bnA : bnB;
+  var back  = (bnFront === 'A') ? bnB : bnA;
+  if(front.getAttribute('src') === url && front.classList.contains('on')){ fitBox(w, h); return; }
+  back.src = url;
+  fitBox(w, h);
+  /* 双层交叉淡入：新图盖上来之后旧图才隐藏，中间不会漏出白底 */
+  requestAnimationFrame(function(){
+    back.classList.add('on');
+    front.classList.remove('on');
+    bnFront = (bnFront === 'A') ? 'B' : 'A';
   });
 }
-var MOTIF=[659.25,587.33,493.88,392,440,587.33];
-function ringOnce(){ if(!AC)return; var t=AC.currentTime+.02; MOTIF.forEach(function(f,i){bell(f,t+i*.18,.28);}); }
-function startRing(){ initAudio(); ringOnce(); ringT=setInterval(ringOnce,1700); }
-function stopRing(){ if(ringT){clearInterval(ringT);ringT=null;} }
-function blip(f,d,v){
-  d=d||.07; v=v||.12;
-  initAudio(); if(!AC)return;
-  var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
-  o.type='sine';o.frequency.value=f;
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);
-}
-function buzz(m){ try{ if(navigator.vibrate) navigator.vibrate(m); }catch(e){} }
 
-/* ---------- TTS ---------- */
-var zhVoice=null;
-function pickVoice(){
-  if(!('speechSynthesis' in window)) return;
-  var vs=speechSynthesis.getVoices();
-  if(!vs||!vs.length) return;
-  zhVoice = vs.find(function(v){return /zh/i.test(v.lang)&&/ting|mei|xiao|女|female/i.test(v.name);})
-         || vs.find(function(v){return /zh/i.test(v.lang);})
-         || null;
+function startBannerTimer(){
+  stopBannerTimer();
+  bannerTimer = setInterval(function(){
+    if(document.hidden) return;
+    showBanner(bannerIdx + 1);
+  }, 3000);
 }
-if('speechSynthesis' in window){
-  pickVoice();
-  speechSynthesis.onvoiceschanged=pickVoice;
-  setTimeout(pickVoice,300);
-  setTimeout(pickVoice,1000);
-}
-function warmTTS(){
-  if(!('speechSynthesis' in window)) return;
-  try{ var u=new SpeechSynthesisUtterance(' '); u.volume=0; u.rate=2; speechSynthesis.speak(u); }catch(e){}
-}
-function speak(text,rate,pitch){
-  if(!('speechSynthesis' in window)) return;
-  try{
-    speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang='zh-CN'; u.rate=rate||1; u.pitch=pitch||1; u.volume=1;
-    if(zhVoice) u.voice=zhVoice;
-    var w=document.getElementById('wave');
-    if(w) w.classList.add('talking');
-    u.onend=u.onerror=function(){ if(w) w.classList.remove('talking'); };
-    setTimeout(function(){ if(w) w.classList.remove('talking'); }, Math.min(text.length*260+1500,8000));
-    speechSynthesis.speak(u);
-  }catch(e){}
+function stopBannerTimer(){
+  if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
 }
 
-/* ==========================================================
-   拨号盘（JS 生成）
-   ========================================================== */
-var KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['✱',''],['0','+'],['#','']];
-var number='', cur=null, curKey=null;
-var pad=document.getElementById('pad');
-KEYS.forEach(function(k){
-  var b=document.createElement('button');
-  b.className='key';
-  b.innerHTML=k[0]+'<small>'+k[1]+'</small>';
-  b.onclick=function(){press(k[0]);};
-  pad.appendChild(b);
+/* 手指左右滑动 */
+var bTouchX = 0;
+bannerBox.addEventListener('touchstart', function(e){
+  bTouchX = e.touches[0].clientX;
+}, {passive:true});
+bannerBox.addEventListener('touchend', function(e){
+  var dx = e.changedTouches[0].clientX - bTouchX;
+  if(Math.abs(dx) > 30){
+    showBanner(bannerIdx + (dx < 0 ? 1 : -1));
+    startBannerTimer();
+  }
+}, {passive:true});
+
+/* 首屏先把第一张按真实比例放好 */
+(function(){
+  var first = bnA;
+  if(first.complete && first.naturalWidth){ fitBox(first.naturalWidth, first.naturalHeight); }
+  else { first.onload = function(){ fitBox(first.naturalWidth, first.naturalHeight); }; }
+})();
+
+startBannerTimer();
+
+/* 回到页面时：恢复轮播，并检查当前图是否还在，不在就立刻补回来（解决"回来图没了"） */
+function reviveBanner(){
+  var front = (bnFront === 'A') ? bnA : bnB;
+  if(!front.complete || !front.naturalWidth){ applyBanner(bnCurUrl, 0, 0, true); }
+  if(!bannerTimer){ startBannerTimer(); }
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ stopBannerTimer(); } else { reviveBanner(); }
 });
-function press(d){ number += (d==='✱'?'*':d); blip(700+Math.random()*200); buzz(10); renderNum(); }
-function delNum(){ number=number.slice(0,-1); blip(500,.05); renderNum(); }
-function renderNum(){
-  var c=CONTACTS[number];
-  document.getElementById('disp').innerHTML = number ? number : '<span class="ph">输入号码</span>';
-  document.getElementById('hint').textContent = c?c.name:'';
-  document.getElementById('delBtn').className = 'act-btn'+(number.length>0?' show':'');
-  document.getElementById('callBtn').disabled = number.length<3;
-}
-renderNum();
+window.addEventListener('pageshow', function(e){ reviveBanner(); startBannerTimer(); });
+window.addEventListener('focus', function(){ reviveBanner(); });
+window.addEventListener('online', function(){ reviveBanner(); });
+window.addEventListener('orientationchange', function(){ setTimeout(reviveBanner, 400); });
 
-/* ==========================================================
-   呼叫
-   ========================================================== */
-var autoT=null;
-function doCall(){
-  initAudio(); warmTTS(); buzz(15);
-  var r=number;
-  if(CONTACTS[r]){ cur={name:CONTACTS[r].name,ico:CONTACTS[r].ico,bg:CONTACTS[r].bg,num:r}; curKey=r; }
-  else { cur={name:'未知号码',ico:'📞',bg:'linear-gradient(135deg,#5a5a6e,#3a3a4a)',num:r}; curKey='_default'; }
-  document.getElementById('disp').innerHTML='<span style="font-size:19px;color:#4cd964">正在呼叫 '+cur.num+' …</span>';
-  document.getElementById('hint').textContent=cur.name;
-  setTimeout(showIncoming,2000);
+/* 人民万岁弹窗：保持原来的两张图和原来的逻辑，不改 */
+var photos = ["1797074331328.png", "1796890326290.jpg"];
+var photoIdx = 0;
+var slideTimer = null;
+
+function startAutoSlide(){
+  stopAutoSlide();
+  slideTimer = setInterval(function(){
+    showPhoto(photoIdx + 1);
+  }, 1000);
 }
-function showIncoming(){
-  document.getElementById('incName').textContent=cur.name;
-  document.getElementById('incNum').textContent=cur.num;
-  var av=document.getElementById('incAv');
-  av.textContent=cur.ico; av.style.background=cur.bg;
-  var n=new Date();
-  var ops=['中国移动','中国联通','中国电信'];
-  document.getElementById('incTag').textContent = ops[Math.floor(Math.random()*3)]+' · '+
-    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+' 来电';
-  document.getElementById('incoming').className='ov show';
-  startRing();
-  try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){}
-  resetSlider();
-  autoT=setTimeout(function(){
-    stopRing(); closeIncoming();
-    toast('📵','未接来电',cur.name+' · '+cur.num);
-    number=''; renderNum();
-  },18000);
+function stopAutoSlide(){
+  if(slideTimer){ clearInterval(slideTimer); slideTimer = null; }
 }
-function closeIncoming(){
-  document.getElementById('incoming').className='ov';
-  if(autoT){clearTimeout(autoT);autoT=null;}
-  stopRing();
+function openPhoto(){
+  document.getElementById('photo').style.display='flex';
+  showPhoto(0);
+  startAutoSlide();
+  if(!bgm.paused){ bgm.pause(); }
+  var gm=document.getElementById('galleryMusic');
+  gm.currentTime=0;
+  gm.play().catch(function(){});
+}
+function showPhoto(i){
+  photoIdx = (i + photos.length) % photos.length;
+  document.getElementById('photoImg').src = photos[photoIdx];
+  document.getElementById('photoCount').textContent = (photoIdx + 1) + ' / ' + photos.length;
+}
+function closePhoto(e){
+  if(e && e.target!==document.getElementById('photo')) return;
+  stopAutoSlide();
+  document.getElementById('photo').style.display='none';
+  var gm=document.getElementById('galleryMusic');
+  gm.pause(); gm.currentTime=0;
 }
 
-/* 滑动接听 */
-var thumb=document.getElementById('thumb'),track=document.getElementById('track'),fill=document.getElementById('fill');
-var drag=false,sx=0,mx=0;
-function resetSlider(){ thumb.style.transform=''; fill.style.transform='scaleX(0)'; mx=track.clientWidth-thumb.offsetWidth-12; }
-function dn(e){ drag=true; sx=(e.touches?e.touches[0]:e).clientX; }
-function mv(e){
-  if(!drag)return;
-  var x=(e.touches?e.touches[0]:e).clientX;
-  var d=Math.max(0,Math.min(mx,x-sx));
-  thumb.style.transform='translateX('+d+'px)';
-  fill.style.transform='scaleX('+(d/mx)+')';
-  if(d>=mx-4) up(true);
-}
-function up(done){
-  if(!drag)return; drag=false;
-  if(done) answer();
-  else { thumb.style.transform=''; fill.style.transform='scaleX(0)'; }
-}
-thumb.addEventListener('mousedown',dn);
-thumb.addEventListener('touchstart',dn,{passive:true});
-window.addEventListener('mousemove',mv);
-window.addEventListener('touchmove',mv,{passive:true});
-window.addEventListener('mouseup',function(){up(false);});
-window.addEventListener('touchend',function(){up(false);});
+var sloganLast=0;
+function sloganTap(){ var now=Date.now(); if(now-sloganLast<300){ openPhoto(); } sloganLast=now; }
 
-/* ==========================================================
-   接听 & 聊天
-   ========================================================== */
-var secs=0,timer=null;
-function answer(){
-  stopRing();
-  if(autoT){clearTimeout(autoT);autoT=null;}
-  buzz(30); warmTTS();
-  document.getElementById('incoming').className='ov';
-  var a=document.getElementById('callAv');
-  a.textContent=cur.ico; a.style.background=cur.bg;
-  document.getElementById('callName').textContent=cur.name;
-  document.getElementById('calling').className='ov show';
-  document.getElementById('chat').innerHTML='';
-  renderQuick();
-
-  var brain=BRAIN[curKey]||BRAIN._default;
-  setTimeout(function(){
-    addMsg('them','喂',brain);
-    setTimeout(function(){
-      var mine=document.querySelectorAll('#chat .msg.me').length;
-      if(mine===0){
-        var s = curKey==='10086' ? '您好，欢迎致电中国移动，请问有什么可以帮您？'
-              : curKey==='13800138000' ? '怎么这个点打过来。'
-              : curKey==='13900139000' ? '吃饭了没？'
-              : curKey==='13800138888' ? '什么事，说。'
-              : '有事吗？';
-        addMsg('them',s,brain);
-      }
-    },3000);
-  },500);
-
-  secs=0; updateTimer();
-  timer=setInterval(function(){secs++;updateTimer();},1000);
+var bgm=document.getElementById('bgm');
+var bgmWanted=false;
+function toggleMusic(){
+  if(bgm.paused){ bgmWanted=true; bgm.play().catch(function(){}); }
+  else{ bgmWanted=false; bgm.pause(); }
 }
-function updateTimer(){
-  document.getElementById('callTime').textContent =
-    String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
-}
-function addMsg(who,text,brain){
-  var chat=document.getElementById('chat');
-  var d=document.createElement('div');
-  d.className='msg '+who;
-  d.textContent=text;
-  chat.appendChild(d);
-  chat.scrollTop=chat.scrollHeight;
-  if(who==='them'&&brain) speak(text,brain.rate,brain.pitch);
-  return d;
-}
-function showTyping(){
-  var chat=document.getElementById('chat');
-  var d=document.createElement('div');
-  d.className='msg them typing'; d.id='typingBox';
-  d.innerHTML='<i></i><i></i><i></i>';
-  chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
-}
-function hideTyping(){ var t=document.getElementById('typingBox'); if(t)t.parentNode.removeChild(t); }
-function getReply(text){
-  var brain=BRAIN[curKey]||BRAIN._default;
-  var rules=brain.rules||[];
-  for(var i=0;i<rules.length;i++){
-    var rule=rules[i];
-    for(var j=0;j<rule.k.length;j++){
-      if(text.indexOf(rule.k[j])>-1) return rule.r[Math.floor(Math.random()*rule.r.length)];
-    }
-  }
-  var fb=brain.fallback||['嗯。'];
-  return fb[Math.floor(Math.random()*fb.length)];
-}
-function renderQuick(){
-  var brain=BRAIN[curKey]||BRAIN._default;
-  var bar=document.getElementById('qbar');
-  bar.innerHTML='';
-  (brain.quick||[]).forEach(function(t){
-    var s=document.createElement('div');
-    s.className='q'; s.textContent=t;
-    s.onclick=function(){ document.getElementById('inp').value=t; sendMsg(); };
-    bar.appendChild(s);
-  });
-}
-function sendMsg(){
-  var inp=document.getElementById('inp');
-  var text=inp.value.trim();
-  if(!text) return;
-  inp.value='';
-  addMsg('me',text);
-  blip(880,.05);
-  showTyping();
-  var brain=BRAIN[curKey]||BRAIN._default;
-  setTimeout(function(){ hideTyping(); addMsg('them',getReply(text),brain); },700+Math.random()*700);
-}
-document.getElementById('inp').addEventListener('keydown',function(e){ if(e.key==='Enter') sendMsg(); });
-
-/* ---------- 控制 ---------- */
-function tg(k){
-  if(k==='mute'){
-    var b=document.getElementById('muteBtn');
-    b.className='cbtn'+(b.className.indexOf('on')>-1?'':' on');
-    if(b.className.indexOf('on')>-1){
-      try{speechSynthesis.cancel();}catch(e){}
-      document.getElementById('wave').classList.remove('talking');
-    }
-  } else if(k==='spk'){
-    var s=document.getElementById('spkBtn');
-    s.className='cbtn'+(s.className.indexOf('on')>-1?'':' on');
-  }
-  blip(600,.05); buzz(10);
-}
-function hangup(){
-  if(timer){clearInterval(timer);timer=null;}
-  try{speechSynthesis.cancel();}catch(e){}
-  document.getElementById('wave').classList.remove('talking');
-  var d=secs;
-  document.getElementById('calling').className='ov';
-  var m=Math.floor(d/60),s=d%60;
-  toast('✅','通话结束',cur.name+' · '+(m?m+'分':'')+s+'秒');
-  number=''; renderNum(); blip(400,.1);
-}
-
-/* ---------- Toast ---------- */
-var tt=null;
-function toast(i,t,s){
-  document.getElementById('tIco').textContent=i;
-  document.getElementById('tT').textContent=t;
-  document.getElementById('tS').textContent=s;
-  var e=document.getElementById('toast');
-  e.className='show';
-  if(tt)clearTimeout(tt);
-  tt=setTimeout(function(){ e.className=''; },3000);
-}
-
-/* ---------- 时钟 ---------- */
-function tick(){
-  var n=new Date();
-  document.getElementById('tTime').textContent =
-    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
-}
-setInterval(tick,1000); tick();
+bgm.addEventListener('playing', function(){ bgmWanted=true; });
+bgm.addEventListener('stalled', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('waiting', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('ended', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
 </script>
+
 </body>
 </html>
