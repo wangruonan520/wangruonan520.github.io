@@ -22,8 +22,9 @@ h1 { text-align:center; font-size:clamp(23px,6.6vw,46px); font-weight:900; margi
 .nav .active::after { content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:10px; height:10px; background:#000; border-radius:50%; }
 .nav .item { cursor:pointer; }
 .nav .nav-en { letter-spacing:.5px; }
-.banner { margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; }
-.banner img { width:100%; height:auto; display:block; touch-action:pan-y; }
+.banner { position:relative; margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; aspect-ratio:3/2; background:#f0f0f0; touch-action:pan-y; }
+.banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .45s ease; }
+.banner img.on { opacity:1; }
 .cards { margin:0 24px 28px; }
 .card { border-radius:18px; overflow:hidden; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
 .order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
@@ -58,8 +59,8 @@ h1 { text-align:center; font-size:clamp(23px,6.6vw,46px); font-weight:900; margi
   .slogan-wrap { margin:6px clamp(18px,3.5vw,64px) 20px; }
   .nav { padding:0 clamp(18px,3.5vw,64px) 22px; }
   .main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); gap:clamp(20px,3vw,56px); align-items:stretch; padding:0 clamp(18px,3.5vw,64px) 24px; flex:1; min-height:300px; }
-  .banner { width:100%; max-width:none; margin:0; border-radius:24px; display:flex; height:100%; position:relative; overflow:hidden; }
-  .banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:24px; }
+  .banner { width:100%; max-width:none; margin:0; border-radius:24px; height:100%; aspect-ratio:auto; }
+  .banner img { border-radius:24px; }
   .side { display:flex; flex-direction:column; gap:clamp(14px,1.6vw,24px); height:100%; }
   .order-btn, .music-btn { width:100%; margin:0; height:clamp(56px,4.6vw,72px); font-size:clamp(20px,1.5vw,26px); }
   .cards { margin:0; flex:1; display:flex; min-height:0; }
@@ -142,8 +143,9 @@ h1 { text-align:center; font-size:clamp(23px,6.6vw,46px); font-weight:900; margi
 </div>
 
 <div class="main">
-  <div class="banner">
-    <img id="bannerImg" src="file_00000000ff388243b1b849e7db28ddab.png" alt="宣传图">
+  <div class="banner" id="bannerBox">
+    <img id="bnA" class="on" src="banner-1.jpg" alt="宣传图">
+    <img id="bnB" src="" alt="">
   </div>
 
   <div class="side">
@@ -214,51 +216,100 @@ function openEgg(){
 }
 function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
 
-/* 首页横幅：六张新宣传图，每 3 秒自动换一张，也可手指左右滑动 */
-var bannerPhotos = [
-  "file_00000000ff388243b1b849e7db28ddab.png",
-  "file_00000000391c821093462c9f4206f25c.png",
-  "file_000000007bb88243a959b2b6d0d4ac4d.png",
-  "file_00000000e97c82108f0f92edb247b520.png",
-  "file_00000000ea48821094cf634aad9ca9d3.png",
-  "file_00000000f58c81f4b7526b8343ed9eb7.png"
-];
+/* 首页横幅：六张宣传图（已压缩成 jpg，加载快），每 3 秒自动换，也可手指左右滑动 */
+var bannerPhotos = ["banner-1.jpg","banner-2.jpg","banner-3.jpg","banner-4.jpg","banner-5.jpg","banner-6.jpg"];
 var bannerIdx = 0;
 var bannerTimer = null;
-var bannerImg = document.getElementById('bannerImg');
+var bannerBox = document.getElementById('bannerBox');
+var bnA = document.getElementById('bnA');
+var bnB = document.getElementById('bnB');
+var bnFront = 'A';          /* 当前显示的是哪一层 */
+var bnCurUrl = bannerPhotos[0];
+var bnCache = {};           /* 预加载缓存，图片对象挂在全局，手机不会因为内存回收变空白 */
 
-function showBanner(i){
-  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
-  bannerImg.src = bannerPhotos[bannerIdx];
+/* 预加载六张，进页面就把图抓到本地 */
+bannerPhotos.forEach(function(u){ var im = new Image(); im.src = u; bnCache[u] = im; });
+
+function fitBox(w, h){
+  if(w && h && window.matchMedia('(max-width: 899px)').matches){
+    bannerBox.style.aspectRatio = w + ' / ' + h;
+  }
 }
+
+/* 换了新图：先等它真正加载完，再淡入，绝不出现空白 */
+function showBanner(i, instant){
+  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
+  var url = bannerPhotos[bannerIdx];
+  bnCurUrl = url;
+  var cached = bnCache[url];
+  var ready = cached && cached.complete && cached.naturalWidth > 0;
+  if(ready){ applyBanner(url, cached.naturalWidth, cached.naturalHeight, instant); return; }
+  var im = new Image();
+  im.onload = function(){ bnCache[url] = im; applyBanner(url, im.naturalWidth, im.naturalHeight, instant); };
+  im.onerror = function(){};
+  im.src = url;
+}
+
+function applyBanner(url, w, h, instant){
+  var front = (bnFront === 'A') ? bnA : bnB;
+  var back  = (bnFront === 'A') ? bnB : bnA;
+  if(front.getAttribute('src') === url && front.classList.contains('on')){ fitBox(w, h); return; }
+  back.src = url;
+  fitBox(w, h);
+  /* 双层交叉淡入：新图盖上来之后旧图才隐藏，中间不会漏出白底 */
+  requestAnimationFrame(function(){
+    back.classList.add('on');
+    front.classList.remove('on');
+    bnFront = (bnFront === 'A') ? 'B' : 'A';
+  });
+}
+
 function startBannerTimer(){
   stopBannerTimer();
-  bannerTimer = setInterval(function(){ showBanner(bannerIdx + 1); }, 3000);
+  bannerTimer = setInterval(function(){
+    if(document.hidden) return;
+    showBanner(bannerIdx + 1);
+  }, 3000);
 }
 function stopBannerTimer(){
   if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
 }
 
+/* 手指左右滑动 */
 var bTouchX = 0;
-bannerImg.addEventListener('touchstart', function(e){
+bannerBox.addEventListener('touchstart', function(e){
   bTouchX = e.touches[0].clientX;
 }, {passive:true});
-bannerImg.addEventListener('touchend', function(e){
+bannerBox.addEventListener('touchend', function(e){
   var dx = e.changedTouches[0].clientX - bTouchX;
   if(Math.abs(dx) > 30){
-    if(dx < 0){ showBanner(bannerIdx + 1); } else { showBanner(bannerIdx - 1); }
+    showBanner(bannerIdx + (dx < 0 ? 1 : -1));
     startBannerTimer();
   }
 }, {passive:true});
+
+/* 首屏先把第一张按真实比例放好 */
+(function(){
+  var first = bnA;
+  if(first.complete && first.naturalWidth){ fitBox(first.naturalWidth, first.naturalHeight); }
+  else { first.onload = function(){ fitBox(first.naturalWidth, first.naturalHeight); }; }
+})();
+
 startBannerTimer();
 
-/* 预加载六张图，切换时不闪白 */
-bannerPhotos.forEach(function(src){ var im = new Image(); im.src = src; });
-
-/* 切到后台就停轮播，回来再继续（省电、不卡） */
+/* 回到页面时：恢复轮播，并检查当前图是否还在，不在就立刻补回来（解决"回来图没了"） */
+function reviveBanner(){
+  var front = (bnFront === 'A') ? bnA : bnB;
+  if(!front.complete || !front.naturalWidth){ applyBanner(bnCurUrl, 0, 0, true); }
+  if(!bannerTimer){ startBannerTimer(); }
+}
 document.addEventListener('visibilitychange', function(){
-  if(document.hidden){ stopBannerTimer(); } else { startBannerTimer(); }
+  if(document.hidden){ stopBannerTimer(); } else { reviveBanner(); }
 });
+window.addEventListener('pageshow', function(e){ reviveBanner(); startBannerTimer(); });
+window.addEventListener('focus', function(){ reviveBanner(); });
+window.addEventListener('online', function(){ reviveBanner(); });
+window.addEventListener('orientationchange', function(){ setTimeout(reviveBanner, 400); });
 
 /* 人民万岁弹窗：保持原来的两张图和原来的逻辑，不改 */
 var photos = ["1797074331328.png", "1796890326290.jpg"];
