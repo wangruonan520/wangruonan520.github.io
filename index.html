@@ -1,87 +1,315 @@
-import streamlit as st
-import ollama
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PINNACLE官方网站</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"PingFang SC","Microsoft YaHei",serif; background:#fff; color:#000; max-width:720px; margin:0 auto; }
+a { text-decoration:none; color:inherit; }
+.mission { text-align:center; color:#e60000; font-size:clamp(12px,3.4vw,15px); font-weight:600; letter-spacing:1px; line-height:1.5; padding:16px 18px 0; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; }
+.logo { font-size:clamp(22px,6.4vw,38px); font-weight:900; letter-spacing:1px; white-space:nowrap; }
+.top-right { display:flex; align-items:center; gap:14px; }
+.consult { border:2px solid #000; border-radius:999px; padding:clamp(7px,1.8vw,10px) clamp(15px,3.6vw,22px); font-size:clamp(14px,3.4vw,18px); background:#fff; white-space:nowrap; cursor:pointer; }
+.slogan-wrap { margin:6px 24px 22px; }
+.slogan-bar { height:3px; background:#e60000; border-radius:2px; }
+.slogan { text-align:center; color:#e60000; font-size:clamp(30px,9vw,44px); font-weight:900; letter-spacing:clamp(6px,3vw,14px); padding:12px 0 10px; cursor:pointer; touch-action:manipulation; font-family:"STXingkai","华文行楷","KaiTi","楷体","PingFang SC",serif; }
+h1 { text-align:center; font-size:clamp(23px,6.6vw,46px); font-weight:900; margin:0 8px 26px; white-space:nowrap; }
+.nav { display:flex; justify-content:flex-start; gap:clamp(10px,2.8vw,20px); padding:0 18px 22px; font-size:clamp(15px,4.2vw,22px); font-weight:700; white-space:nowrap; }
+.nav .active { position:relative; }
+.nav .active::after { content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:10px; height:10px; background:#000; border-radius:50%; }
+.nav .item { cursor:pointer; }
+.nav .nav-en { letter-spacing:.5px; }
+.banner { margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; }
+.banner img { width:100%; height:auto; display:block; touch-action:pan-y; }
+.cards { margin:0 24px 28px; }
+.card { border-radius:18px; overflow:hidden; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
+.order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+.card.dy { height:220px; background:linear-gradient(135deg,#111,#000); flex-direction:column; gap:10px; }
+.card.dy .dy-title { font-size:28px; font-weight:800; }
+.card.dy .dy-id { font-size:18px; color:#bbb; }
+.bottom { position:relative; margin-top:34px; padding:26px 24px 34px; border-top:1px solid #eee; display:flex; justify-content:center; align-items:center; }
+.bottom .brand { position:absolute; left:50%; transform:translateX(-50%); color:#b8860b; font-size:clamp(18px,5vw,20px); font-weight:800; letter-spacing:2px; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
+#wxpop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:999; align-items:center; justify-content:center; padding:24px; }
+#wxpop .box { background:#fff; padding:22px 20px; border-radius:18px; text-align:center; max-width:320px; width:100%; }
+#wxpop .box img { width:220px; height:auto; object-fit:contain; border-radius:10px; }
+#wxpop .wxid { margin:14px 0 4px; font-weight:700; font-size:18px; }
+#wxpop .tip { color:#666; font-size:13px; }
+#wxpop .close { margin-top:14px; padding:8px 26px; border:none; border-radius:999px; background:#000; color:#fff; font-size:15px; cursor:pointer; }
+.music-btn { display:block; width:calc(100% - 48px); margin:0 24px 28px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+#eggpov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:999; align-items:center; justify-content:center; padding:14px; overflow:hidden; }
+#eggpov .box { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; }
+#eggpov .frame { display:flex; align-items:center; justify-content:center; width:100%; min-height:0; flex:1; }
+#eggpov video { max-width:100%; max-height:100%; width:auto; height:auto; border-radius:14px; display:block; background:#000; object-fit:contain; }
+#eggpov .close { flex:0 0 auto; padding:8px 26px; border:none; border-radius:999px; background:#fff; color:#000; font-size:15px; cursor:pointer; }
+#photo { display:none; position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:1000; align-items:center; justify-content:center; padding:24px; }
+#photo .stage { position:relative; width:100%; max-width:560px; display:flex; align-items:center; justify-content:center; }
+#photoImg { max-width:100%; max-height:74vh; border-radius:14px; display:block; }
+#photo .count { position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#fff; font-size:14px; }
+#photo .close { position:absolute; top:0; right:0; width:38px; height:38px; border:none; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
 
-# ==========================================
-# 1. 页面基础配置
-# ==========================================
-st.set_page_config(
-    page_title="本地 AI 代码助手",
-    page_icon="",
-    layout="wide"
-)
+/* ===== 电脑端（横屏）：手机布局完全不变，仅宽屏生效；随屏幕尺寸自适应铺满 ===== */
+@media (min-width: 900px){
+  body { max-width:none; width:100%; display:flex; flex-direction:column; min-height:100vh; }
+  .mission { padding-top:18px; font-size:15px; }
+  .topbar { padding:18px clamp(18px,3.5vw,64px); }
+  .slogan-wrap { margin:6px clamp(18px,3.5vw,64px) 20px; }
+  .nav { padding:0 clamp(18px,3.5vw,64px) 22px; }
+  .main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); gap:clamp(20px,3vw,56px); align-items:stretch; padding:0 clamp(18px,3.5vw,64px) 24px; flex:1; min-height:300px; }
+  .banner { width:100%; max-width:none; margin:0; border-radius:24px; display:flex; height:100%; position:relative; overflow:hidden; }
+  .banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:24px; }
+  .side { display:flex; flex-direction:column; gap:clamp(14px,1.6vw,24px); height:100%; }
+  .order-btn, .music-btn { width:100%; margin:0; height:clamp(56px,4.6vw,72px); font-size:clamp(20px,1.5vw,26px); }
+  .cards { margin:0; flex:1; display:flex; min-height:0; }
+  .card.dy { flex:1; height:auto; min-height:180px; }
+  .card.dy .dy-title { font-size:clamp(24px,2.2vw,34px); }
+  .card.dy .dy-id { font-size:clamp(16px,1.3vw,20px); }
+  .bottom { margin-top:6px; padding:22px clamp(18px,3.5vw,64px) 30px; }
+}
 
-st.title(" 本地 AI 代码助手")
-st.markdown("基于本地大模型，数据安全，无网络限制，免费生成与解释代码。")
+/* ===== 小屏电脑（如 1366×768、1280×720）：整体收紧，仍一屏放下 ===== */
+@media (min-width: 900px) and (max-height: 820px){
+  .mission { padding-top:8px; font-size:13px; }
+  .topbar { padding:8px clamp(16px,3vw,48px); }
+  .logo { font-size:clamp(24px,2.4vw,30px); }
+  .consult { padding:6px 16px; font-size:14px; }
+  .slogan-wrap { margin:2px clamp(16px,3vw,48px) 10px; }
+  .slogan { font-size:clamp(26px,2.6vw,34px); padding:4px 0; }
+  .slogan-bar { height:2px; }
+  h1 { font-size:clamp(26px,2.8vw,34px); margin:0 10px 12px; }
+  .nav { padding:0 clamp(16px,3vw,48px) 10px; font-size:clamp(15px,1.4vw,17px); gap:16px; }
+  .nav .active::after { width:7px; height:7px; bottom:-7px; }
+  .main { min-height:0; padding:0 clamp(16px,3vw,48px) 10px; gap:clamp(16px,2.2vw,32px); }
+  .side { gap:12px; }
+  .order-btn, .music-btn { height:clamp(44px,4vw,52px); font-size:clamp(16px,1.3vw,18px); }
+  .card.dy { min-height:130px; }
+  .card.dy .dy-title { font-size:clamp(20px,1.8vw,26px); }
+  .card.dy .dy-id { font-size:clamp(14px,1.1vw,16px); }
+  .bottom { margin-top:0; padding:8px clamp(16px,3vw,48px) 12px; }
+  .bottom .brand { font-size:15px; letter-spacing:1px; }
+}
 
-# ==========================================
-# 2. 侧边栏设置
-# ==========================================
-with st.sidebar:
-    st.header("️ 设置")
-    # 选择模型（确保你本地已经 pull 过这些模型）
-    model_choice = st.selectbox(
-        "选择模型",
-        ("qwen2.5-coder:7b", "qwen2.5:7b", "llama3.1:8b")
-    )
-    # 温度参数：越低代码越严谨，越高越有创意
-    temperature = st.slider("代码严谨度 (Temperature)", 0.0, 1.0, 0.2, step=0.1)
-    
-    st.divider()
-    if st.button("️ 清空对话历史"):
-        st.session_state.messages = []
-        st.rerun()
+/* ===== 超大屏（2K/4K 显示器，宽 2200px 以上）：字号与间距整体放大 ===== */
+@media (min-width: 2200px){
+  .mission { font-size:20px; padding-top:26px; }
+  .topbar { padding:26px 96px; }
+  .logo { font-size:56px; }
+  .consult { padding:14px 36px; font-size:22px; border-width:3px; }
+  .slogan-wrap { margin:10px 96px 26px; }
+  .slogan-bar { height:5px; }
+  .slogan { font-size:88px; letter-spacing:26px; padding:16px 0 12px; }
+  h1 { font-size:80px; margin:0 10px 38px; }
+  .nav { padding:0 96px 30px; font-size:34px; gap:40px; }
+  .nav .active::after { width:14px; height:14px; bottom:-14px; }
+  .main { gap:80px; padding:0 96px 32px; grid-template-columns:minmax(0,1.4fr) minmax(520px,1fr); }
+  .side { gap:34px; }
+  .order-btn, .music-btn { height:100px; font-size:34px; letter-spacing:4px; }
+  .card { border-radius:30px; }
+  .card.dy { min-height:300px; }
+  .card.dy .dy-title { font-size:56px; }
+  .card.dy .dy-id { font-size:30px; }
+  .banner, .banner img { border-radius:34px; }
+  .bottom { padding:26px 96px 34px; }
+  .bottom .brand { font-size:30px; letter-spacing:5px; }
+}
+</style>
+</head>
+<body>
 
-# ==========================================
-# 3. 初始化会话状态 (对话历史)
-# ==========================================
-if "messages" not in st.session_state:
-    # 预设系统提示词，让 AI 专注于写代码
-    st.session_state.messages = [
-        {"role": "system", "content": "你是一个资深的编程专家。请提供高质量、带注释、可直接运行的代码。如果涉及复杂逻辑，请先简要解释思路。"}
-    ]
+<div class="mission">做人人都能买得起的好衣服</div>
 
-# ==========================================
-# 4. 展示历史聊天记录
-# ==========================================
-for message in st.session_state.messages:
-    if message["role"] != "system":
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+<div class="topbar">
+  <div class="logo">PINNACLE</div>
+  <div class="top-right">
+    <button class="consult" onclick="openWx()">↻ 在线咨询</button>
+  </div>
+</div>
 
-# ==========================================
-# 5. 核心交互逻辑 (接收输入并调用本地模型)
-# ==========================================
-if prompt := st.chat_input("请输入你的编程需求 (例如: 用 Python 写一个贪吃蛇游戏)..."):
-    # 将用户输入添加到历史记录并在界面显示
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
+<div class="slogan-wrap">
+  <div class="slogan-bar"></div>
+  <div class="slogan" onclick="sloganTap()">人民万岁</div>
+  <div class="slogan-bar"></div>
+</div>
 
-    # 调用本地 Ollama 模型
-    with st.chat_message("assistant"):
-        message_placeholder = st.empty()
-        full_response = ""
-        
-        try:
-            # 使用流式输出 (stream=True)，让代码像打字机一样逐字显示
-            response = ollama.chat(
-                model=model_choice,
-                messages=st.session_state.messages,
-                stream=True,
-                options={"temperature": temperature}
-            )
-            
-            # 逐块接收并更新界面
-            for chunk in response:
-                content = chunk['message']['content']
-                full_response += content
-                message_placeholder.markdown(full_response + "▌")
-            
-            # 最终完成输出
-            message_placeholder.markdown(full_response)
-            
-            # 将 AI 的回答加入历史记录
-            st.session_state.messages.append({"role": "assistant", "content": full_response})
-            
-        except Exception as e:
-            st.error(f" 调用失败，请确保 Ollama 服务已启动。错误信息: {str(e)}")
+<h1>PINNACLE官方网站</h1>
+
+<div class="nav">
+  <a class="active" href="index.html">首页</a>
+  <a class="item">PINNACLE商城</a>
+  <a class="item"><span class="nav-en">PINNACLE</span><span>正品</span></a>
+</div>
+
+<div class="main">
+  <div class="banner">
+    <img id="bannerImg" src="file_00000000ff388243b1b849e7db28ddab.png" alt="宣传图">
+  </div>
+
+  <div class="side">
+    <button class="order-btn" onclick="openWx()">自助下单</button>
+
+    <div class="cards">
+      <a class="card dy" href="https://v.douyin.com/bPiMZNcSTog/" target="_blank" rel="noopener">
+        <div class="dy-title">官方账号</div>
+        <div class="dy-id">抖音：SE8F</div>
+      </a>
+    </div>
+
+    <button class="music-btn" onclick="toggleMusic()">🎵 音乐</button>
+  </div>
+</div>
+
+<div class="bottom">
+  <span class="brand" onclick="eggTap()">PINNACLE服饰</span>
+</div>
+
+<div id="wxpop" onclick="closeWx(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <img src="mmqrcode1797048842363.png" alt="微信二维码">
+    <div class="wxid">微信号：FYG_886</div>
+    <div class="tip">长按二维码识别添加好友</div>
+    <button class="close" onclick="closeWx()">关闭</button>
+  </div>
+</div>
+
+<div id="eggpov" onclick="closeEgg(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <div class="frame">
+      <video id="eggvid" src="egg_h264.mp4" controls preload="metadata" playsinline webkit-playsinline loop></video>
+    </div>
+    <button class="close" onclick="closeEgg()">关闭</button>
+  </div>
+</div>
+
+<div id="photo" onclick="closePhoto(event)">
+  <div class="stage">
+    <button class="close" onclick="closePhoto()">✕</button>
+    <img id="photoImg" src="1797074331328.png" alt="图片">
+    <div class="count" id="photoCount">1 / 2</div>
+  </div>
+</div>
+
+<audio id="bgm" loop preload="auto" playsinline webkit-playsinline>
+  <source src="./music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="galleryMusic" loop preload="auto" playsinline webkit-playsinline>
+  <source src="./VIDEO1797075372781.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+function openWx(){ document.getElementById('wxpop').style.display='flex'; }
+function closeWx(e){ if(e && e.target!==document.getElementById('wxpop')) return; document.getElementById('wxpop').style.display='none'; }
+
+var eggLast=0;
+function eggTap(){ var now=Date.now(); if(now-eggLast<300){ openEgg(); } eggLast=now; }
+function openEgg(){
+  var pov = document.getElementById('eggpov');
+  var v = document.getElementById('eggvid');
+  pov.style.display = 'flex';
+  try { v.currentTime = 0; } catch(e){}
+  var p = v.play();
+  if(p && p.catch){ p.catch(function(){}); }
+}
+function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
+
+/* 首页横幅：六张新宣传图，每 3 秒自动换一张，也可手指左右滑动 */
+var bannerPhotos = [
+  "file_00000000ff388243b1b849e7db28ddab.png",
+  "file_00000000391c821093462c9f4206f25c.png",
+  "file_000000007bb88243a959b2b6d0d4ac4d.png",
+  "file_00000000e97c82108f0f92edb247b520.png",
+  "file_00000000ea48821094cf634aad9ca9d3.png",
+  "file_00000000f58c81f4b7526b8343ed9eb7.png"
+];
+var bannerIdx = 0;
+var bannerTimer = null;
+var bannerImg = document.getElementById('bannerImg');
+
+function showBanner(i){
+  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
+  bannerImg.src = bannerPhotos[bannerIdx];
+}
+function startBannerTimer(){
+  stopBannerTimer();
+  bannerTimer = setInterval(function(){ showBanner(bannerIdx + 1); }, 3000);
+}
+function stopBannerTimer(){
+  if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
+}
+
+var bTouchX = 0;
+bannerImg.addEventListener('touchstart', function(e){
+  bTouchX = e.touches[0].clientX;
+}, {passive:true});
+bannerImg.addEventListener('touchend', function(e){
+  var dx = e.changedTouches[0].clientX - bTouchX;
+  if(Math.abs(dx) > 30){
+    if(dx < 0){ showBanner(bannerIdx + 1); } else { showBanner(bannerIdx - 1); }
+    startBannerTimer();
+  }
+}, {passive:true});
+startBannerTimer();
+
+/* 预加载六张图，切换时不闪白 */
+bannerPhotos.forEach(function(src){ var im = new Image(); im.src = src; });
+
+/* 切到后台就停轮播，回来再继续（省电、不卡） */
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ stopBannerTimer(); } else { startBannerTimer(); }
+});
+
+/* 人民万岁弹窗：保持原来的两张图和原来的逻辑，不改 */
+var photos = ["1797074331328.png", "1796890326290.jpg"];
+var photoIdx = 0;
+var slideTimer = null;
+
+function startAutoSlide(){
+  stopAutoSlide();
+  slideTimer = setInterval(function(){
+    showPhoto(photoIdx + 1);
+  }, 1000);
+}
+function stopAutoSlide(){
+  if(slideTimer){ clearInterval(slideTimer); slideTimer = null; }
+}
+function openPhoto(){
+  document.getElementById('photo').style.display='flex';
+  showPhoto(0);
+  startAutoSlide();
+  if(!bgm.paused){ bgm.pause(); }
+  var gm=document.getElementById('galleryMusic');
+  gm.currentTime=0;
+  gm.play().catch(function(){});
+}
+function showPhoto(i){
+  photoIdx = (i + photos.length) % photos.length;
+  document.getElementById('photoImg').src = photos[photoIdx];
+  document.getElementById('photoCount').textContent = (photoIdx + 1) + ' / ' + photos.length;
+}
+function closePhoto(e){
+  if(e && e.target!==document.getElementById('photo')) return;
+  stopAutoSlide();
+  document.getElementById('photo').style.display='none';
+  var gm=document.getElementById('galleryMusic');
+  gm.pause(); gm.currentTime=0;
+}
+
+var sloganLast=0;
+function sloganTap(){ var now=Date.now(); if(now-sloganLast<300){ openPhoto(); } sloganLast=now; }
+
+var bgm=document.getElementById('bgm');
+var bgmWanted=false;
+function toggleMusic(){
+  if(bgm.paused){ bgmWanted=true; bgm.play().catch(function(){}); }
+  else{ bgmWanted=false; bgm.pause(); }
+}
+bgm.addEventListener('playing', function(){ bgmWanted=true; });
+bgm.addEventListener('stalled', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('waiting', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+bgm.addEventListener('ended', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
+</script>
+
+</body>
+</html>
