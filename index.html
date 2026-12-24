@@ -2,286 +2,242 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>警察的一天 · 郑安城值班模拟</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>游戏内抖音小窗</title>
 <style>
-:root{--blue:#0757d8;--dark:#071b43;--light:#eef4ff;--text:#10203f;--muted:#64748b;--green:#16a34a;--red:#dc2626;--line:#dbe6f5;--shadow:0 12px 30px rgba(15,42,84,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#e9f0fa;color:var(--text);font-size:15px;line-height:1.55}
-.app{max-width:560px;min-height:100vh;margin:0 auto;background:#f3f7fd;padding-bottom:88px;position:relative}
-header{background:linear-gradient(135deg,#072c78,#0757d8);color:#fff;padding:24px 18px 18px;border-radius:0 0 24px 24px}
-header h1{margin:0 0 5px;font-size:24px;letter-spacing:.5px}
-header p{margin:0;color:#cfe0ff;font-size:13px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:13px;text-align:center}
-.stat b{display:block;font-size:23px}.stat span{color:#d8e7ff;font-size:12px}
-main{padding:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(20,50,100,.06)}
-.card h2{margin:0 0 10px;font-size:18px}.card h3{margin:0 0 8px;font-size:16px}
-.muted{color:var(--muted);font-size:13px;margin:6px 0}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
-.btn{border:0;border-radius:13px;padding:12px 14px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
-.btn:active{transform:scale(.98)}.btn.secondary{background:#e7efff;color:#1245a3}.btn.ghost{background:#f1f5f9;color:#334155}.btn.green{background:var(--green)}.btn.small{padding:8px 11px;min-height:36px;font-size:13px}.btn:disabled{opacity:.55;cursor:not-allowed}
-.input,textarea{width:100%;border:1px solid #cbd8e8;border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--text);outline:none}
-.input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(7,87,216,.12)}
-textarea{min-height:120px;resize:vertical}
-.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}
-.notice{background:#eff6ff;border-left:4px solid var(--blue);border-radius:10px;padding:10px 12px;color:#234b86;margin:10px 0;font-size:13px}
-.alarm{border:1px solid #d7e4f6;background:#f8fbff;border-radius:14px;padding:13px;margin:10px 0}
-.alarm p{margin:5px 0}
-.list-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
-.list-item h3{margin-bottom:6px}.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;background:#e2e8f0;color:#475569}.tag.ok{background:#dcfce7;color:#166534}.tag.warn{background:#fef3c7;color:#92400e}
-.option{display:block;width:100%;text-align:left;border:1px solid #cbd8e8;background:#fff;border-radius:12px;padding:12px;margin:8px 0;font:inherit;min-height:44px}
-.option.ok{background:#ecfdf5;border-color:#86efac;color:#166534}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -8px 24px rgba(15,42,84,.1)}
-nav button{border:0;background:transparent;color:#64748b;font-size:11px;padding:5px 2px;cursor:pointer}nav button span{display:block;font-size:20px;margin-bottom:2px}nav button.active{color:var(--blue);font-weight:800}
-.modal{position:fixed;inset:0;background:rgba(7,18,40,.58);display:none;z-index:50;padding:18px 14px;overflow:auto}.modal.show{display:block}
-.modal-card{max-width:540px;margin:0 auto;background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.modal-head h2{font-size:19px;margin:0}.close{width:38px;height:38px;border:0;border-radius:50%;background:#f1f5f9;font-size:22px;flex:none}
-.phone{background:#0b1f44;border-radius:24px;padding:12px;max-width:430px;margin:0 auto}.screen{background:#f7faff;border-radius:16px;padding:15px;min-height:320px}.screen-title{font-weight:900;color:#0757d8;margin-bottom:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.kv{display:grid;grid-template-columns:92px 1fr;gap:8px 10px;margin:12px 0}.kv b{color:#64748b;font-weight:700}.kv span{word-break:break-all}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.92);color:#fff;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:90%;text-align:center;font-size:13px}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:390px){.stats{gap:8px}.stat{padding:11px 8px}.row{flex-direction:column}.row>*{min-width:0}.kv{grid-template-columns:82px 1fr}}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#071326,#0d2d5f);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#fff}
+.page{min-height:100vh;padding:24px 18px}
+.title{font-size:24px;font-weight:900;margin-bottom:6px}
+.sub{color:#bcd2f4;font-size:14px;line-height:1.6;margin-bottom:24px}
+.phone{width:min(390px,100%);margin:0 auto;background:#111827;border:1px solid rgba(255,255,255,.12);border-radius:34px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.desktop-title{font-weight:800;font-size:18px;margin:6px 4px 18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px}
+.app{border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.douyin-icon{background:linear-gradient(135deg,#111,#fe2c55 55%,#25f4ee)}
+.browser-icon{background:linear-gradient(135deg,#38bdf8,#2563eb)}
+.police-icon{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)}
+.app span{font-size:13px}
+.notice{margin-top:22px;padding:14px;border-radius:16px;background:rgba(255,255,255,.08);color:#d9e8ff;font-size:13px;line-height:1.7}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
+.overlay.show{display:flex}
+.douyin-window{width:min(310px,82vw);max-height:62vh;background:#09090b;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14)}
+.window-top{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111827;flex:none}
+.window-top strong{font-size:14px}
+.back-btn,.close-btn{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
+.close-btn{padding:7px 10px}
+.video-wrap{position:relative;width:100%;aspect-ratio:9/16;background:#000;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.video-mask{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.25),transparent 28%,transparent 62%,rgba(0,0,0,.75))}
+.video-info{position:absolute;left:12px;right:58px;bottom:12px;pointer-events:none;text-shadow:0 2px 5px #000}
+.author{font-weight:900;font-size:14px;margin-bottom:5px}
+.desc{font-size:12px;line-height:1.45;color:#f4f4f5}
+.actions{position:absolute;right:9px;bottom:20px;display:flex;flex-direction:column;gap:16px;z-index:2}
+.action{border:0;background:transparent;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.action small{font-size:10px}
+.action.liked{color:#fe2c55}
+.controls{padding:10px;background:#111827;display:flex;gap:8px;align-items:center;flex:none}
+.controls button{border:0;border-radius:999px;background:#27272a;color:#fff;padding:8px 12px;font-size:12px;cursor:pointer}
+.controls .play{background:#fe2c55}
+.progress{height:4px;background:#3f3f46;border-radius:99px;overflow:hidden;flex:1}
+.progress i{display:block;height:100%;width:0;background:#fff}
+.comment-box{padding:10px;background:#18181b;display:none;gap:8px;flex:none}
+.comment-box.show{display:flex}
+.comment-box input{flex:1;border:0;border-radius:999px;background:#27272a;color:#fff;padding:9px 12px;font-size:13px;outline:none}
+.comment-box button{border:0;border-radius:999px;background:#fe2c55;color:#fff;padding:8px 12px;font-size:12px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.94);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:120}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>警察的一天 · 工作体验</h1>
-    <p id="clockText">第 1 天 07:30 · 值班民警</p>
-    <div class="stats">
-      <div class="stat"><b id="statHandled">0</b><span>处置警情</span></div>
-      <div class="stat"><b id="statSatisfaction">75</b><span>群众满意</span></div>
-      <div class="stat"><b id="statStandard">80</b><span>规范执法</span></div>
-      <div class="stat"><b id="statEnergy">100</b><span>精力</span></div>
+<div class="page">
+  <div class="title">游戏内手机</div>
+  <div class="sub">点击“抖音”只会在当前游戏内打开小窗，不会跳转抖音 App 或其他网页。</div>
+
+  <div class="phone">
+    <div class="desktop-title">手机桌面</div>
+    <div class="grid">
+      <button class="app" onclick="openDouyin()">
+        <span class="icon douyin-icon">♪</span>
+        <span>抖音</span>
+      </button>
+      <button class="app" onclick="showToast('火箭浏览器入口已预留')">
+        <span class="icon browser-icon">🌐</span>
+        <span>火箭浏览器</span>
+      </button>
+      <button class="app" onclick="showToast('警务终端入口已预留')">
+        <span class="icon police-icon">警</span>
+        <span>警务终端</span>
+      </button>
     </div>
-  </header>
-  <main>
-    <section class="page" id="page-home">
-      <div class="card">
-        <h2>今日值班</h2>
-        <p class="muted">虚构城市“郑安城”基层派出所模拟。手机中的“警务终端”只包含游戏生成的虚构 NPC，不连接真实公安系统。</p>
-        <div class="row">
-          <button class="btn" data-action="newAlarm">领取新警情</button>
-          <button class="btn secondary" data-action="openPhone">警务终端</button>
-          <button class="btn ghost" data-action="advanceTime">推进时间</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn secondary" data-action="patrol">巡逻 20 分钟</button>
-          <button class="btn ghost" data-action="rest">休息 30 分钟</button>
-          <button class="btn ghost" data-action="reset">清空存档</button>
-        </div>
-      </div>
-      <div class="card"><h2>当前警情</h2><div id="currentBox"></div></div>
-      <div class="card"><h2>今日任务</h2><div id="taskBox"></div></div>
-    </section>
-    <section class="page" id="page-alarm" hidden>
-      <div class="card"><h2>警情列表</h2><div id="alarmList"></div></div>
-    </section>
-    <section class="page" id="page-case" hidden>
-      <div class="card"><h2>案件材料</h2><div id="caseList"></div></div>
-    </section>
-    <section class="page" id="page-people" hidden>
-      <div class="card">
-        <h2>人员核验</h2>
-        <div class="row">
-          <button class="btn" data-action="openPhone">打开警务终端</button>
-          <button class="btn secondary" data-action="identity">随机生成人员</button>
-        </div>
-        <div class="row">
-          <input id="searchPerson" class="input" placeholder="输入虚构姓名、警号或编号" style="flex:1;min-width:180px">
-          <button class="btn secondary" data-action="searchPeople">搜索</button>
-        </div>
-        <div id="peopleList" style="margin-top:12px"></div>
-      </div>
-    </section>
-    <section class="page" id="page-record" hidden>
-      <div class="card">
-        <h2>值班记录</h2>
-        <div id="recordList"></div>
-        <button class="btn ghost" style="width:100%;margin-top:12px" data-action="exportLog">导出记录</button>
-      </div>
-    </section>
-  </main>
-  <nav>
-    <button data-page="home" class="active"><span>🏠</span>值班</button>
-    <button data-page="alarm"><span>🚨</span>警情</button>
-    <button data-page="case"><span>📁</span>案件</button>
-    <button data-page="people"><span>👥</span>人员</button>
-    <button data-page="record"><span>📷</span>记录</button>
-  </nav>
-</div>
-<div class="modal" id="modal" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div class="modal-head"><h2 id="modalTitle"></h2><button class="close" data-action="closeModal">×</button></div>
-    <div id="modalBody"></div>
+    <div class="notice">
+      这里使用公开示例视频。若要播放你的真实视频，把代码里的 <b>videoUrl</b> 换成你拥有使用权的视频地址，或换成自己上传的本地视频文件。
+    </div>
   </div>
 </div>
+
+<div class="overlay" id="douyinOverlay">
+  <div class="douyin-window" role="dialog" aria-label="游戏内短视频窗口">
+    <div class="window-top">
+      <button class="back-btn" onclick="closeDouyin()">← 返回手机</button>
+      <strong>游戏内短视频</strong>
+      <button class="close-btn" onclick="closeDouyin()">×</button>
+    </div>
+
+    <div class="video-wrap">
+      <video id="videoPlayer" src="" muted playsinline preload="metadata" controls></video>
+      <div class="video-mask"></div>
+
+      <div class="video-info">
+        <div class="author" id="videoAuthor">@虚构值班记录</div>
+        <div class="desc" id="videoDesc">游戏内示例短视频，不跳转外部应用。</div>
+      </div>
+
+      <div class="actions">
+        <button class="action" id="likeBtn" onclick="toggleLike()">
+          <span>❤️</span><small id="likeCount">1.2万</small>
+        </button>
+        <button class="action" onclick="toggleComments()">
+          <span>💬</span><small id="commentCount">326</small>
+        </button>
+        <button class="action" onclick="showToast('已模拟分享')">
+          <span>↗</span><small>分享</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="play" onclick="togglePlay()" id="playBtn">播放</button>
+      <button onclick="nextVideo()">下一个</button>
+      <div class="progress"><i id="progressBar"></i></div>
+    </div>
+
+    <div class="comment-box" id="commentBox">
+      <input id="commentInput" placeholder="输入游戏内评论">
+      <button onclick="sendComment()">发送</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+
 <script>
-const SAVE_KEY='police-day-playable-v3';
-const $=id=>document.getElementById(id);
-const pad=(n,l=2)=>String(n).padStart(l,'0');
-const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-const pick=arr=>arr[rand(0,arr.length-1)];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtTime=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
-const surnames='王李张刘陈杨赵黄周吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武乔贺赖龚文'.split('');
-const given=['子涵','梓轩','雨泽','欣怡','浩然','思远','明轩','若曦','嘉豪','一诺','宇航','梦琪','俊杰','梓桐','沐宸','雅婷','建国','志强','晓敏','海涛','文静','凯旋','立诚','佳宁','博远','欣悦'];
-const places=['郑安城中央广场','会展中心南门','空港大道交叉口','梧桐里小区','锦绣花园北门','高铁站北广场','大学城商业街','科技园东门','老城区菜市场','滨河公园入口','汽车客运站','万达商圈地下车库','工业园区宿舍区','幸福路夜市','文化中心停车场'];
-const weather=['晴','多云','小雨','阴天','大风','薄雾'];
-const jobs=['外卖骑手','商铺店员','企业职员','学生','个体经营者','出租车驾驶员','保洁人员','技术工人','餐饮从业者','仓库管理员'];
-const alarmTypes=[
-['邻里纠纷','两户居民因噪音、车位或公共区域使用发生争执，双方情绪较激动。','先隔离双方，分别了解情况，记录诉求；不偏袒、不激化矛盾，必要时请社区工作人员协助调解。'],
-['消费纠纷','消费者与商户因商品质量、退款或服务约定产生争议。','核实订单、票据、聊天记录和商品现状；能调解的引导协商，涉嫌违法的依法登记并移交相应部门。'],
-['走失求助','群众称家中老人、儿童或同伴暂时联系不上。','核对走失人员特征、最后出现位置、时间、衣着和联系方式，安排查找并留存求助记录。'],
-['噪音扰民','附近商户、装修或娱乐活动产生较大噪声，影响周边居民休息。','现场测量或记录噪声来源、时间和影响范围，告知经营规范；属于其他部门职责的，做好转办指引。'],
-['物品遗失','报警人称手机、钱包、证件或行李在公共场所遗失。','询问遗失时间、地点、物品特征和监控线索，协助联系场所管理方，符合条件的登记受理。'],
-['交通事故','车辆在路口发生剐蹭，双方对责任和赔偿存在分歧。','保护现场、提醒安全，收集车牌、驾驶证、保险和现场照片；轻微事故引导快处快赔，有人受伤时呼叫急救。'],
-['可疑人员','群众反映有人在商店、小区或停车场附近反复徘徊。','保持安全距离观察，核实身份和事由；发现违法线索时按程序处置，不随意定性。'],
-['家庭矛盾','家庭成员因生活琐事发生争吵，暂时没有明显伤情。','先安抚情绪，分别沟通，确认是否存在暴力、威胁或人身安全风险；必要时联系社区、妇联或相关机构。'],
-['诈骗求助','群众称遭遇刷单、冒充客服、虚假投资或转账骗局。','立即提醒停止转账，记录转账时间、账户、聊天记录和平台信息，指导报警和紧急止付流程。'],
-['物业纠纷','业主与物业因收费、维修、门禁或服务质量发生争议。','核对合同、缴费记录和维修工单，引导通过协商、调解或主管部门处理，不代替民事裁判。'],
-['醉酒闹事','一名男子在餐饮场所饮酒后大声吵闹，影响其他顾客。','先确保现场安全，劝阻和控制情绪；如有冲突、威胁或妨碍秩序，依法采取相应措施。'],
-['门店盗窃','商户发现商品缺失，怀疑有人盗窃。','保护监控和商品台账，询问员工与目击者，按程序调取证据并登记。'],
-['银行卡异常','群众发现账户出现陌生扣款或疑似被盗刷。','协助核对交易记录、设备和验证码情况，提示挂失、冻结和保存证据。'],
-['高空抛物','居民称有物品从楼上坠落，险些伤到路人。','划定安全范围，寻找目击者和监控，记录坠落物品、楼层和造成的后果。'],
-['宠物惊扰','宠物未拴绳，追赶或惊吓到路人。','确认有无受伤，登记宠物主人信息，告知文明养犬和安全管理要求。'],
-['人员迷路','一名老人或儿童在车站、商场与家人走散。','安抚并询问可确认信息，联系服务台广播，必要时通过游戏内虚构数据帮助寻找家属。'],
-['网约车纠纷','乘客与司机因路线、费用或服务态度发生争议。','核对订单、行程、导航和支付记录，引导平台客服介入，涉嫌违法的依法登记。'],
-['网络辱骂','群众称在社交平台遭到辱骂、造谣或隐私泄露。','固定网页链接、截图、账号和时间，告知维权途径；符合案件条件的依法受理。'],
-['租房纠纷','租客与房东因押金、维修或提前退租产生争议。','查看租赁合同、付款凭证、房屋交接记录，引导协商或调解。'],
-['工资争议','务工人员称工资结算、工时或合同内容存在争议。','记录用工主体、工时、工资标准和证据，告知劳动监察、仲裁等合法途径。'],
-['非法张贴','群众反映楼道、电梯或商铺外墙出现大量小广告。','拍照固定，联系物业和城管部门处理；涉及虚假信息的进一步核查。'],
-['消防隐患','商户或小区存在通道堵塞、灭火器过期或私拉电线等问题。','现场提醒整改，留存照片和检查记录；属于消防部门职责的及时转办。'],
-['车辆违停','车辆堵塞消防通道、出入口或无障碍通道。','联系车主移车，无法联系或拒不配合的，按职责转交交管或物业处理。'],
-['打架斗殴','两群人因口角升级为推搡，现场存在冲突风险。','优先确保人员安全，制止冲突、控制现场、救助伤员，依法调查取证。'],
-['威胁恐吓','群众收到电话、短信或网络消息，感到人身安全受到威胁。','记录威胁内容、时间、账号和证据，评估风险并告知防护措施。'],
-['未成年人求助','未成年人独自在外，称与家人失散或不敢回家。','安抚情绪，核实年龄、监护人及联系方式，必要时联系未成年人保护机构。'],
-['药品纠纷','群众购买药品后认为质量、价格或销售流程有问题。','保留药品、小票、包装和聊天记录，引导市场监管或医药主管部门处理。'],
-['寻人启事','家属称成年人失联，最后出现地点在辖区附近。','了解失联前状态、衣着、交通工具和社交关系，登记并协助查找。'],
-['违规经营','群众举报无照经营、虚假宣传或违规营业。','记录经营地点、主体、宣传内容和证据，转交市场监管等部门。'],
-['活动安保','大型活动现场人流密集，出现拥挤或出入口堵塞。','协助维持秩序、引导分流，联系主办方和安保力量，发现险情及时上报。']
+const videoUrl = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+
+const videos = [
+  {
+    author: "@虚构值班记录",
+    desc: "值班巡逻小片段：遇到纠纷先隔离双方，再核验身份、记录情况。",
+    src: videoUrl
+  },
+  {
+    author: "@郑安城模拟训练",
+    desc: "游戏内短视频：警情处置要保持冷静，全程做好记录。",
+    src: videoUrl
+  }
 ];
-function freshState(){return {day:1,clock:450,energy:100,satisfaction:75,standard:80,handled:0,alarms:[],cases:[],people:[],logs:[],tasks:[],current:null,usedAlarms:[],patrol:0,verified:[],seq:0}}
-function migrateState(s){
- if(!s||typeof s!=='object')return freshState();
- s.day=Number(s.day)||1;s.clock=Number.isFinite(Number(s.clock))?Number(s.clock):450;
- ['energy','satisfaction','standard','handled','patrol','verified'].forEach(k=>{s[k]=Number(s[k])||0});
- if(!Array.isArray(s.usedAlarms))s.usedAlarms=[];
- ['alarms','cases','people','logs','tasks'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
- return s;
+
+let current = 0;
+let liked = false;
+let commentNum = 326;
+
+const overlay = document.getElementById("douyinOverlay");
+const video = document.getElementById("videoPlayer");
+const playBtn = document.getElementById("playBtn");
+const progressBar = document.getElementById("progressBar");
+const likeBtn = document.getElementById("likeBtn");
+
+function openDouyin() {
+  overlay.classList.add("show");
+  loadVideo();
+  video.play().catch(() => {
+    playBtn.textContent = "播放";
+  });
 }
-function loadState(){
- try{
-  for(const key of [SAVE_KEY,'police-day-playable-v2','police-day-10000-v1','police-day-sim-v2','police-day-sim-v1']){
-   const raw=localStorage.getItem(key);if(!raw)continue;
-   const s=migrateState(JSON.parse(raw));localStorage.setItem(SAVE_KEY,JSON.stringify(s));return s;
+
+function closeDouyin() {
+  video.pause();
+  overlay.classList.remove("show");
+  document.getElementById("commentBox").classList.remove("show");
+}
+
+function loadVideo() {
+  const item = videos[current];
+  video.src = item.src;
+  document.getElementById("videoAuthor").textContent = item.author;
+  document.getElementById("videoDesc").textContent = item.desc;
+  video.currentTime = 0;
+  progressBar.style.width = "0%";
+  playBtn.textContent = "播放";
+}
+
+function togglePlay() {
+  if (video.paused) {
+    video.play();
+  } else {
+    video.pause();
   }
- }catch(e){}
- return freshState();
 }
-let state=loadState();
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
-function makeId(prefix){state.seq++;return prefix+String(Date.now()).slice(-5)+pad(state.seq,3)+rand(100,999)}
-function makePerson(){
- const name=pick(surnames)+pick(given);const gender=Math.random()>.5?'男':'女';const age=rand(18,68);
- const idNo='4101'+pad(rand(10,99),2)+String(rand(1970,2008))+pad(rand(1,12),2)+pad(rand(1,28),2)+String(rand(1000,9999));
- const status=Math.random()<.12?'游戏内有报警记录（虚构）':'无违法犯罪记录（虚构）';
- const records=Math.random()<.12?[{date:`第${state.day}天`,type:'警情关联',result:'已按游戏流程登记，不代表真实违法犯罪'}]:[];
- return {id:makeId('PMY'),name,gender,age,idNo,phone:'13'+rand(10,99)+'****'+rand(1000,9999),address:pick(places)+rand(1,120)+'号',job:pick(jobs),role:pick(['报警人','在场人员','商户负责人','目击者','求助群众']),status,records,note:'',verified:false};
+
+function nextVideo() {
+  current = (current + 1) % videos.length;
+  loadVideo();
+  video.play().catch(() => {});
 }
-function makeAlarm(used){
- const usedSet=used instanceof Set?used:new Set(Array.isArray(used)?used:[]);
- let code;do{code='JQ'+pad(state.day,2)+pad(rand(1,9999),4)}while(usedSet.has(code));
- usedSet.add(code);
- if(Array.isArray(used)){used.length=0;used.push(...usedSet)}else{used.clear();usedSet.forEach(v=>used.add(v))}
- const t=pick(alarmTypes);const reporter=makePerson();
- return {id:code,type:t[0],description:t[1],handle:t[2],place:pick(places)+' '+pick(['附近','门口','停车场','二楼','一层','交叉口']),weather:pick(weather),time:state.clock,steps:[],statement:'',status:'待处置',reporter};
+
+function toggleLike() {
+  liked = !liked;
+  likeBtn.classList.toggle("liked", liked);
+  document.getElementById("likeCount").textContent = liked ? "1.3万" : "1.2万";
+  showToast(liked ? "已点赞" : "已取消点赞");
 }
-function addLog(text){state.logs.unshift({time:`第${state.day}天 ${fmtTime(state.clock)}`,text});if(state.logs.length>100)state.logs.length=100}
-function advance(min){state.clock+=min;if(state.clock>=1440){state.clock-=1440;state.day++;state.energy=Math.max(20,state.energy-15);addLog('跨日交班，新的值班日开始。')}state.energy=Math.max(0,Math.min(100,state.energy-Math.ceil(min/18)));save();render()}
-function render(){
- $('clockText').textContent=`第 ${state.day} 天 ${fmtTime(state.clock)} · 值班民警`;
- $('statHandled').textContent=state.handled;$('statSatisfaction').textContent=state.satisfaction;$('statStandard').textContent=state.standard;$('statEnergy').textContent=state.energy;
- renderCurrent();renderTasks();renderAlarms();renderCases();renderPeople();renderRecords();
+
+function toggleComments() {
+  document.getElementById("commentBox").classList.toggle("show");
 }
-function renderCurrent(){const box=$('currentBox');const a=state.current;if(!a){box.innerHTML='<p class="muted">暂无警情。点击“领取新警情”开始。</p><button class="btn" style="width:100%;margin-top:10px" data-action="newAlarm">领取新警情</button>';return}box.innerHTML=`<div class="alarm"><h3>${esc(a.id)} · ${esc(a.type)}</h3><p><b>地点：</b>${esc(a.place)}</p><p><b>时间：</b>${fmtTime(a.time)}｜<b>天气：</b>${esc(a.weather)}</p><p>${esc(a.description)}</p><div class="row" style="margin-top:10px"><button class="btn" data-action="openAlarm" data-id="${a.id}">到达并处置</button><button class="btn secondary" data-action="openPhone">打开终端</button><button class="btn ghost" data-action="advanceTime">推进 30 分钟</button></div></div>`}
-function renderTasks(){const box=$('taskBox');if(!state.tasks.length)state.tasks=[{id:'t1',text:'领取并处置第 1 起警情',done:false},{id:'t2',text:'核验至少 1 名相关人员身份',done:false},{id:'t3',text:'完成 1 份处置记录或笔录',done:false}];box.innerHTML=state.tasks.map(t=>`<div class="list-item"><p><span class="tag ${t.done?'ok':'warn'}">${t.done?'已完成':'进行中'}</span>${esc(t.text)}</p></div>`).join('')}
-function renderAlarms(){const list=$('alarmList');if(!state.alarms.length){list.innerHTML='<p class="muted">还没有领取警情。</p>';return}list.innerHTML=state.alarms.slice(-20).reverse().map(a=>`<div class="list-item"><h3>${esc(a.id)} · ${esc(a.type)}</h3><p>${esc(a.place)}</p><p>状态：<b>${esc(a.status)}</b></p><button class="btn small" data-action="openAlarm" data-id="${a.id}">查看/继续</button></div>`).join('')}
-function renderCases(){const list=$('caseList');if(!state.cases.length){list.innerHTML='<p class="muted">还没有案件。完成警情处置后可生成案件材料。</p>';return}list.innerHTML=state.cases.slice().reverse().map(c=>`<div class="list-item"><h3>${esc(c.id)} · ${esc(c.title)}</h3><p>类型：${esc(c.type)}｜状态：${esc(c.status)}</p><p>笔录字数：${esc((c.statement||'').length)}｜经办人：值班民警</p><button class="btn small secondary" data-action="viewCase" data-id="${c.id}">查看材料</button></div>`).join('')}
-function renderPeople(){const q=($('searchPerson')?.value||'').trim().toLowerCase();let ps=state.people;if(q)ps=ps.filter(p=>[p.name,p.id,p.idNo,p.phone,p.address].join(' ').toLowerCase().includes(q));if(!ps.length){$('peopleList').innerHTML='<p class="muted">暂无人员。领取警情或在警务终端中生成、核验人员。</p>';return}$('peopleList').innerHTML=ps.slice(-30).reverse().map(p=>`<div class="list-item"><h3>${esc(p.name)} <span class="tag ${p.verified?'ok':''}">${p.verified?'已核验':'未核验'}</span></h3><p>${esc(p.role)}｜${esc(p.age)}岁｜${esc(p.gender)}</p><p>证件：${esc(maskId(p.idNo))}</p><p>状态：${esc(p.status)}</p><button class="btn small" data-action="identity" data-id="${p.id}">查看证件</button> <button class="btn small secondary" data-action="verify" data-id="${p.id}">核验</button></div>`).join('')}
-function renderRecords(){$('recordList').innerHTML=state.logs.length?state.logs.map(l=>`<div class="list-item"><p class="muted">${esc(l.time)}</p><p>${esc(l.text)}</p></div>`).join(''):'<p class="muted">还没有值班记录。</p>'}
-function maskId(v){return v.slice(0,6)+'********'+v.slice(-4)}
-function switchPage(page){document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!=='page-'+page);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0})}
-function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('show');$('modal').scrollTop=0}
-function closeModal(){$('modal').classList.remove('show')}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),1800)}
-function newAlarm(){if(state.energy<8){toast('精力不足，请先休息');return}const a=makeAlarm(state.usedAlarms);state.alarms.push(a);state.current=a;state.energy-=5;addLog(`领取警情 ${a.id}：${a.type}，地点 ${a.place}。`);save();render();openAlarm(a.id)}
-function openAlarm(id){const a=state.alarms.find(x=>x.id===id)||state.current;if(!a){toast('请先领取警情');return}state.current=a;closeModal();const choices=[['到达现场，观察并记录'],['核实报警人与在场人员身份'],['询问情况并制作笔录'],['固定照片、视频或物品信息'],['告知权利义务与后续流程']];const remaining=choices.filter(c=>!a.steps.includes(c[0]));const stepHtml=`<div class="notice">已完成 ${a.steps.length}/5 步。${remaining.length?'还需点击：'+remaining.map(c=>c[0]).join('；'):'现场流程已完成，请填写并保存笔录后结案。'}</div>`;openModal(a.id+' · '+a.type,`<p class="muted">${esc(a.place)}｜${fmtTime(a.time)}｜${esc(a.weather)}</p><div class="alarm"><p>${esc(a.description)}</p><p><b>处置提示：</b>${esc(a.handle)}</p></div>${stepHtml}<div>${choices.map((c,i)=>`<button class="option ${a.steps.includes(c[0])?'ok':''}" data-action="alarmStep" data-id="${a.id}" data-step="${esc(c[0])}">${a.steps.includes(c[0])?'✓ ':''}${i+1}. ${esc(c[0])}</button>`).join('')}</div><div class="field"><label>处置笔录/现场记录</label><textarea id="statementInput" placeholder="填写时间、地点、人员陈述、证据、处置结果……">${esc(a.statement)}</textarea></div><div class="row"><button class="btn secondary" data-action="saveStatement" data-id="${a.id}">保存笔录</button><button class="btn green" data-action="finishAlarm" data-id="${a.id}">完成处置</button></div><div class="row" style="margin-top:10px"><button class="btn ghost small" data-action="identity" data-id="${a.reporter.id}">核验报警人</button><button class="btn ghost small" data-action="openPhone">打开警务终端</button></div>`)}
-function alarmStep(id,step){const a=state.alarms.find(x=>x.id===id);if(!a)return;if(!a.steps.includes(step))a.steps.push(step);if(step.includes('身份')){const p=a.reporter;if(!state.people.some(x=>x.id===p.id))state.people.push(p);if(!state.verified.includes(p.id))state.verified.push(p.id);p.verified=true}state.standard=Math.min(100,state.standard+1);addLog(`${a.id}：${step}。`);save();openAlarm(id);toast('已记录：'+step)}
-function saveStatement(id){const a=state.alarms.find(x=>x.id===id);if(!a)return;const v=$('statementInput')?.value.trim()||'';if(v.length<10){toast('笔录至少填写 10 个字');return}a.statement=v;addLog(`${a.id} 保存处置笔录。`);save();toast('笔录已保存')}
-function finishAlarm(id){const a=state.alarms.find(x=>x.id===id);if(!a)return;const required=['到达现场，观察并记录','核实报警人与在场人员身份','询问情况并制作笔录','固定照片、视频或物品信息','告知权利义务与后续流程'];const missing=required.filter(x=>!a.steps.includes(x));if(missing.length){toast('还未完成：'+missing[0]);openAlarm(id);return}const liveText=$('statementInput')?.value.trim()||'';if(liveText.length>=10)a.statement=liveText;if(!a.statement||a.statement.length<10){toast('请先填写并保存至少 10 个字的笔录');return}if(a.status==='已处置'){closeModal();return}a.status='已处置';a.finishTime=state.clock;state.handled++;state.satisfaction=Math.min(100,state.satisfaction+rand(2,7));state.standard=Math.min(100,state.standard+rand(1,4));state.energy=Math.max(0,state.energy-10);const cid='AJ'+pad(state.day,2)+pad(state.handled,3);state.cases.push({id:cid,title:a.type+'处置材料',type:a.type,status:'已归档（模拟）',statement:a.statement,alarmId:a.id,reporter:a.reporter,created:fmtTime(state.clock)});state.tasks[0].done=true;if(state.verified.length)state.tasks[1].done=true;if(state.cases.length)state.tasks[2].done=true;addLog(`${a.id} 处置完成，生成案件材料 ${cid}。`);state.current=null;save();closeModal();render();toast('处置完成，案件材料已生成')}
-function identity(id){let p=state.people.find(x=>x.id===id);if(!p){p=makePerson();state.people.push(p)}closeModal();openModal('人员身份核验',`<div class="phone"><div class="screen"><div class="screen-title">虚构警务终端 · 人员信息</div><div class="kv"><b>姓名</b><span>${esc(p.name)}</span><b>性别年龄</b><span>${esc(p.gender)}，${p.age}岁</span><b>证件号码</b><span>${esc(maskId(p.idNo))}</span><b>户籍地/住址</b><span>${esc(p.address)}</span><b>职业</b><span>${esc(p.job)}</span><b>联系电话</b><span>${esc(p.phone)}</span><b>核验状态</b><span>${p.verified?'已核验':'未核验'}</span><b>游戏记录</b><span>${esc(p.status)}</span></div>${p.records.length?`<div class="notice">${p.records.map(r=>`${esc(r.date)}｜${esc(r.type)}｜${esc(r.result)}`).join('<br>')}</div>`:'<p class="muted">本游戏未生成违法犯罪记录。</p>'}${p.focus?'<div class="tag warn">重点关注（虚构）</div>':''}<div class="field"><label>核验备注</label><textarea id="personNote" placeholder="只记录游戏内处置需要的信息……">${esc(p.note)}</textarea></div><div class="row"><button class="btn green" data-action="verify" data-id="${p.id}">完成身份核验</button><button class="btn secondary" data-action="saveNote" data-id="${p.id}">保存备注</button></div></div></div><p class="muted">说明：这是游戏内随机生成的虚构资料，不代表任何真实人物，也不能用于查询真实公安数据。</p>`)}
-function verify(id){const p=state.people.find(x=>x.id===id);if(!p)return;p.verified=true;if(!state.verified.includes(id))state.verified.push(id);state.standard=Math.min(100,state.standard+2);state.tasks[1].done=true;addLog(`核验虚构人员 ${p.name}（${maskId(p.idNo)}）。`);save();identity(id);toast('身份核验完成')}
-function saveNote(id){const p=state.people.find(x=>x.id===id);if(!p)return;p.note=$('personNote')?.value.trim()||'';addLog(`保存 ${p.name} 的游戏备注。`);save();toast('备注已保存')}
-function viewCase(id){const c=state.cases.find(x=>x.id===id);if(!c)return;closeModal();openModal(c.id+' · '+esc(c.title),`<div class="kv"><b>案件类型</b><span>${esc(c.type)}</span><b>状态</b><span>${esc(c.status)}</span><b>关联警情</b><span>${esc(c.alarmId)}</span><b>生成时间</b><span>${esc(c.created)}</span><b>报警人</b><span>${esc(c.reporter.name)}｜${esc(maskId(c.reporter.idNo))}</span></div><h3>笔录/处置材料</h3><textarea readonly style="min-height:180px">${esc(c.statement)}</textarea><div class="row" style="margin-top:10px"><button class="btn secondary" data-action="exportCase" data-id="${c.id}">复制案件材料</button></div>`)}
-async function copyText(text){try{await navigator.clipboard.writeText(text);toast('已复制')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('已复制')}}
-function exportCase(id){const c=state.cases.find(x=>x.id===id);if(!c)return;copyText(`${c.id} ${c.title}\n类型：${c.type}\n状态：${c.status}\n关联警情：${c.alarmId}\n报警人：${c.reporter.name} ${maskId(c.reporter.idNo)}\n\n${c.statement}`)}
-function openPhone(){closeModal();openModal('警务终端（虚构）',`<div class="phone"><div class="screen"><div class="screen-title">郑安城模拟警务终端</div><p class="muted">本终端只读取游戏生成的数据，不联网、不连接真实公安系统。</p><div class="grid2"><button class="btn" data-action="phonePeople">人员查询</button><button class="btn secondary" data-action="phoneCases">案件查询</button><button class="btn ghost" data-action="phoneRecords">值班记录</button><button class="btn green" data-action="newAlarm">接处警</button></div><div class="field" style="margin-top:14px"><label>输入虚构姓名/编号</label><input id="phoneSearch" class="input" placeholder="例如：王、PMY、JQ010001"></div><button class="btn" style="width:100%" data-action="phoneSearch">查询游戏数据</button><div id="phoneResult" style="margin-top:12px"></div></div></div>`)}
-function phonePeople(){switchPage('people');closeModal();setTimeout(()=>$('searchPerson')?.focus(),100)}
-function phoneCases(){switchPage('case');closeModal()}
-function phoneRecords(){switchPage('record');closeModal()}
-function phoneSearch(){const q=($('phoneSearch')?.value||'').trim().toLowerCase();const box=$('phoneResult');const ps=q?state.people.filter(p=>[p.name,p.id,p.idNo,p.phone,p.address].join(' ').toLowerCase().includes(q)):state.people;const als=q?state.alarms.filter(a=>[a.id,a.type,a.place,a.description].join(' ').toLowerCase().includes(q)):state.alarms;let html='';if(ps.length)html+=ps.map(p=>`<div class="list-item"><h3>${esc(p.name)} <span class="tag">${p.verified?'已核验':'未核验'}</span></h3><p>${esc(maskId(p.idNo))}｜${esc(p.status)}</p><button class="btn small" data-action="identity" data-id="${p.id}">查看</button></div>`).join('');if(als.length)html+=als.map(a=>`<div class="list-item"><h3>${esc(a.id)} · ${esc(a.type)}</h3><p>${esc(a.place)}</p><button class="btn small" data-action="openAlarm" data-id="${a.id}">查看警情</button></div>`).join('');box.innerHTML=html||`<p class="muted">${q?'未找到匹配的虚构数据。':'暂无人员或警情，先领取警情或生成人员。'}</p>`}
-function patrol(){if(state.energy<5){toast('精力不足');return}state.patrol+=20;state.energy-=5;state.satisfaction=Math.min(100,state.satisfaction+1);addLog('巡逻 20 分钟，检查重点区域并记录情况。');advance(20);toast('巡逻完成，时间推进 20 分钟')}
-function rest(){state.energy=Math.min(100,state.energy+25);addLog('短暂休息 30 分钟，恢复精力。');advance(30);toast('休息完成，精力恢复')}
-function advanceTime(){advance(30);toast('时间推进 30 分钟')}
-function exportLog(){const text=state.logs.map(l=>`${l.time} ${l.text}`).join('\n');copyText(text||'暂无记录')}
-function resetGame(){if(!confirm('确定清空当前游戏存档？'))return;localStorage.removeItem(SAVE_KEY);state=freshState();save();closeModal();render();toast('已清空并重置')}
-document.addEventListener('click',e=>{
- const nav=e.target.closest('[data-page]');if(nav){switchPage(nav.dataset.page);return}
- const btn=e.target.closest('[data-action]');if(!btn)return;
- const action=btn.dataset.action;const id=btn.dataset.id;
- try{
-  switch(action){
-   case 'newAlarm':newAlarm();break;
-   case 'openAlarm':openAlarm(id);break;
-   case 'alarmStep':alarmStep(id,btn.dataset.step);break;
-   case 'saveStatement':saveStatement(id);break;
-   case 'finishAlarm':finishAlarm(id);break;
-   case 'identity':identity(id);break;
-   case 'verify':verify(id);break;
-   case 'saveNote':saveNote(id);break;
-   case 'viewCase':viewCase(id);break;
-   case 'exportCase':exportCase(id);break;
-   case 'openPhone':openPhone();break;
-   case 'phonePeople':phonePeople();break;
-   case 'phoneCases':phoneCases();break;
-   case 'phoneRecords':phoneRecords();break;
-   case 'phoneSearch':phoneSearch();break;
-   case 'searchPeople':renderPeople();break;
-   case 'patrol':patrol();break;
-   case 'rest':rest();break;
-   case 'advanceTime':advanceTime();break;
-   case 'exportLog':exportLog();break;
-   case 'reset':resetGame();break;
-   case 'closeModal':closeModal();break;
+
+function sendComment() {
+  const input = document.getElementById("commentInput");
+  const text = input.value.trim();
+  if (!text) {
+    showToast("请先输入评论");
+    return;
   }
- }catch(err){console.error(err);toast('操作失败：'+err.message)}
+  commentNum++;
+  document.getElementById("commentCount").textContent = commentNum;
+  input.value = "";
+  showToast("评论已保存到游戏内");
+}
+
+function showToast(text) {
+  const toast = document.getElementById("toast");
+  toast.textContent = text;
+  toast.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+}
+
+video.addEventListener("play", () => {
+  playBtn.textContent = "暂停";
 });
-$('searchPerson')?.addEventListener('input',renderPeople);
-render();
-if(location.search.includes('selftest=1')){
- setTimeout(()=>{
-  try{
-   newAlarm();const a=state.current;
-   ['到达现场，观察并记录','核实报警人与在场人员身份','询问情况并制作笔录','固定照片、视频或物品信息','告知权利义务与后续流程'].forEach(s=>alarmStep(a.id,s));
-   $('statementInput').value='报警人称双方因排队发生争执，民警到场后分别询问、固定现场情况并制作笔录。';saveStatement(a.id);finishAlarm(a.id);
-   identity(a.reporter.id);verify(a.reporter.id);closeModal();openPhone();$('phoneSearch').value='PM';phoneSearch();
-   document.title='SELFTEST_PASS';
-   const d=document.createElement('div');d.id='selftest-result';d.textContent=`PASS alarms=${state.alarms.length} cases=${state.cases.length} people=${state.people.length}`;document.body.appendChild(d);
-  }catch(e){document.title='SELFTEST_FAIL';const d=document.createElement('div');d.id='selftest-result';d.textContent='FAIL '+e.message;document.body.appendChild(d)}
- },100);
-}
+
+video.addEventListener("pause", () => {
+  playBtn.textContent = "播放";
+});
+
+video.addEventListener("timeupdate", () => {
+  if (video.duration) {
+    progressBar.style.width = (video.currentTime / video.duration * 100) + "%";
+  }
+});
+
+video.addEventListener("ended", nextVideo);
+
+overlay.addEventListener("click", e => {
+  if (e.target === overlay) closeDouyin();
+});
 </script>
 </body>
 </html>
