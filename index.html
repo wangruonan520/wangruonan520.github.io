@@ -3,44 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>郑州：开放世界 V1.0</title>
+<title>郑州：开放世界 V2.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
 canvas{display:block;touch-action:none}
-button{color:white;border:1px solid #ffffff44;background:#172b40dd;border-radius:12px}
+button{color:white;border:1px solid #ffffff40;background:#182b40e8;border-radius:12px}
 #hud{position:fixed;inset:0;pointer-events:none}
 .panel{background:#101b2add;border:1px solid #ffffff25;border-radius:12px;padding:12px}
-#info{position:absolute;top:12px;left:12px;min-width:145px;font-size:13px}
+#info{position:absolute;top:12px;left:12px;min-width:145px;font-size:12px}
 #info strong{font-size:17px}
-#info p{margin:7px 0 0;color:#c5d3e2}
+#info p{margin:7px 0 0;color:#d4deea}
 #mission{position:absolute;top:12px;right:12px;width:175px;font-size:12px}
 #mission b{color:#f4d17a}
-#mission p{line-height:1.6}
-#hint{position:absolute;top:125px;left:12px;font-size:12px;color:#e5e9ef}
+#mission p{line-height:1.5}
 #dialog{position:absolute;bottom:125px;left:50%;transform:translateX(-50%);width:88%;max-width:400px;display:none;pointer-events:auto}
 #dialog button{padding:10px 20px;background:#347de1}
 #dialog p{line-height:1.6}
-#controls{position:absolute;bottom:22px;left:18px;width:145px;height:145px;pointer-events:auto;touch-action:none}
-#stickBase{position:absolute;inset:10px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff50}
-#stick{position:absolute;width:55px;height:55px;border-radius:50%;background:#dce7f0aa;left:45px;top:45px}
-#looktip{position:absolute;bottom:170px;right:15px;font-size:11px;color:#ddd}
-#actions{position:absolute;bottom:24px;right:18px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
-.action{width:65px;height:58px;font-size:13px;background:#1e4264dd}
+#controls{position:absolute;bottom:20px;left:15px;width:140px;height:140px;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;inset:8px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff50}
+#stick{position:absolute;width:52px;height:52px;border-radius:50%;background:#dce7f0bb;left:43px;top:43px}
+#looktip{position:absolute;bottom:165px;right:15px;font-size:11px;color:#ddd}
+#actions{position:absolute;bottom:22px;right:15px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.action{width:62px;height:54px;font-size:12px}
 #vehicleBtn{background:#795c25dd}
 #menu{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:85%;max-width:350px;display:none;pointer-events:auto}
 #menu button{padding:12px;margin:4px}
 #loading{position:fixed;inset:0;background:#101b2a;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;line-height:2}
 #toast{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#101b2aee;padding:13px 22px;border-radius:12px;display:none}
-#cross{position:absolute;right:12px;top:90px;pointer-events:auto;padding:8px}
-@media(min-width:700px){
- #controls{display:none}
- #looktip{display:none}
-}
+#pause{position:absolute;top:100px;right:12px;pointer-events:auto;padding:9px}
+@media(min-width:700px){#controls{display:none}#looktip{display:none}}
 </style>
 </head>
 <body>
-<div id="loading">正在创建郑州开放世界……<br>请稍候</div>
+<div id="loading">正在加载郑州开放世界 V2.0……</div>
 <div id="hud">
  <div id="info" class="panel">
   <strong>郑州 · 开放世界</strong>
@@ -51,13 +47,12 @@ button{color:white;border:1px solid #ffffff44;background:#172b40dd;border-radius
   <p id="mode">步行模式</p>
  </div>
  <div id="mission" class="panel">
-  <b>当前任务</b>
+  <b>任务中心</b>
   <p id="missionText">寻找老王，与他交谈。</p>
-  <p id="progress">任务：0/1</p>
+  <p id="progress">任务进度：0/1</p>
  </div>
- <div id="hint">WASD 移动 · E 交互<br>拖动屏幕右侧调整视角</div>
- <div id="looktip">滑动右侧屏幕旋转视角</div>
- <button id="cross">暂停</button>
+ <button id="pause">暂停</button>
+ <div id="looktip">滑动右侧区域控制视角</div>
 
  <div id="dialog" class="panel">
   <b id="npcName">市民</b>
@@ -78,7 +73,7 @@ button{color:white;border:1px solid #ffffff44;background:#172b40dd;border-radius
 
  <div id="menu" class="panel">
   <h3>游戏菜单</h3>
-  <p>郑州：开放世界 V1.0</p>
+  <p>郑州：开放世界 V2.0</p>
   <button id="resume">继续游戏</button>
   <button id="save">保存进度</button>
   <button id="reset">重新开始</button>
@@ -93,38 +88,54 @@ button{color:white;border:1px solid #ffffff44;background:#172b40dd;border-radius
 <script type="module">
 import * as THREE from 'three';
 
-/* 基础引擎 */
+/* =========================
+   1. 游戏引擎
+========================= */
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9ab8ce);
-scene.fog=new THREE.Fog(0x9ab8ce,65,190);
+scene.background=new THREE.Color(0x9bbbd0);
+scene.fog=new THREE.Fog(0x9bbbd0,65,190);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,500
+);
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,powerPreference:"high-performance"
+});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
 document.body.prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd8eaff,0x59604d,2));
+scene.add(new THREE.HemisphereLight(0xdceaff,0x59604d,2));
 
 const sun=new THREE.DirectionalLight(0xffedcf,2.1);
 sun.position.set(30,65,20);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-80;
+sun.shadow.camera.right=80;
+sun.shadow.camera.top=80;
+sun.shadow.camera.bottom=-80;
 scene.add(sun);
 
-const material=c=>new THREE.MeshStandardMaterial({color:c});
-const ground= new THREE.Mesh(
- new THREE.PlaneGeometry(300,300),material(0x71866c)
+const mat=c=>new THREE.MeshStandardMaterial({color:c});
+const groundMat=mat(0x71866c);
+
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(300,300),groundMat
 );
 ground.rotation.x=-Math.PI/2;
 ground.receiveShadow=true;
 scene.add(ground);
 
 function box(x,y,z,w,h,d,color){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),mat(color)
+ );
  m.position.set(x,y,z);
  m.castShadow=true;
  m.receiveShadow=true;
@@ -132,107 +143,187 @@ function box(x,y,z,w,h,d,color){
  return m;
 }
 
-/* 城市道路 */
-box(0,.04,0,14,.12,300,0x333941);
-box(0,.04,0,300,.12,14,0x333941);
+/* =========================
+   2. 城市道路
+========================= */
+box(0,.04,0,14,.12,300,0x343a42);
+box(0,.04,0,300,.12,14,0x343a42);
+
+box(9,.08,0,4,.18,300,0xb0afa5);
+box(-9,.08,0,4,.18,300,0xb0afa5);
+box(0,.08,9,300,.18,4,0xb0afa5);
+box(0,.08,-9,300,.18,4,0xb0afa5);
 
 for(let i=-140;i<140;i+=9){
  box(0,.12,i,.16,.02,4,0xe5d6a5);
  box(i,.12,0,4,.02,.16,0xe5d6a5);
 }
 
-/* 人行道 */
-box(9,.08,0,4,.18,300,0xa9a99d);
-box(-9,.08,0,4,.18,300,0xa9a99d);
-box(0,.08,9,300,.18,4,0xa9a99d);
-box(0,.08,-9,300,.18,4,0xa9a99d);
+/* 斑马线 */
+for(let i=-5;i<=5;i+=2){
+ box(i,.14,8,1,.025,4,0xe7e7e7);
+ box(8,.14,i,4,.025,1,0xe7e7e7);
+}
 
-/* 建筑物 */
+/* =========================
+   3. 建筑与窗户
+========================= */
 const obstacles=[];
-const buildingColors=[0xa9b4b8,0xc0b5a4,0x788b9d,0x99978c,0x9babb0];
+const buildingColors=[
+ 0xa9b4b8,0xc0b5a4,0x788b9d,
+ 0x99978c,0x9babb0,0x777e89
+];
 
 for(let x=-100;x<=100;x+=23){
  for(let z=-100;z<=100;z+=23){
   if(Math.abs(x)<17||Math.abs(z)<17)continue;
+
   const w=10+Math.random()*5;
   const d=10+Math.random()*5;
   const h=12+Math.random()*35;
-  const color=buildingColors[Math.floor(Math.random()*buildingColors.length)];
+  const color=buildingColors[
+   Math.floor(Math.random()*buildingColors.length)
+  ];
+
   box(x,h/2,z,w,h,d,color);
   obstacles.push({x,z,w,d});
+
+  const windowMat=mat(0x54758b);
+
   for(let y=4;y<h-2;y+=4){
    for(let wx=-w/2+2;wx<w/2-1;wx+=3){
-    box(x+wx,y,z-d/2-.06,1.3,1.5,.1,0x54758b);
+    const win=new THREE.Mesh(
+     new THREE.BoxGeometry(1.3,1.5,.1),
+     windowMat
+    );
+    win.position.set(x+wx,y,z-d/2-.06);
+    scene.add(win);
    }
   }
  }
 }
 
-/* 树木 */
+/* =========================
+   4. 树木、路灯
+========================= */
 function tree(x,z){
  const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.2,.35,2,7),material(0x68472e)
+  new THREE.CylinderGeometry(.2,.35,2,7),
+  mat(0x68472e)
  );
- trunk.position.set(x,1,z);scene.add(trunk);
+ trunk.position.set(x,1,z);
+ scene.add(trunk);
+
  const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(1.7,8,7),material(0x34754b)
+  new THREE.SphereGeometry(1.7,9,8),
+  mat(0x34754b)
  );
- leaves.position.set(x,3,z);scene.add(leaves);
+ leaves.position.set(x,3,z);
+ scene.add(leaves);
+}
+function lamp(x,z){
+ const pole=new THREE.Mesh(
+  new THREE.CylinderGeometry(.07,.1,5,8),
+  mat(0x41454b)
+ );
+ pole.position.set(x,2.5,z);
+ scene.add(pole);
+
+ const light=new THREE.Mesh(
+  new THREE.SphereGeometry(.22,8,8),
+  new THREE.MeshBasicMaterial({color:0xffe6a3})
+ );
+ light.position.set(x,5,z);
+ scene.add(light);
 }
 for(let i=-130;i<130;i+=12){
  tree(11,i);tree(-11,i);
  tree(i,11);tree(i,-11);
 }
+for(let i=-120;i<=120;i+=24){
+ lamp(7,i);lamp(-7,i);
+}
 
-/* 人物模型 */
+/* =========================
+   5. 人物模型
+========================= */
 function person(color){
  const g=new THREE.Group();
- const skin=material(0xe4b994);
+ const skin=mat(0xe4b994);
+
  const body=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.36,.65,4,8),material(color)
+  new THREE.CapsuleGeometry(.36,.65,4,8),
+  mat(color)
  );
- body.position.y=1.25;g.add(body);
+ body.position.y=1.25;
+ g.add(body);
+
  const head=new THREE.Mesh(
   new THREE.SphereGeometry(.28,12,10),skin
  );
- head.position.y=2.05;g.add(head);
+ head.position.y=2.05;
+ g.add(head);
+
  const hair=new THREE.Mesh(
-  new THREE.SphereGeometry(.29,10,8),material(0x27221f)
+  new THREE.SphereGeometry(.29,10,8),
+  mat(0x27221f)
  );
- hair.scale.y=.48;hair.position.y=2.24;g.add(hair);
+ hair.scale.y=.48;
+ hair.position.y=2.24;
+ g.add(hair);
+
+ const legs=[];
  for(const s of [-1,1]){
   const leg=new THREE.Mesh(
-   new THREE.BoxGeometry(.2,.7,.25),material(0x344052)
+   new THREE.BoxGeometry(.2,.7,.25),
+   mat(0x344052)
   );
-  leg.position.set(s*.18,.42,0);g.add(leg);
+  leg.position.set(s*.18,.42,0);
+  g.add(leg);
+  legs.push(leg);
+
   const arm=new THREE.Mesh(
    new THREE.BoxGeometry(.16,.65,.17),skin
   );
-  arm.position.set(s*.43,1.28,0);g.add(arm);
+  arm.position.set(s*.43,1.28,0);
+  g.add(arm);
  }
+
+ g.userData.legs=legs;
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
  scene.add(g);
  return g;
 }
 
-/* 玩家 */
+/* =========================
+   6. 玩家
+========================= */
 const player=person(0x2872b7);
 player.position.set(0,0,5);
+
 let angle=0;
-let moving=false;
-let vehicleMode=false;
 let money=100;
 let level=1;
+let exp=0;
 let completed=0;
+let vehicleMode=false;
+let jumpY=0;
+let jumpSpeed=0;
 
-/* NPC */
+/* =========================
+   7. NPC 系统
+========================= */
 const names=[
  '老王','小李','便利店老板','出租车司机',
  '学生小张','巡逻民警','公园游客','早餐店老板',
  '快递员','建筑工人','外卖骑手','书店老板',
  '公交司机','摄影师','咖啡店老板','退休老人',
- '大学生','修车师傅','花店老板','游客'
+ '大学生','修车师傅','花店老板','游客',
+ '医生','教师','运动员','导游',
+ '售货员','厨师','保安','设计师',
+ '程序员','居民'
 ];
+
 const texts=[
  '你好，我是老王。我想请你帮忙找一下附近的便利店。',
  '今天的天气真不错，我准备出去走走。',
@@ -255,20 +346,30 @@ const texts=[
  '鲜花今天刚到。',
  '你好，欢迎来到郑州！'
 ];
-const npcColors=[0x9b513e,0x4c8a67,0x9675ad,0xd18c35,
- 0x426b9e,0x263e58,0xb36a6a,0x599a9c];
+
+const npcColors=[
+ 0x9b513e,0x4c8a67,0x9675ad,0xd18c35,
+ 0x426b9e,0x263e58,0xb36a6a,0x599a9c
+];
 
 const npcs=[];
+
 for(let i=0;i<30;i++){
  const a=Math.random()*Math.PI*2;
  const r=20+Math.random()*65;
  const p=person(npcColors[i%8]);
- p.position.set(Math.sin(a)*r,0,Math.cos(a)*r);
+
+ p.position.set(
+  Math.sin(a)*r,0,Math.cos(a)*r
+ );
+
  npcs.push({
-  mesh:p,name:names[i%names.length],
+  mesh:p,
+  name:names[i],
   text:texts[i%texts.length],
   target:new THREE.Vector3(
-   p.position.x+(Math.random()-.5)*12,0,
+   p.position.x+(Math.random()-.5)*12,
+   0,
    p.position.z+(Math.random()-.5)*12
   ),
   speed:.5+Math.random()*.65,
@@ -276,20 +377,30 @@ for(let i=0;i<30;i++){
  });
 }
 
-/* 汽车 */
+/* =========================
+   8. 汽车模型
+========================= */
 const car=new THREE.Group();
+
 const chassis=new THREE.Mesh(
- new THREE.BoxGeometry(2.2,.7,4.2),material(0xb72d2d)
+ new THREE.BoxGeometry(2.2,.7,4.2),
+ mat(0xb72d2d)
 );
-chassis.position.y=.75;car.add(chassis);
+chassis.position.y=.75;
+car.add(chassis);
+
 const top=new THREE.Mesh(
- new THREE.BoxGeometry(1.7,.85,2),material(0x304c65)
+ new THREE.BoxGeometry(1.7,.85,2),
+ mat(0x304c65)
 );
-top.position.set(0,1.45,-.15);car.add(top);
+top.position.set(0,1.45,-.15);
+car.add(top);
+
 for(const x of [-1,1]){
  for(const z of [-1.35,1.35]){
   const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.4,.4,.25,12),material(0x171717)
+   new THREE.CylinderGeometry(.4,.4,.25,12),
+   mat(0x171717)
   );
   wheel.rotation.z=Math.PI/2;
   wheel.position.set(x*1.1,.42,z);
@@ -298,18 +409,24 @@ for(const x of [-1,1]){
 }
 car.position.set(5,0,5);
 scene.add(car);
+
 let carSpeed=0;
 
-/* 操作系统 */
+/* =========================
+   9. 输入与手机摇杆
+========================= */
 const keys={};
+let stickX=0,stickY=0;
+
 window.addEventListener('keydown',e=>{
  keys[e.key.toLowerCase()]=true;
  if(e.key.toLowerCase()==='e')interact();
  if(e.key==='Escape')pause();
 });
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener('keyup',e=>{
+ keys[e.key.toLowerCase()]=false;
+});
 
-let stickX=0,stickY=0;
 const base=document.getElementById('stickBase');
 const stick=document.getElementById('stick');
 let stickPointer=null;
@@ -324,27 +441,35 @@ base.addEventListener('pointermove',e=>{
 });
 function updateStick(e){
  const r=base.getBoundingClientRect();
- const cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=e.clientX-cx,dy=e.clientY-cy;
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
  const max=43;
  const len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- stick.style.left=(45+dx)+'px';
- stick.style.top=(45+dy)+'px';
- stickX=dx/max;stickY=dy/max;
+ if(len>max){
+  dx=dx/len*max;
+  dy=dy/len*max;
+ }
+ stick.style.left=(43+dx)+'px';
+ stick.style.top=(43+dy)+'px';
+ stickX=dx/max;
+ stickY=dy/max;
 }
 function releaseStick(){
- stickPointer=null;stickX=0;stickY=0;
- stick.style.left='45px';stick.style.top='45px';
+ stickPointer=null;
+ stickX=0;stickY=0;
+ stick.style.left='43px';
+ stick.style.top='43px';
 }
 base.addEventListener('pointerup',releaseStick);
 base.addEventListener('pointercancel',releaseStick);
 
-/* 右侧拖动镜头 */
+/* 视角 */
 let lookPointer=null,lastX=0;
+
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.clientX<innerWidth*.42)return;
- lookPointer=e.pointerId;lastX=e.clientX;
+ lookPointer=e.pointerId;
+ lastX=e.clientX;
  renderer.domElement.setPointerCapture(e.pointerId);
 });
 renderer.domElement.addEventListener('pointermove',e=>{
@@ -356,9 +481,13 @@ renderer.domElement.addEventListener('pointermove',e=>{
 renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);
 renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
 
-/* NPC 对话与任务 */
+/* =========================
+   10. NPC 对话与任务
+========================= */
 let activeNPC=null,step=0;
+
 const $=id=>document.getElementById(id);
+
 function nearest(){
  let best=null,dist=5;
  for(const n of npcs){
@@ -367,52 +496,79 @@ function nearest(){
  }
  return best;
 }
+
 function interact(){
  if($('dialog').style.display==='block')return;
  const npc=nearest();
- if(!npc){toast('附近没有 NPC，请走近一些');return}
- activeNPC=npc;step=0;
+ if(!npc){
+  toast('附近没有 NPC，请走近一些');
+  return;
+ }
+
+ activeNPC=npc;
+ step=0;
  $('npcName').textContent=npc.name;
  $('dialogText').textContent=npc.text;
  $('dialog').style.display='block';
  $('dialogNext').textContent='继续';
 }
+
 $('talk').onclick=interact;
+
 $('dialogNext').onclick=()=>{
- if(!activeNPC){$('dialog').style.display='none';return}
+ if(!activeNPC){
+  $('dialog').style.display='none';
+  return;
+ }
+
  if(step===0){
   step=1;
-  $('dialogText').textContent='感谢你！祝你在郑州玩得开心。';
+  $('dialogText').textContent=
+   '感谢你！祝你在郑州玩得开心。';
   $('dialogNext').textContent='完成对话';
  }else{
   $('dialog').style.display='none';
+
   if(activeNPC.name==='老王'&&!completed){
-   completed=1;money+=50;
-   $('money').textContent='金币：'+money;
+   completed=1;
+   money+=50;
+   exp+=50;
    $('missionText').textContent='寻找老王：已完成！';
-   $('progress').textContent='任务：1/1';
-   toast('任务完成！获得 50 金币');
+   $('progress').textContent='任务进度：1/1';
+   toast('任务完成！获得50金币和50经验');
   }else{
    money+=5;
-   $('money').textContent='金币：'+money;
-   toast('完成交谈，获得 5 金币');
+   exp+=5;
+   toast('交谈完成，获得5金币');
   }
+
+  if(exp>=100){
+   exp-=100;
+   level++;
+   toast('恭喜升级！当前等级：'+level);
+  }
+
+  $('money').textContent='金币：'+money;
+  $('level').textContent='等级：'+level;
   activeNPC=null;
  }
 };
 
-/* 车辆 */
+/* =========================
+   11. 汽车驾驶
+========================= */
 $('vehicleBtn').onclick=()=>{
  if(!vehicleMode){
   if(player.position.distanceTo(car.position)>5){
-   toast('请靠近汽车');return;
+   toast('请靠近汽车');
+   return;
   }
   vehicleMode=true;
   player.visible=false;
   carSpeed=0;
   $('mode').textContent='驾驶模式';
   $('vehicleBtn').textContent='下车';
-  toast('已进入驾驶模式');
+  toast('进入驾驶模式');
  }else{
   vehicleMode=false;
   player.visible=true;
@@ -424,103 +580,125 @@ $('vehicleBtn').onclick=()=>{
 };
 
 /* 跳跃 */
-let jumpY=0,jumpSpeed=0;
 $('jump').onclick=()=>{
  if(!vehicleMode&&jumpY===0)jumpSpeed=6;
 };
 
 /* 地图 */
 $('mapBtn').onclick=()=>{
- toast('当前位置：'+Math.round(player.position.x)+
- ' , '+Math.round(player.position.z));
+ toast('当前位置 X:'+Math.round(player.position.x)+
+ ' Z:'+Math.round(player.position.z));
 };
 
-/* 菜单 */
-function pause(){
- $('menu').style.display='block';
-}
-$('cross').onclick=pause;
-$('resume').onclick=()=>$('menu').style.display='none';
-
+/* =========================
+   12. 存档
+========================= */
 function save(){
  const data={
-  x:player.position.x,z:player.position.z,
-  angle,money,level,completed
+  x:player.position.x,
+  z:player.position.z,
+  angle,money,level,exp,completed
  };
  localStorage.setItem('zhengzhou_save',JSON.stringify(data));
  toast('游戏进度已保存');
 }
-$('save').onclick=save;
-
 function load(){
  try{
   const d=JSON.parse(localStorage.getItem('zhengzhou_save'));
   if(!d)return;
   player.position.set(d.x||0,0,d.z||5);
   angle=d.angle||0;
-  money=d.money||100;
+  money=d.money??100;
   level=d.level||1;
+  exp=d.exp||0;
   completed=d.completed||0;
   $('money').textContent='金币：'+money;
   $('level').textContent='等级：'+level;
   if(completed){
    $('missionText').textContent='寻找老王：已完成！';
-   $('progress').textContent='任务：1/1';
+   $('progress').textContent='任务进度：1/1';
   }
  }catch(e){}
 }
 load();
 
-$('reset').onclick=()=>{
- localStorage.removeItem('zhengzhou_save');
- location.reload();
-};
-
-/* 提示 */
+/* =========================
+   13. 菜单与提示
+========================= */
 let toastTimer;
 function toast(msg){
  $('toast').textContent=msg;
  $('toast').style.display='block';
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>$('toast').style.display='none',2200);
+ toastTimer=setTimeout(()=>{
+  $('toast').style.display='none';
+ },2200);
 }
+function pause(){
+ $('menu').style.display='block';
+}
+$('pause').onclick=pause;
+$('resume').onclick=()=>{
+ $('menu').style.display='none';
+};
+$('save').onclick=save;
+$('reset').onclick=()=>{
+ localStorage.removeItem('zhengzhou_save');
+ location.reload();
+};
 
-/* NPC 自由行走 */
+/* =========================
+   14. NPC 自主行动
+========================= */
 function updateNPC(dt,t){
  for(const n of npcs){
   const p=n.mesh.position;
+
   if(p.distanceTo(n.target)<1){
    n.target.set(
-    p.x+(Math.random()-.5)*18,0,
+    p.x+(Math.random()-.5)*18,
+    0,
     p.z+(Math.random()-.5)*18
    );
    n.target.x=THREE.MathUtils.clamp(n.target.x,-120,120);
    n.target.z=THREE.MathUtils.clamp(n.target.z,-120,120);
   }
+
   const dir=new THREE.Vector3(
    n.target.x-p.x,0,n.target.z-p.z
   );
+
   if(dir.length()>.1){
    dir.normalize();
    p.addScaledVector(dir,n.speed*dt);
    n.mesh.rotation.y=Math.atan2(dir.x,dir.z);
   }
-  n.mesh.position.y=Math.abs(Math.sin(t*5+n.phase))*.045;
+
+  p.y=Math.abs(Math.sin(t*5+n.phase))*.045;
+  n.mesh.userData.legs.forEach((leg,i)=>{
+   leg.rotation.x=Math.sin(t*5+n.phase+i*Math.PI)*.3;
+  });
  }
 }
 
-/* 主循环 */
+/* =========================
+   15. 游戏主循环
+========================= */
 const clock=new THREE.Clock();
 let gameTime=8;
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  const t=clock.elapsedTime;
 
  if($('menu').style.display!=='block'){
-  const forward=(keys.w||keys.arrowup?-1:0)+
+  const forward=
+   (keys.w||keys.arrowup?-1:0)+
    (keys.s||keys.arrowdown?1:0)-stickY;
-  const side=(keys.d||keys.arrowright?1:0)+
+
+  const side=
+   (keys.d||keys.arrowright?1:0)+
    (keys.a||keys.arrowleft?-1:0)+stickX;
 
   const direction=new THREE.Vector3(
@@ -547,11 +725,19 @@ function animate(){
   }else{
    const moveDir=direction.clone().multiplyScalar(-forward)
     .add(right.clone().multiplyScalar(side));
+
    if(moveDir.length()>1)moveDir.normalize();
+
    if(moveDir.length()>.05){
     player.position.addScaledVector(moveDir,dt*5);
     player.rotation.y=Math.atan2(moveDir.x,moveDir.z);
+    player.userData.legs.forEach((leg,i)=>{
+     leg.rotation.x=Math.sin(t*9+i*Math.PI)*.55;
+    });
+   }else{
+    player.userData.legs.forEach(leg=>leg.rotation.x=0);
    }
+
    player.position.x=THREE.MathUtils.clamp(player.position.x,-140,140);
    player.position.z=THREE.MathUtils.clamp(player.position.z,-140,140);
 
@@ -565,12 +751,12 @@ function animate(){
 
   const target=vehicleMode?car.position:player.position;
   const distance=vehicleMode?12:9;
-  const height=vehicleMode?5:5;
   const desired=new THREE.Vector3(
    target.x-Math.sin(angle)*distance,
-   target.y+height,
+   target.y+5,
    target.z-Math.cos(angle)*distance
   );
+
   camera.position.lerp(desired,1-Math.pow(.001,dt));
   camera.lookAt(target.x,target.y+1.4,target.z);
 
@@ -583,13 +769,17 @@ function animate(){
 
   const npc=nearest();
   $('near').textContent='附近 NPC：'+
-   npcs.filter(n=>n.mesh.position.distanceTo(player.position)<25).length;
+   npcs.filter(n=>
+    n.mesh.position.distanceTo(player.position)<25
+   ).length;
  }
 
  renderer.render(scene,camera);
 }
+
 animate();
 
+/* 自适应 */
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
@@ -597,7 +787,7 @@ window.addEventListener('resize',()=>{
 });
 
 $('loading').style.display='none';
-toast('欢迎来到郑州！开始探索吧');
+toast('欢迎来到郑州！开始探索城市吧');
 </script>
 </body>
 </html>
