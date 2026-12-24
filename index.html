@@ -1,366 +1,753 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PINNACLE官方网站</title>
-<style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { font-family:"PingFang SC","Microsoft YaHei",serif; background:#fff; color:#000; max-width:720px; margin:0 auto; }
-a { text-decoration:none; color:inherit; }
-.mission { text-align:center; color:#e60000; font-size:clamp(12px,3.4vw,15px); font-weight:600; letter-spacing:1px; line-height:1.5; padding:16px 18px 0; }
-.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 18px; }
-.logo { font-size:clamp(22px,6.4vw,38px); font-weight:900; letter-spacing:1px; white-space:nowrap; }
-.top-right { display:flex; align-items:center; gap:14px; }
-.consult { border:2px solid #000; border-radius:999px; padding:clamp(7px,1.8vw,10px) clamp(15px,3.6vw,22px); font-size:clamp(14px,3.4vw,18px); background:#fff; white-space:nowrap; cursor:pointer; }
-.slogan-wrap { margin:6px 24px 22px; }
-.slogan-bar { height:3px; background:#e60000; border-radius:2px; }
-.slogan { text-align:center; color:#e60000; font-size:clamp(30px,9vw,44px); font-weight:900; letter-spacing:clamp(6px,3vw,14px); padding:12px 0 10px; cursor:pointer; touch-action:manipulation; font-family:"STXingkai","华文行楷","KaiTi","楷体","PingFang SC",serif; }
-h1 { text-align:center; font-size:clamp(23px,6.6vw,46px); font-weight:900; margin:0 8px 26px; white-space:nowrap; }
-.nav { display:flex; justify-content:flex-start; gap:clamp(10px,2.8vw,20px); padding:0 18px 22px; font-size:clamp(15px,4.2vw,22px); font-weight:700; white-space:nowrap; }
-.nav .active { position:relative; }
-.nav .active::after { content:""; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:10px; height:10px; background:#000; border-radius:50%; }
-.nav .item { cursor:pointer; }
-.nav .nav-en { letter-spacing:.5px; }
-.banner { position:relative; margin:10px auto 26px; width:min(520px, calc(100% - 48px)); border-radius:22px; overflow:hidden; aspect-ratio:3/2; background:#f0f0f0; touch-action:pan-y; }
-.banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .45s ease; }
-.banner img.on { opacity:1; }
-.cards { margin:0 24px 28px; }
-.card { border-radius:18px; overflow:hidden; background:#111; display:flex; align-items:center; justify-content:center; color:#fff; }
-.order-btn { display:block; width:calc(100% - 48px); margin:0 24px 26px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
-.card.dy { height:220px; background:linear-gradient(135deg,#111,#000); flex-direction:column; gap:10px; }
-.card.dy .dy-title { font-size:28px; font-weight:800; }
-.card.dy .dy-id { font-size:18px; color:#bbb; }
-.bottom { position:relative; margin-top:34px; padding:26px 24px 34px; border-top:1px solid #eee; display:flex; justify-content:center; align-items:center; }
-.bottom .brand { position:absolute; left:50%; transform:translateX(-50%); color:#b8860b; font-size:clamp(18px,5vw,20px); font-weight:800; letter-spacing:2px; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
-#wxpop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:999; align-items:center; justify-content:center; padding:24px; }
-#wxpop .box { background:#fff; padding:22px 20px; border-radius:18px; text-align:center; max-width:320px; width:100%; }
-#wxpop .box img { width:220px; height:auto; object-fit:contain; border-radius:10px; }
-#wxpop .wxid { margin:14px 0 4px; font-weight:700; font-size:18px; }
-#wxpop .tip { color:#666; font-size:13px; }
-#wxpop .close { margin-top:14px; padding:8px 26px; border:none; border-radius:999px; background:#000; color:#fff; font-size:15px; cursor:pointer; }
-.music-btn { display:block; width:calc(100% - 48px); margin:0 24px 28px; height:60px; border:none; border-radius:999px; background:#000; color:#fff; font-size:22px; font-weight:700; letter-spacing:2px; cursor:pointer; }
-#eggpov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:999; align-items:center; justify-content:center; padding:14px; overflow:hidden; }
-#eggpov .box { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; }
-#eggpov .frame { display:flex; align-items:center; justify-content:center; width:100%; min-height:0; flex:1; }
-#eggpov video { max-width:100%; max-height:100%; width:auto; height:auto; border-radius:14px; display:block; background:#000; object-fit:contain; }
-#eggpov .close { flex:0 0 auto; padding:8px 26px; border:none; border-radius:999px; background:#fff; color:#000; font-size:15px; cursor:pointer; }
-#photo { display:none; position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:1000; align-items:center; justify-content:center; padding:24px; }
-#photo .stage { position:relative; width:100%; max-width:560px; display:flex; align-items:center; justify-content:center; }
-#photoImg { max-width:100%; max-height:74vh; border-radius:14px; display:block; }
-#photo .count { position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); color:#fff; font-size:14px; }
-#photo .close { position:absolute; top:0; right:0; width:38px; height:38px; border:none; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:18px; cursor:pointer; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>郑州城市漫游</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-/* ===== 电脑端（横屏）：手机布局完全不变，仅宽屏生效；随屏幕尺寸自适应铺满 ===== */
-@media (min-width: 900px){
-  body { max-width:none; width:100%; display:flex; flex-direction:column; min-height:100vh; }
-  .mission { padding-top:18px; font-size:15px; }
-  .topbar { padding:18px clamp(18px,3.5vw,64px); }
-  .slogan-wrap { margin:6px clamp(18px,3.5vw,64px) 20px; }
-  .nav { padding:0 clamp(18px,3.5vw,64px) 22px; }
-  .main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); gap:clamp(20px,3vw,56px); align-items:stretch; padding:0 clamp(18px,3.5vw,64px) 24px; flex:1; min-height:300px; }
-  .banner { width:100%; max-width:none; margin:0; border-radius:24px; height:100%; aspect-ratio:auto; }
-  .banner img { border-radius:24px; }
-  .side { display:flex; flex-direction:column; gap:clamp(14px,1.6vw,24px); height:100%; }
-  .order-btn, .music-btn { width:100%; margin:0; height:clamp(56px,4.6vw,72px); font-size:clamp(20px,1.5vw,26px); }
-  .cards { margin:0; flex:1; display:flex; min-height:0; }
-  .card.dy { flex:1; height:auto; min-height:180px; }
-  .card.dy .dy-title { font-size:clamp(24px,2.2vw,34px); }
-  .card.dy .dy-id { font-size:clamp(16px,1.3vw,20px); }
-  .bottom { margin-top:6px; padding:22px clamp(18px,3.5vw,64px) 30px; }
-}
+    body {
+      overflow: hidden;
+      background: #101722;
+      color: white;
+    }
 
-/* ===== 小屏电脑（如 1366×768、1280×720）：整体收紧，仍一屏放下 ===== */
-@media (min-width: 900px) and (max-height: 820px){
-  .mission { padding-top:8px; font-size:13px; }
-  .topbar { padding:8px clamp(16px,3vw,48px); }
-  .logo { font-size:clamp(24px,2.4vw,30px); }
-  .consult { padding:6px 16px; font-size:14px; }
-  .slogan-wrap { margin:2px clamp(16px,3vw,48px) 10px; }
-  .slogan { font-size:clamp(26px,2.6vw,34px); padding:4px 0; }
-  .slogan-bar { height:2px; }
-  h1 { font-size:clamp(26px,2.8vw,34px); margin:0 10px 12px; }
-  .nav { padding:0 clamp(16px,3vw,48px) 10px; font-size:clamp(15px,1.4vw,17px); gap:16px; }
-  .nav .active::after { width:7px; height:7px; bottom:-7px; }
-  .main { min-height:0; padding:0 clamp(16px,3vw,48px) 10px; gap:clamp(16px,2.2vw,32px); }
-  .side { gap:12px; }
-  .order-btn, .music-btn { height:clamp(44px,4vw,52px); font-size:clamp(16px,1.3vw,18px); }
-  .card.dy { min-height:130px; }
-  .card.dy .dy-title { font-size:clamp(20px,1.8vw,26px); }
-  .card.dy .dy-id { font-size:clamp(14px,1.1vw,16px); }
-  .bottom { margin-top:0; padding:8px clamp(16px,3vw,48px) 12px; }
-  .bottom .brand { font-size:15px; letter-spacing:1px; }
-}
+    #game {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+      background: #182634;
+    }
 
-/* ===== 超大屏（2K/4K 显示器，宽 2200px 以上）：字号与间距整体放大 ===== */
-@media (min-width: 2200px){
-  .mission { font-size:20px; padding-top:26px; }
-  .topbar { padding:26px 96px; }
-  .logo { font-size:56px; }
-  .consult { padding:14px 36px; font-size:22px; border-width:3px; }
-  .slogan-wrap { margin:10px 96px 26px; }
-  .slogan-bar { height:5px; }
-  .slogan { font-size:88px; letter-spacing:26px; padding:16px 0 12px; }
-  h1 { font-size:80px; margin:0 10px 38px; }
-  .nav { padding:0 96px 30px; font-size:34px; gap:40px; }
-  .nav .active::after { width:14px; height:14px; bottom:-14px; }
-  .main { gap:80px; padding:0 96px 32px; grid-template-columns:minmax(0,1.4fr) minmax(520px,1fr); }
-  .side { gap:34px; }
-  .order-btn, .music-btn { height:100px; font-size:34px; letter-spacing:4px; }
-  .card { border-radius:30px; }
-  .card.dy { min-height:300px; }
-  .card.dy .dy-title { font-size:56px; }
-  .card.dy .dy-id { font-size:30px; }
-  .banner, .banner img { border-radius:34px; }
-  .bottom { padding:26px 96px 34px; }
-  .bottom .brand { font-size:30px; letter-spacing:5px; }
-}
-</style>
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(7, 14, 24, 0.76);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 10px 14px;
+      max-width: calc(100vw - 28px);
+      box-shadow: 0 8px 25px rgba(0,0,0,.25);
+    }
+
+    .hud h1 {
+      font-size: 17px;
+      margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+
+    .hud p {
+      font-size: 12px;
+      color: #c8d6e5;
+      line-height: 1.6;
+    }
+
+    .panel {
+      position: fixed;
+      left: 50%;
+      bottom: 118px;
+      transform: translateX(-50%) translateY(20px);
+      width: min(92vw, 560px);
+      background: rgba(5, 12, 22, 0.9);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      z-index: 20;
+      box-shadow: 0 15px 45px rgba(0,0,0,.35);
+    }
+
+    .panel.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      color: #ffd166;
+    }
+
+    .panel p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #e6eef8;
+      margin-bottom: 14px;
+    }
+
+    .panel button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      background: #ffd166;
+      color: #111;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 24px;
+      left: 22px;
+      z-index: 15;
+      display: grid;
+      grid-template-columns: repeat(3, 58px);
+      grid-template-rows: repeat(3, 58px);
+      gap: 7px;
+    }
+
+    .controls button,
+    #actionBtn {
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.13);
+      color: white;
+      border-radius: 16px;
+      font-size: 22px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .controls button:active,
+    #actionBtn:active {
+      background: rgba(255,209,102,.35);
+    }
+
+    #up { grid-column: 2; grid-row: 1; }
+    #left { grid-column: 1; grid-row: 2; }
+    #down { grid-column: 2; grid-row: 3; }
+    #right { grid-column: 3; grid-row: 2; }
+
+    #actionBtn {
+      position: fixed;
+      right: 28px;
+      bottom: 52px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 900;
+      z-index: 15;
+      display: none;
+    }
+
+    #toast {
+      position: fixed;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(0,0,0,.76);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      transition: .25s;
+      z-index: 30;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .controls {
+        opacity: .35;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .hud {
+        top: 10px;
+        left: 10px;
+        padding: 8px 11px;
+      }
+
+      .hud h1 {
+        font-size: 15px;
+      }
+
+      .hud p {
+        font-size: 11px;
+      }
+
+      .panel {
+        bottom: 190px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <canvas id="game"></canvas>
 
-<div class="mission">做人人都能买得起的好衣服</div>
-
-<div class="topbar">
-  <div class="logo">PINNACLE</div>
-  <div class="top-right">
-    <button class="consult" onclick="openWx()">↻ 在线咨询</button>
-  </div>
-</div>
-
-<div class="slogan-wrap">
-  <div class="slogan-bar"></div>
-  <div class="slogan" onclick="sloganTap()">人民万岁</div>
-  <div class="slogan-bar"></div>
-</div>
-
-<h1>PINNACLE官方网站</h1>
-
-<div class="nav">
-  <a class="active" href="index.html">首页</a>
-  <a class="item">PINNACLE商城</a>
-  <a class="item"><span class="nav-en">PINNACLE</span><span>正品</span></a>
-</div>
-
-<div class="main">
-  <div class="banner" id="bannerBox">
-    <img id="bnA" class="on" src="banner-1.jpg" alt="宣传图">
-    <img id="bnB" src="" alt="">
+  <div class="hud">
+    <h1>郑州城市漫游</h1>
+    <p>电脑：WASD / 方向键移动，E 或空格互动<br>手机：使用下方方向键，靠近地标点击互动</p>
   </div>
 
-  <div class="side">
-    <button class="order-btn" onclick="openWx()">自助下单</button>
+  <div id="toast"></div>
 
-    <div class="cards">
-      <a class="card dy" href="https://v.douyin.com/bPiMZNcSTog/" target="_blank" rel="noopener">
-        <div class="dy-title">官方账号</div>
-        <div class="dy-id">抖音：SE8F</div>
-      </a>
-    </div>
-
-    <button class="music-btn" onclick="toggleMusic()">🎵 音乐</button>
+  <div class="panel" id="panel">
+    <h2 id="panelTitle"></h2>
+    <p id="panelText"></p>
+    <button id="panelClose">继续探索</button>
   </div>
-</div>
 
-<div class="bottom">
-  <span class="brand" onclick="eggTap()">PINNACLE服饰</span>
-</div>
-
-<div id="wxpop" onclick="closeWx(event)">
-  <div class="box" onclick="event.stopPropagation()">
-    <img src="mmqrcode1797048842363.png" alt="微信二维码">
-    <div class="wxid">微信号：FYG_886</div>
-    <div class="tip">长按二维码识别添加好友</div>
-    <button class="close" onclick="closeWx()">关闭</button>
+  <div class="controls">
+    <button id="up">↑</button>
+    <button id="left">←</button>
+    <button id="down">↓</button>
+    <button id="right">→</button>
   </div>
-</div>
 
-<div id="eggpov" onclick="closeEgg(event)">
-  <div class="box" onclick="event.stopPropagation()">
-    <div class="frame">
-      <video id="eggvid" src="egg_h264.mp4" controls preload="metadata" playsinline webkit-playsinline loop></video>
-    </div>
-    <button class="close" onclick="closeEgg()">关闭</button>
-  </div>
-</div>
+  <button id="actionBtn">互动</button>
 
-<div id="photo" onclick="closePhoto(event)">
-  <div class="stage">
-    <button class="close" onclick="closePhoto()">✕</button>
-    <img id="photoImg" src="1797074331328.png" alt="图片">
-    <div class="count" id="photoCount">1 / 2</div>
-  </div>
-</div>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
 
-<audio id="bgm" loop preload="auto" playsinline webkit-playsinline>
-  <source src="./music.mp3" type="audio/mpeg">
-</audio>
+    const panel = document.getElementById("panel");
+    const panelTitle = document.getElementById("panelTitle");
+    const panelText = document.getElementById("panelText");
+    const panelClose = document.getElementById("panelClose");
+    const toastEl = document.getElementById("toast");
+    const actionBtn = document.getElementById("actionBtn");
 
-<audio id="galleryMusic" loop preload="auto" playsinline webkit-playsinline>
-  <source src="./VIDEO1797075372781.mp3" type="audio/mpeg">
-</audio>
+    let W = 0;
+    let H = 0;
+    let DPR = 1;
 
-<script>
-function openWx(){ document.getElementById('wxpop').style.display='flex'; }
-function closeWx(e){ if(e && e.target!==document.getElementById('wxpop')) return; document.getElementById('wxpop').style.display='none'; }
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
 
-var eggLast=0;
-function eggTap(){ var now=Date.now(); if(now-eggLast<300){ openEgg(); } eggLast=now; }
-function openEgg(){
-  var pov = document.getElementById('eggpov');
-  var v = document.getElementById('eggvid');
-  pov.style.display = 'flex';
-  try { v.currentTime = 0; } catch(e){}
-  var p = v.play();
-  if(p && p.catch){ p.catch(function(){}); }
-}
-function closeEgg(e){ if(e && e.target!==document.getElementById('eggpov')) return; var v=document.getElementById('eggvid'); v.pause(); v.currentTime=0; document.getElementById('eggpov').style.display='none'; }
+    window.addEventListener("resize", resize);
+    resize();
 
-/* 首页横幅：六张宣传图（已压缩成 jpg，加载快），每 3 秒自动换，也可手指左右滑动 */
-var bannerPhotos = ["banner-1.jpg","banner-2.jpg","banner-3.jpg","banner-4.jpg","banner-5.jpg","banner-6.jpg"];
-var bannerIdx = 0;
-var bannerTimer = null;
-var bannerBox = document.getElementById('bannerBox');
-var bnA = document.getElementById('bnA');
-var bnB = document.getElementById('bnB');
-var bnFront = 'A';          /* 当前显示的是哪一层 */
-var bnCurUrl = bannerPhotos[0];
-var bnCache = {};           /* 预加载缓存，图片对象挂在全局，手机不会因为内存回收变空白 */
+    const WORLD = {
+      w: 2400,
+      h: 1800
+    };
 
-/* 预加载六张，进页面就把图抓到本地 */
-bannerPhotos.forEach(function(u){ var im = new Image(); im.src = u; bnCache[u] = im; });
+    const player = {
+      x: 1200,
+      y: 900,
+      r: 17,
+      speed: 245,
+      angle: 0
+    };
 
-function fitBox(w, h){
-  if(w && h && window.matchMedia('(max-width: 899px)').matches){
-    bannerBox.style.aspectRatio = w + ' / ' + h;
-  }
-}
+    const keys = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
 
-/* 换了新图：先等它真正加载完，再淡入，绝不出现空白 */
-function showBanner(i, instant){
-  bannerIdx = (i + bannerPhotos.length) % bannerPhotos.length;
-  var url = bannerPhotos[bannerIdx];
-  bnCurUrl = url;
-  var cached = bnCache[url];
-  var ready = cached && cached.complete && cached.naturalWidth > 0;
-  if(ready){ applyBanner(url, cached.naturalWidth, cached.naturalHeight, instant); return; }
-  var im = new Image();
-  im.onload = function(){ bnCache[url] = im; applyBanner(url, im.naturalWidth, im.naturalHeight, instant); };
-  im.onerror = function(){};
-  im.src = url;
-}
+    const landmarks = [
+      {
+        id: "erqi",
+        x: 430,
+        y: 380,
+        w: 150,
+        h: 120,
+        color: "#c94c4c",
+        name: "二七纪念塔",
+        desc: "二七纪念塔是郑州的重要城市地标，纪念京汉铁路工人大罢工。你现在站在二七广场附近。",
+        type: "地标"
+      },
+      {
+        id: "zhongyuan",
+        x: 1780,
+        y: 350,
+        w: 190,
+        h: 145,
+        color: "#d6a24a",
+        name: "中原福塔",
+        desc: "中原福塔是郑州的标志性建筑之一，可从高空俯瞰城市风貌。",
+        type: "地标"
+      },
+      {
+        id: "museum",
+        x: 600,
+        y: 1280,
+        w: 230,
+        h: 145,
+        color: "#8d6e63",
+        name: "河南博物院",
+        desc: "河南博物院收藏了大量珍贵文物，见证中原大地漫长的历史。",
+        type: "博物馆"
+      },
+      {
+        id: "bigcorn",
+        x: 1800,
+        y: 1220,
+        w: 180,
+        h: 155,
+        color: "#e0b341",
+        name: "千玺广场",
+        desc: "千玺广场因外形被很多人称为“大玉米”，是郑州 CBD 的代表建筑之一。",
+        type: "地标"
+      },
+      {
+        id: "station",
+        x: 1190,
+        y: 450,
+        w: 230,
+        h: 115,
+        color: "#4e79a7",
+        name: "郑州站",
+        desc: "郑州是重要的铁路枢纽，郑州站承载着大量来往旅客。",
+        type: "交通"
+      },
+      {
+        id: "airport",
+        x: 2150,
+        y: 1500,
+        w: 210,
+        h: 125,
+        color: "#59a14f",
+        name: "郑州航空港区",
+        desc: "郑州航空港区是航空物流、跨境电商和产业发展的重要区域。",
+        type: "产业"
+      },
+      {
+        id: "noodle",
+        x: 900,
+        y: 920,
+        w: 130,
+        h: 100,
+        color: "#f28e2b",
+        name: "烩面馆",
+        desc: "来郑州可以尝尝烩面。汤浓、面筋、配菜丰富，是郑州很有代表性的本地美食。",
+        type: "美食"
+      },
+      {
+        id: "park",
+        x: 300,
+        y: 900,
+        w: 190,
+        h: 170,
+        color: "#59a14f",
+        name: "人民公园",
+        desc: "这里是市民散步、休息和感受城市生活的地方。",
+        type: "公园"
+      }
+    ];
 
-function applyBanner(url, w, h, instant){
-  var front = (bnFront === 'A') ? bnA : bnB;
-  var back  = (bnFront === 'A') ? bnB : bnA;
-  if(front.getAttribute('src') === url && front.classList.contains('on')){ fitBox(w, h); return; }
-  back.src = url;
-  fitBox(w, h);
-  /* 双层交叉淡入：新图盖上来之后旧图才隐藏，中间不会漏出白底 */
-  requestAnimationFrame(function(){
-    back.classList.add('on');
-    front.classList.remove('on');
-    bnFront = (bnFront === 'A') ? 'B' : 'A';
-  });
-}
+    const roads = [
+      { x: 0, y: 850, w: WORLD.w, h: 90 },
+      { x: 1150, y: 0, w: 90, h: WORLD.h },
+      { x: 0, y: 470, w: WORLD.w, h: 62 },
+      { x: 0, y: 1320, w: WORLD.w, h: 62 },
+      { x: 480, y: 0, w: 62, h: WORLD.h },
+      { x: 1740, y: 0, w: 62, h: WORLD.h }
+    ];
 
-function startBannerTimer(){
-  stopBannerTimer();
-  bannerTimer = setInterval(function(){
-    if(document.hidden) return;
-    showBanner(bannerIdx + 1);
-  }, 3000);
-}
-function stopBannerTimer(){
-  if(bannerTimer){ clearInterval(bannerTimer); bannerTimer = null; }
-}
+    const collected = new Set();
+    let currentTarget = null;
+    let panelOpen = false;
+    let toastTimer = null;
 
-/* 手指左右滑动 */
-var bTouchX = 0;
-bannerBox.addEventListener('touchstart', function(e){
-  bTouchX = e.touches[0].clientX;
-}, {passive:true});
-bannerBox.addEventListener('touchend', function(e){
-  var dx = e.changedTouches[0].clientX - bTouchX;
-  if(Math.abs(dx) > 30){
-    showBanner(bannerIdx + (dx < 0 ? 1 : -1));
-    startBannerTimer();
-  }
-}, {passive:true});
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
 
-/* 首屏先把第一张按真实比例放好 */
-(function(){
-  var first = bnA;
-  if(first.complete && first.naturalWidth){ fitBox(first.naturalWidth, first.naturalHeight); }
-  else { first.onload = function(){ fitBox(first.naturalWidth, first.naturalHeight); }; }
-})();
+    function openPanel(item) {
+      panelOpen = true;
+      panelTitle.textContent = item.name;
+      panelText.textContent = item.desc;
+      panel.classList.add("show");
 
-startBannerTimer();
+      if (!collected.has(item.id)) {
+        collected.add(item.id);
+        showToast(`已解锁：${item.name}`);
+      }
+    }
 
-/* 回到页面时：恢复轮播，并检查当前图是否还在，不在就立刻补回来（解决"回来图没了"） */
-function reviveBanner(){
-  var front = (bnFront === 'A') ? bnA : bnB;
-  if(!front.complete || !front.naturalWidth){ applyBanner(bnCurUrl, 0, 0, true); }
-  if(!bannerTimer){ startBannerTimer(); }
-}
-document.addEventListener('visibilitychange', function(){
-  if(document.hidden){ stopBannerTimer(); } else { reviveBanner(); }
-});
-window.addEventListener('pageshow', function(e){ reviveBanner(); startBannerTimer(); });
-window.addEventListener('focus', function(){ reviveBanner(); });
-window.addEventListener('online', function(){ reviveBanner(); });
-window.addEventListener('orientationchange', function(){ setTimeout(reviveBanner, 400); });
+    function closePanel() {
+      panelOpen = false;
+      panel.classList.remove("show");
+    }
 
-/* 人民万岁弹窗：保持原来的两张图和原来的逻辑，不改 */
-var photos = ["1797074331328.png", "1796890326290.jpg"];
-var photoIdx = 0;
-var slideTimer = null;
+    panelClose.addEventListener("click", closePanel);
 
-function startAutoSlide(){
-  stopAutoSlide();
-  slideTimer = setInterval(function(){
-    showPhoto(photoIdx + 1);
-  }, 1000);
-}
-function stopAutoSlide(){
-  if(slideTimer){ clearInterval(slideTimer); slideTimer = null; }
-}
-function openPhoto(){
-  document.getElementById('photo').style.display='flex';
-  showPhoto(0);
-  startAutoSlide();
-  if(!bgm.paused){ bgm.pause(); }
-  var gm=document.getElementById('galleryMusic');
-  gm.currentTime=0;
-  gm.play().catch(function(){});
-}
-function showPhoto(i){
-  photoIdx = (i + photos.length) % photos.length;
-  document.getElementById('photoImg').src = photos[photoIdx];
-  document.getElementById('photoCount').textContent = (photoIdx + 1) + ' / ' + photos.length;
-}
-function closePhoto(e){
-  if(e && e.target!==document.getElementById('photo')) return;
-  stopAutoSlide();
-  document.getElementById('photo').style.display='none';
-  var gm=document.getElementById('galleryMusic');
-  gm.pause(); gm.currentTime=0;
-}
+    function isNear(item) {
+      const dx = player.x - (item.x + item.w / 2);
+      const dy = player.y - (item.y + item.h / 2);
+      return Math.sqrt(dx * dx + dy * dy) < 105;
+    }
 
-var sloganLast=0;
-function sloganTap(){ var now=Date.now(); if(now-sloganLast<300){ openPhoto(); } sloganLast=now; }
+    function findNearest() {
+      let nearest = null;
+      let best = Infinity;
 
-var bgm=document.getElementById('bgm');
-var bgmWanted=false;
-function toggleMusic(){
-  if(bgm.paused){ bgmWanted=true; bgm.play().catch(function(){}); }
-  else{ bgmWanted=false; bgm.pause(); }
-}
-bgm.addEventListener('playing', function(){ bgmWanted=true; });
-bgm.addEventListener('stalled', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
-bgm.addEventListener('waiting', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
-bgm.addEventListener('ended', function(){ if(bgmWanted) bgm.play().catch(function(){}); });
-</script>
+      for (const item of landmarks) {
+        if (isNear(item)) {
+          const dx = player.x - (item.x + item.w / 2);
+          const dy = player.y - (item.y + item.h / 2);
+          const dist = Math.sqrt(dx * dx + dy * dy);
 
+          if (dist < best) {
+            best = dist;
+            nearest = item;
+          }
+        }
+      }
+
+      return nearest;
+    }
+
+    function interact() {
+      if (panelOpen) {
+        closePanel();
+        return;
+      }
+
+      const target = findNearest();
+      if (target) {
+        openPanel(target);
+      } else {
+        showToast("附近没有可互动地点");
+      }
+    }
+
+    const keyMap = {
+      ArrowUp: "up",
+      KeyW: "up",
+      ArrowDown: "down",
+      KeyS: "down",
+      ArrowLeft: "left",
+      KeyA: "left",
+      ArrowRight: "right",
+      KeyD: "right"
+    };
+
+    window.addEventListener("keydown", e => {
+      if (keyMap[e.code]) {
+        keys[keyMap[e.code]] = true;
+        e.preventDefault();
+      }
+
+      if (e.code === "KeyE" || e.code === "Space") {
+        interact();
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      if (keyMap[e.code]) {
+        keys[keyMap[e.code]] = false;
+        e.preventDefault();
+      }
+    });
+
+    function bindHold(id, key) {
+      const el = document.getElementById(id);
+
+      const start = e => {
+        e.preventDefault();
+        keys[key] = true;
+      };
+
+      const end = e => {
+        e.preventDefault();
+        keys[key] = false;
+      };
+
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+      el.addEventListener("pointerleave", end);
+    }
+
+    bindHold("up", "up");
+    bindHold("down", "down");
+    bindHold("left", "left");
+    bindHold("right", "right");
+
+    actionBtn.addEventListener("click", interact);
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function update(dt) {
+      if (panelOpen) return;
+
+      let dx = 0;
+      let dy = 0;
+
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+      if (keys.left) dx -= 1;
+      if (keys.right) dx += 1;
+
+      if (dx || dy) {
+        const len = Math.sqrt(dx * dx + dy * dy);
+        dx /= len;
+        dy /= len;
+
+        player.x += dx * player.speed * dt;
+        player.y += dy * player.speed * dt;
+        player.angle = Math.atan2(dy, dx);
+
+        player.x = clamp(player.x, player.r, WORLD.w - player.r);
+        player.y = clamp(player.y, player.r, WORLD.h - player.r);
+      }
+
+      currentTarget = findNearest();
+      actionBtn.style.display = currentTarget ? "block" : "none";
+    }
+
+    function drawRoads(camX, camY) {
+      for (const road of roads) {
+        ctx.fillStyle = "#34495e";
+        ctx.fillRect(road.x - camX, road.y - camY, road.w, road.h);
+
+        ctx.strokeStyle = "rgba(255,255,255,.32)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([18, 18]);
+        ctx.beginPath();
+
+        if (road.w > road.h) {
+          ctx.moveTo(road.x - camX, road.y + road.h / 2 - camY);
+          ctx.lineTo(road.x + road.w - camX, road.y + road.h / 2 - camY);
+        } else {
+          ctx.moveTo(road.x + road.w / 2 - camX, road.y - camY);
+          ctx.lineTo(road.x + road.w / 2 - camX, road.y + road.h - camY);
+        }
+
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawLandmark(item, camX, camY) {
+      const x = item.x - camX;
+      const y = item.y - camY;
+      const near = currentTarget && currentTarget.id === item.id;
+
+      ctx.save();
+
+      ctx.shadowColor = "rgba(0,0,0,.35)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+
+      const grad = ctx.createLinearGradient(x, y, x, y + item.h);
+      grad.addColorStop(0, item.color);
+      grad.addColorStop(1, "#22313f");
+      ctx.fillStyle = grad;
+      roundRect(x, y, item.w, item.h, 16);
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = near ? "#ffd166" : "rgba(255,255,255,.25)";
+      ctx.lineWidth = near ? 5 : 2;
+      roundRect(x, y, item.w, item.h, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      ctx.font = "bold 16px Microsoft YaHei";
+      ctx.textAlign = "center";
+      ctx.fillText(item.name, x + item.w / 2, y + item.h / 2 - 6);
+
+      ctx.font = "12px Microsoft YaHei";
+      ctx.fillStyle = "rgba(255,255,255,.72)";
+      ctx.fillText(item.type, x + item.w / 2, y + item.h / 2 + 20);
+
+      if (collected.has(item.id)) {
+        ctx.fillStyle = "#51cf66";
+        ctx.beginPath();
+        ctx.arc(x + item.w - 16, y + 16, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#08210d";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText("✓", x + item.w - 16, y + 21);
+      }
+
+      ctx.restore();
+    }
+
+    function drawPlayer(camX, camY) {
+      const x = player.x - camX;
+      const y = player.y - camY;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = "rgba(0,0,0,.3)";
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 19, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(player.angle);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.moveTo(15, 0);
+      ctx.lineTo(5, -7);
+      ctx.lineTo(5, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawMinimap() {
+      const size = 130;
+      const x = W - size - 16;
+      const y = 86;
+      const scaleX = size / WORLD.w;
+      const scaleY = size / WORLD.h;
+
+      ctx.save();
+      ctx.globalAlpha = .88;
+      ctx.fillStyle = "rgba(4,12,22,.75)";
+      roundRect(x, y, size, size, 12);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,.2)";
+      ctx.lineWidth = 1;
+      roundRect(x, y, size, size, 12);
+      ctx.stroke();
+
+      for (const item of landmarks) {
+        ctx.fillStyle = collected.has(item.id) ? "#51cf66" : "#ffd166";
+        ctx.beginPath();
+        ctx.arc(x + item.x * scaleX, y + item.y * scaleY, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#4dabf7";
+      ctx.beginPath();
+      ctx.arc(x + player.x * scaleX, y + player.y * scaleY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "11px Microsoft YaHei";
+      ctx.textAlign = "left";
+      ctx.fillText("郑州地图", x + 9, y + 17);
+      ctx.restore();
+    }
+
+    function render() {
+      const camX = clamp(player.x - W / 2, 0, Math.max(0, WORLD.w - W));
+      const camY = clamp(player.y - H / 2, 0, Math.max(0, WORLD.h - H));
+
+      ctx.clearRect(0, 0, W, H);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#20364a");
+      bg.addColorStop(1, "#14202d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      ctx.fillStyle = "#243d32";
+      ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+      ctx.strokeStyle = "rgba(255,255,255,.035)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= WORLD.w; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, WORLD.h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD.h; y += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(WORLD.w, y);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      drawRoads(camX, camY);
+
+      for (const item of landmarks) {
+        drawLandmark(item, camX, camY);
+      }
+
+      drawPlayer(camX, camY);
+      drawMinimap();
+
+      if (currentTarget && !panelOpen) {
+        ctx.fillStyle = "rgba(0,0,0,.7)";
+        ctx.font = "bold 14px Microsoft YaHei";
+        ctx.textAlign = "center";
+        const text = `按 E / 空格 / 互动：${currentTarget.name}`;
+        const tw = ctx.measureText(text).width + 28;
+        roundRect(W / 2 - tw / 2, H - 170, tw, 38, 19);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(text, W / 2, H - 145);
+      }
+    }
+
+    let lastTime = performance.now();
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.033);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+
+    showToast("欢迎来到郑州，开始探索吧");
+  </script>
 </body>
 </html>
