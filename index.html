@@ -3,42 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>郑州城市人生</title>
+<title>郑州3D城市人生</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-body{overflow:hidden;background:#101722;color:#fff}
-#game{display:block;width:100vw;height:100vh;touch-action:none;background:#182634}
-.hud{position:fixed;top:12px;left:12px;z-index:10;background:rgba(7,14,24,.78);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:14px;padding:10px 14px;max-width:calc(100vw - 24px);box-shadow:0 8px 25px rgba(0,0,0,.25)}
-.hud h1{font-size:16px;margin-bottom:5px;letter-spacing:1px}
+html,body{width:100%;height:100%;overflow:hidden;background:#07111d;color:#fff}
+#app{position:fixed;inset:0}
+canvas{display:block}
+.hud{position:fixed;top:12px;left:12px;z-index:10;background:rgba(5,12,22,.78);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:14px;padding:10px 14px;max-width:calc(100vw - 24px);box-shadow:0 8px 25px rgba(0,0,0,.25)}
+.hud h1{font-size:16px;margin-bottom:5px}
 .hud p{font-size:12px;color:#c8d6e5;line-height:1.6}
 .status{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
 .status span{font-size:11px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 8px}
-.controls{position:fixed;bottom:22px;left:20px;z-index:15;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:7px}
-.controls button,#actionBtn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.13);color:#fff;border-radius:16px;font-size:21px;backdrop-filter:blur(8px);cursor:pointer;touch-action:manipulation}
-.controls button:active,#actionBtn:active{background:rgba(255,209,102,.35)}
-#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:3}#right{grid-column:3;grid-row:2}
-#actionBtn{position:fixed;right:24px;bottom:48px;width:78px;height:78px;border-radius:50%;font-size:13px;font-weight:900;z-index:15;display:none}
+#crosshair{position:fixed;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);z-index:8;pointer-events:none;opacity:.85}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 4px #000}
+#crosshair:before{left:9px;top:2px;width:2px;height:16px}
+#crosshair:after{left:2px;top:9px;width:16px;height:2px}
+#prompt{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:12;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:10px 18px;font-size:14px;display:none}
+#stars{position:fixed;top:14px;right:16px;z-index:10;font-size:26px;letter-spacing:4px;color:#ffd166;text-shadow:0 2px 8px #000}
+#toast{position:fixed;top:92px;left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.14);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;z-index:100;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#startScreen{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 35%,#17324d,#07111d 70%);display:flex;align-items:center;justify-content:center;padding:22px}
+.startBox{width:min(560px,94vw);background:rgba(4,12,22,.82);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.startBox h2{font-size:28px;margin-bottom:12px;color:#ffd166}
+.startBox p{color:#c8d6e5;line-height:1.9;font-size:14px;margin-bottom:20px}
+.startBox button,.primaryBtn,.dangerBtn,.smallBtn{border:0;border-radius:999px;padding:11px 20px;cursor:pointer;font-weight:900;font-size:13px}
+.startBox button,.primaryBtn{background:#ffd166;color:#111}
+.dangerBtn{background:#ff6b6b;color:#fff}
+.smallBtn{background:#243b53;color:#fff}
 .phone{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.58);display:none;align-items:center;justify-content:center;padding:18px}
 .phone.show{display:flex}
 .phoneFrame{width:min(405px,94vw);height:min(780px,92vh);background:#07111d;border:8px solid #151d27;border-radius:38px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column}
 .phoneTop{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#0b1624;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
 .phoneScreen{flex:1;overflow-y:auto;position:relative;background:#0d1826}
-.phoneHome{padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;align-content:start}
+.phoneHome{padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px}
 .app{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
 .appIcon{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:29px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .app span{font-size:11px;color:#dce8f5}
 .phoneBottom{height:66px;background:#09131f;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-around;padding:0 12px}
 .phoneBottom button{border:0;background:transparent;color:#9fb3c8;font-size:12px;cursor:pointer}
-.phoneBottom button.active{color:#ffd166}
 .page{display:none;min-height:100%}
 .page.active{display:block}
 .pageHeader{position:sticky;top:0;z-index:2;background:rgba(13,24,38,.96);backdrop-filter:blur(10px);padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center}
 .pageHeader h2{font-size:18px}
-.pageHeader button,.smallBtn,.primaryBtn,.dangerBtn{border:0;border-radius:999px;padding:8px 13px;cursor:pointer;font-weight:800;font-size:12px}
-.pageHeader button{background:rgba(255,255,255,.12);color:#fff}
-.primaryBtn{background:#ffd166;color:#111}
-.dangerBtn{background:#ff6b6b;color:#fff}
-.smallBtn{background:#243b53;color:#fff}
+.pageHeader button{border:0;border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-weight:800;font-size:12px}
 .card{margin:13px;padding:14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09)}
 .card h3{font-size:15px;margin-bottom:7px}
 .card p{font-size:13px;line-height:1.7;color:#cbd5e0}
@@ -50,7 +57,6 @@ textarea{min-height:90px;resize:vertical}
 .listItem .info{flex:1;min-width:0}
 .listItem .info b{font-size:14px}
 .listItem .info small{display:block;color:#9fb3c8;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge{font-size:11px;background:#ff6b6b;color:#fff;border-radius:999px;padding:3px 7px}
 .chatWrap{display:flex;flex-direction:column;height:calc(100vh - 112px)}
 .chatLog{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
@@ -77,479 +83,178 @@ textarea{min-height:90px;resize:vertical}
 .modalBox h2{margin-bottom:12px;color:#ffd166}
 .modalBox p{font-size:14px;line-height:1.8;color:#dce8f5;margin-bottom:14px}
 .modalActions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
-#toast{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-10px);background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.14);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;z-index:100;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:650px){.hud{top:9px;left:9px;padding:8px 11px}.hud h1{font-size:14px}.hud p{font-size:11px}.controls{bottom:16px;left:14px;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px)}#actionBtn{right:18px;bottom:40px;width:70px;height:70px}}
+@media(max-width:650px){.hud{top:9px;left:9px;padding:8px 11px}.hud h1{font-size:14px}.hud p{font-size:11px}#stars{font-size:20px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<div id="app"></div>
 
 <div class="hud">
-  <h1>郑州城市人生</h1>
-  <p>WASD/方向键移动，E 或空格互动；靠近电话亭、政府部门、店铺和 NPC 可操作。</p>
+  <h1>郑州 3D 城市人生</h1>
+  <p>点击画面锁定鼠标｜WASD 移动｜Shift 跑｜E 互动｜F 上下车｜P 手机｜Esc 释放鼠标</p>
   <div class="status">
     <span id="moneyText">¥0</span>
     <span id="energyText">体力 100</span>
     <span id="houseText">无房</span>
     <span id="jobText">自由职业</span>
+    <span id="loveText">单身</span>
   </div>
 </div>
 
+<div id="stars">☆☆☆☆☆</div>
+<div id="crosshair"></div>
+<div id="prompt"></div>
 <div id="toast"></div>
 
-<div class="controls">
-  <button id="up">↑</button>
-  <button id="left">←</button>
-  <button id="down">↓</button>
-  <button id="right">→</button>
+<div id="startScreen">
+  <div class="startBox">
+    <h2>郑州 3D 城市人生</h2>
+    <p>
+      第一人称探索郑州，和大量 NPC 聊天、加微信、谈恋爱、买房、打工、创业。<br>
+      靠近车辆按 F 可以驾驶；靠近警察或 NPC 按 E 可以互动。<br>
+      手机系统包含微信、抖音、相册、婚恋、房产、工作、报警、政务和维修。
+    </p>
+    <button id="startBtn">进入城市</button>
+  </div>
 </div>
-<button id="actionBtn">互动</button>
 
 <div class="phone" id="phone">
   <div class="phoneFrame">
     <div class="phoneTop"><span id="phoneTime">12:00</span><span>郑州城市人生</span><span>5G</span></div>
-    <div class="phoneScreen" id="phoneScreen">
+    <div class="phoneScreen">
       <div class="page active" id="page-home">
         <div class="phoneHome">
           <div class="app" data-page="wechat"><div class="appIcon" style="background:#1aad19">微</div><span>微信</span></div>
           <div class="app" data-page="douyin"><div class="appIcon" style="background:#111">抖</div><span>抖音</span></div>
           <div class="app" data-page="camera"><div class="appIcon" style="background:#334155">📷</div><span>相机</span></div>
-          <div class="app" data-page="album"><div class="appIcon" style="background:#7c3aed">相册</div><span>相册</span></div>
+          <div class="app" data-page="album"><div class="appIcon" style="background:#7c3aed">相册</span><span>相册</span></div>
+          <div class="app" data-page="romance"><div class="appIcon" style="background:#ec4899">恋</div><span>婚恋</span></div>
           <div class="app" data-page="housing"><div class="appIcon" style="background:#f59e0b">房</div><span>房产</span></div>
           <div class="app" data-page="work"><div class="appIcon" style="background:#0ea5e9">工</div><span>工作</span></div>
           <div class="app" data-page="business"><div class="appIcon" style="background:#ef4444">创</div><span>创业</span></div>
           <div class="app" data-page="police"><div class="appIcon" style="background:#2563eb">警</div><span>报警</span></div>
           <div class="app" data-page="government"><div class="appIcon" style="background:#64748b">政</div><span>政务</span></div>
           <div class="app" data-page="repair"><div class="appIcon" style="background:#65a30d">修</div><span>维修</span></div>
-          <div class="app" data-page="map"><div class="appIcon" style="background:#0891b2">图</div><span>地图</span></div>
           <div class="app" data-page="settings"><div class="appIcon" style="background:#475569">设</div><span>设置</span></div>
         </div>
       </div>
 
-      <div class="page" id="page-wechat">
-        <div class="pageHeader"><h2>微信</h2><button data-back>返回</button></div>
-        <div id="wechatList"></div>
-      </div>
-
-      <div class="page" id="page-chat">
-        <div class="pageHeader"><h2 id="chatTitle">聊天</h2><button data-back>返回</button></div>
-        <div class="chatWrap">
-          <div class="chatLog" id="chatLog"></div>
-          <div class="chatInputRow">
-            <input id="chatInput" placeholder="输入消息..." autocomplete="off">
-            <button id="chatSend">发送</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="page" id="page-douyin">
-        <div class="pageHeader"><h2>抖音</h2><button id="publishVideoBtn">发布视频</button></div>
-        <div class="videoFeed" id="videoFeed"></div>
-      </div>
-
-      <div class="page" id="page-camera">
-        <div class="pageHeader"><h2>相机</h2><button data-back>返回</button></div>
-        <div class="card">
-          <h3>拍照记录郑州</h3>
-          <p>拍摄后会自动进入相册。你可以选择将照片发布到抖音。</p>
-          <div class="row">
-            <button class="primaryBtn" id="takePhotoBtn">拍照</button>
-            <button class="smallBtn" data-page-go="album">查看相册</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="page" id="page-album">
-        <div class="pageHeader"><h2>相册</h2><button data-back>返回</button></div>
-        <div class="albumGrid" id="albumGrid"></div>
-      </div>
-
-      <div class="page" id="page-housing">
-        <div class="pageHeader"><h2>房产系统</h2><button data-back>返回</button></div>
-        <div id="housingList"></div>
-      </div>
-
-      <div class="page" id="page-work">
-        <div class="pageHeader"><h2>打工</h2><button data-back>返回</button></div>
-        <div id="workList"></div>
-      </div>
-
-      <div class="page" id="page-business">
-        <div class="pageHeader"><h2>创业</h2><button data-back>返回</button></div>
-        <div id="businessList"></div>
-      </div>
-
-      <div class="page" id="page-police">
-        <div class="pageHeader"><h2>报警中心</h2><button data-back>返回</button></div>
-        <div class="card">
-          <h3>紧急情况</h3>
-          <p>游戏中的报警仅用于模拟，不能替代真实紧急电话。现实中遇到危险请拨打 110。</p>
-          <div class="row"><button class="dangerBtn" id="callPoliceBtn">模拟拨打 110</button></div>
-        </div>
-        <div class="card">
-          <h3>求助记录</h3>
-          <div id="policeRecords"></div>
-        </div>
-      </div>
-
-      <div class="page" id="page-government">
-        <div class="pageHeader"><h2>政务服务</h2><button data-back>返回</button></div>
-        <div class="card">
-          <h3>政务大厅</h3>
-          <p>可办理居住证模拟、营业执照咨询、社保咨询、城市投诉等事项。</p>
-          <div class="row">
-            <button class="smallBtn" data-gov="居住证">咨询居住证</button>
-            <button class="smallBtn" data-gov="营业执照">咨询营业执照</button>
-            <button class="smallBtn" data-gov="投诉">提交城市投诉</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="page" id="page-repair">
-        <div class="pageHeader"><h2>维修维护</h2><button data-back>返回</button></div>
-        <div class="card">
-          <h3>维修站</h3>
-          <p>可维修设备、处理水电故障、申请道路设施维护。</p>
-          <div class="row">
-            <button class="smallBtn" data-repair="家电维修">家电维修</button>
-            <button class="smallBtn" data-repair="水电维修">水电维修</button>
-            <button class="smallBtn" data-repair="道路维护">道路维护</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="page" id="page-map">
-        <div class="pageHeader"><h2>郑州地图</h2><button data-back>返回</button></div>
-        <div class="card"><p>地图中包含二七广场、郑州站、河南博物院、中原福塔、CBD、航空港区、政务大厅、派出所、维修站、房产中介、工作中心和创业孵化园。</p></div>
-      </div>
-
-      <div class="page" id="page-settings">
-        <div class="pageHeader"><h2>设置</h2><button data-back>返回</button></div>
-        <div class="card">
-          <h3>AI 接口</h3>
-          <p>未配置接口时，NPC 使用本地角色回复。配置 OpenAI 兼容接口后，NPC 可以调用模型。</p>
-          <input id="aiUrl" placeholder="https://你的接口/v1/chat/completions">
-          <input id="aiKey" type="password" placeholder="API Key">
-          <input id="aiModel" placeholder="模型名称">
-          <div class="row"><button class="primaryBtn" id="saveAiBtn">保存 AI 配置</button></div>
-        </div>
-        <div class="card">
-          <h3>存档</h3>
-          <p>游戏数据保存在当前浏览器 localStorage。</p>
-          <div class="row">
-            <button class="smallBtn" id="saveGameBtn">手动保存</button>
-            <button class="dangerBtn" id="resetGameBtn">清空存档</button>
-          </div>
-        </div>
-      </div>
+      <div class="page" id="page-wechat"><div class="pageHeader"><h2>微信</h2><button data-back>返回</button></div><div id="wechatList"></div></div>
+      <div class="page" id="page-chat"><div class="pageHeader"><h2 id="chatTitle">聊天</h2><button data-back>返回</button></div><div class="chatWrap"><div class="chatLog" id="chatLog"></div><div class="chatInputRow"><input id="chatInput" placeholder="输入消息..."><button id="chatSend">发送</button></div></div></div>
+      <div class="page" id="page-douyin"><div class="pageHeader"><h2>抖音</h2><button id="publishVideoBtn">发布视频</button></div><div class="videoFeed" id="videoFeed"></div></div>
+      <div class="page" id="page-camera"><div class="pageHeader"><h2>相机</h2><button data-back>返回</button></div><div class="card"><h3>拍照记录郑州</h3><p>拍摄后进入相册，可发布到抖音。</p><div class="row"><button class="primaryBtn" id="takePhotoBtn">拍照</button><button class="smallBtn" data-page-go="album">查看相册</button></div></div></div>
+      <div class="page" id="page-album"><div class="pageHeader"><h2>相册</h2><button data-back>返回</button></div><div class="albumGrid" id="albumGrid"></div></div>
+      <div class="page" id="page-romance"><div class="pageHeader"><h2>婚恋系统</h2><button data-back>返回</button></div><div id="romancePanel"></div></div>
+      <div class="page" id="page-housing"><div class="pageHeader"><h2>房产系统</h2><button data-back>返回</button></div><div id="housingList"></div></div>
+      <div class="page" id="page-work"><div class="pageHeader"><h2>打工</h2><button data-back>返回</button></div><div id="workList"></div></div>
+      <div class="page" id="page-business"><div class="pageHeader"><h2>创业</h2><button data-back>返回</button></div><div id="businessList"></div></div>
+      <div class="page" id="page-police"><div class="pageHeader"><h2>报警中心</h2><button data-back>返回</button></div><div class="card"><h3>紧急情况</h3><p>游戏报警仅用于模拟。现实中遇到危险请拨打 110。</p><div class="row"><button class="dangerBtn" id="callPoliceBtn">模拟拨打 110</button></div></div><div class="card"><h3>求助记录</h3><div id="policeRecords"></div></div></div>
+      <div class="page" id="page-government"><div class="pageHeader"><h2>政务服务</h2><button data-back>返回</button></div><div class="card"><h3>政务大厅</h3><p>模拟咨询居住证、营业执照、社保和城市投诉。</p><div class="row"><button class="smallBtn" data-gov="居住证">居住证</button><button class="smallBtn" data-gov="营业执照">营业执照</button><button class="smallBtn" data-gov="投诉">城市投诉</button></div></div></div>
+      <div class="page" id="page-repair"><div class="pageHeader"><h2>维修维护</h2><button data-back>返回</button></div><div class="card"><h3>维修站</h3><p>提交家电、水电、道路设施维修申请。</p><div class="row"><button class="smallBtn" data-repair="家电维修">家电维修</button><button class="smallBtn" data-repair="水电维修">水电维修</button><button class="smallBtn" data-repair="道路维护">道路维护</button></div></div></div>
+      <div class="page" id="page-settings"><div class="pageHeader"><h2>设置</h2><button data-back>返回</button></div><div class="card"><h3>AI 接口</h3><p>未配置时使用本地 NPC 回复。正式上线建议使用服务器代理。</p><input id="aiUrl" placeholder="https://你的接口/v1/chat/completions"><input id="aiKey" type="password" placeholder="API Key"><input id="aiModel" placeholder="模型名称"><div class="row"><button class="primaryBtn" id="saveAiBtn">保存 AI 配置</button></div></div><div class="card"><h3>存档</h3><div class="row"><button class="smallBtn" id="saveGameBtn">手动保存</button><button class="dangerBtn" id="resetGameBtn">清空存档</button></div></div></div>
     </div>
-
-    <div class="phoneBottom">
-      <button id="homeBtn">主页</button>
-      <button data-page-go="wechat">微信</button>
-      <button data-page-go="douyin">抖音</button>
-      <button data-page-go="work">工作</button>
-    </div>
+    <div class="phoneBottom"><button id="homeBtn">主页</button><button data-page-go="wechat">微信</button><button data-page-go="douyin">抖音</button><button data-page-go="romance">婚恋</button></div>
   </div>
 </div>
 
-<div class="modal" id="modal">
-  <div class="modalBox">
-    <h2 id="modalTitle"></h2>
-    <div id="modalBody"></div>
-    <div class="modalActions">
-      <button class="smallBtn" id="modalCancel">取消</button>
-      <button class="primaryBtn" id="modalOk">确认</button>
-    </div>
-  </div>
-</div>
+<div class="modal" id="modal"><div class="modalBox"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modalActions"><button class="smallBtn" id="modalCancel">取消</button><button class="primaryBtn" id="modalOk">确认</button></div></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-const AI_CONFIG = {
-  enabled:false,
-  apiUrl:"",
-  apiKey:"",
-  model:""
-};
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+"px";canvas.style.height=H+"px";ctx.setTransform(DPR,0,0,DPR,0,0)}
-addEventListener("resize",resize);resize();
-
-const WORLD={w:3200,h:2400};
-const player={x:1600,y:1200,r:17,speed:245,angle:0};
-const keys={up:false,down:false,left:false,right:false};
-
-const locations=[
- {id:"erqi",x:360,y:350,w:160,h:120,color:"#c94c4c",name:"二七广场",type:"地标",desc:"郑州核心商圈和城市地标。"},
- {id:"station",x:1320,y:420,w:230,h:115,color:"#4e79a7",name:"郑州站",type:"交通",desc:"重要铁路枢纽。"},
- {id:"museum",x:560,y:1600,w:240,h:145,color:"#8d6e63",name:"河南博物院",type:"文化",desc:"收藏大量中原历史文物。"},
- {id:"cbd",x:2180,y:1420,w:190,h:150,color:"#e0b341",name:"千玺广场",type:"地标",desc:"郑州 CBD 标志性建筑。"},
- {id:"airport",x:2750,y:1950,w:210,h:125,color:"#59a14f",name:"航空港区",type:"产业",desc:"航空物流与跨境电商区域。"},
- {id:"police",x:900,y:760,w:190,h:125,color:"#2563eb",name:"派出所",type:"政府部门",desc:"可以报警、求助、办理身份相关咨询。"},
- {id:"gov",x:1780,y:760,w:210,h:130,color:"#64748b",name:"政务大厅",type:"政府部门",desc:"居住证、营业执照、社保和投诉服务。"},
- {id:"repair",x:2360,y:700,w:190,h:120,color:"#65a30d",name:"维修站",type:"维护部门",desc:"家电、水电、道路设施维修。"},
- {id:"house",x:1180,y:1780,w:200,h:125,color:"#f59e0b",name:"房产中介",type:"房产",desc:"可以租房或买房。"},
- {id:"work",x:1850,y:1850,w:200,h:125,color:"#0ea5e9",name:"人才市场",type:"打工",desc:"寻找兼职、全职和临时工作。"},
- {id:"biz",x:2580,y:1450,w:210,h:130,color:"#ef4444",name:"创业孵化园",type:"创业",desc:"注册小店、创业项目和融资咨询。"},
- {id:"phone",x:1510,y:1120,w:70,h:90,color:"#a855f7",name:"公共电话亭",type:"手机",desc:"打开手机，使用微信、抖音、相机、房产、工作和报警系统。"},
- {id:"noodle",x:1030,y:1160,w:140,h:100,color:"#f28e2b",name:"烩面馆",type:"餐饮",desc:"可以吃饭恢复体力，也可以认识 NPC。"}
-];
-
-const roads=[
- {x:0,y:1130,w:WORLD.w,h:90},{x:1550,y:0,w:90,h:WORLD.h},
- {x:0,y:550,w:WORLD.w,h:62},{x:0,y:1720,w:WORLD.w,h:62},
- {x:650,y:0,w:62,h:WORLD.h},{x:2250,y:0,w:62,h:WORLD.h}
-];
-
-const npcTemplates=[
- {role:"烩面馆老板",personality:"热情实在，熟悉郑州美食。",greetings:["来一碗烩面？","咱郑州烩面讲究汤鲜面筋。"],questions:["想吃辣还是不辣？","你第一次来郑州吗？"]},
- {role:"派出所民警",personality:"稳重、理性、重视证据和程序。",greetings:["您好，请问需要什么帮助？","遇到紧急情况请优先拨打 110。"],questions:["你需要报警还是咨询？","请说一下事情经过。"]},
- {role:"政务窗口人员",personality:"耐心、规范，熟悉办事流程。",greetings:["您好，请先确认要办理的事项。","材料齐全后可以进入审核流程。"],questions:["您办理居住证还是营业执照？","请问材料准备好了吗？"]},
- {role:"维修师傅",personality:"动手能力强，说话直接。",greetings:["哪里坏了？我先看一下。","维修前最好拍照片留证。"],questions:["是电路、水管还是家电问题？","什么时候开始出现故障？"]},
- {role:"房产中介",personality:"善于介绍房源，注重预算和位置。",greetings:["想看租房还是买房？","郑州不同区域的价格差别很大。"],questions:["预算大概多少？","你想离地铁近一点吗？"]},
- {role:"招聘主管",personality:"务实，看重出勤、效率和技能。",greetings:["你想找兼职还是长期工作？","工作内容和薪资要提前说清楚。"],questions:["你能工作多长时间？","有没有相关经验？"]},
- {role:"创业者",personality:"敢尝试，懂成本、流量和团队。",greetings:["创业不是只靠热情，还要算现金流。","先验证需求，再扩大投入。"],questions:["你准备做什么项目？","启动资金和客户来源想好了吗？"]},
- {role:"抖音博主",personality:"外向，喜欢拍摄和运营内容。",greetings:["你也可以拍郑州街头！","视频开头三秒最关键。"],questions:["你想拍美食、城市还是剧情？","要不要一起做内容？"]},
- {role:"大学生",personality:"开朗，熟悉郑州地铁和商圈。",greetings:["我知道几个适合拍照的地方。","二七广场晚上人很多。"],questions:["你想去哪里逛？","你准备待几天？"]},
- {role:"城市记者",personality:"观察力强，喜欢采访和记录。",greetings:["这座城市每天都有新故事。","可以把真实经历拍成内容。"],questions:["你想采访什么题材？","你发现了哪些城市变化？"]}
-];
-
-const names=["老周","阿敏","小航","林姐","老赵","陈晨","王哥","李然","张师傅","刘姨","孙晓","郑哥","吴迪","马莉","许安","韩磊","高洋","冯雨","朱琳","唐浩","曹阳","彭悦","曾宇","沈心"];
-const npcs=[];
-for(let i=0;i<52;i++){
- const tpl=npcTemplates[i%npcTemplates.length];
- const zone=i%4;
- let x,y;
- if(zone===0){x=180+Math.random()*1050;y=250+Math.random()*900}
- else if(zone===1){x=1250+Math.random()*750;y=250+Math.random()*700}
- else if(zone===2){x=1250+Math.random()*1400;y=1350+Math.random()*700}
- else{x=180+Math.random()*1100;y=1300+Math.random()*700}
- npcs.push({
-  id:"npc"+i,name:names[i%names.length]+(i>=names.length?Math.floor(i/names.length)+"号":""),
-  role:tpl.role,personality:tpl.personality,greetings:tpl.greetings,questions:tpl.questions,
-  x,y,homeX:x,homeY:y,targetX:x,targetY:y,speed:38+Math.random()*34,angle:0,
-  color:["#4dabf7","#ff8787","#69db7c","#f783ac","#ffd43b","#a9e34b"][i%6],
-  emotion:"平静",mood:55+Math.floor(Math.random()*30),talked:0,chatHistory:[],
-  following:false,videoPosted:Math.random()>.45
- });
-}
-
-const defaultState={
- money:1200,energy:100,time:9*60,day:1,
- house:null,job:null,business:null,
- friends:[],chats:{},photos:[],videos:[],notifications:[],
- policeRecords:[],tasks:[],claimed:{}
-};
+const AI_CONFIG={enabled:false,apiUrl:"",apiKey:"",model:""};
+const defaultState={money:1200,energy:100,time:9*60,day:1,house:null,job:null,business:null,friends:[],chats:{},photos:[],videos:[],notifications:[],policeRecords:[],romance:{partnerId:null,status:"单身",love:0,relationshipLevel:0,married:false,children:[]}};
 let state=loadState();
-let activeNPC=null,currentTarget=null,panelOpen=false,chatOpen=false;
-
-function loadState(){
- try{const raw=localStorage.getItem("zhengzhou-life-save");if(raw)return Object.assign({},defaultState,JSON.parse(raw));}catch(e){}
- return JSON.parse(JSON.stringify(defaultState));
-}
-function saveGame(){localStorage.setItem("zhengzhou-life-save",JSON.stringify(state));showToast("已保存");}
-function resetGame(){
- confirmModal("清空存档","确定清空所有金钱、房产、聊天、视频和任务吗？",()=>{
-  state=JSON.parse(JSON.stringify(defaultState));saveGame();updateHUD();renderAllPages();showToast("存档已清空");
- });
-}
-
-function $(s,root=document){return root.querySelector(s)}
-function $$(s,root=document){return [...root.querySelectorAll(s)]}
+function loadState(){try{const raw=localStorage.getItem("zz3d-save");if(raw){const s=JSON.parse(raw);return Object.assign({},defaultState,s,{romance:Object.assign({},defaultState.romance,s.romance||{})})}}catch(e){}return JSON.parse(JSON.stringify(defaultState))}
+function saveGame(){localStorage.setItem("zz3d-save",JSON.stringify(state));toast("已保存")}
+function $(s,r=document){return r.querySelector(s)}
+function $$(s,r=document){return [...r.querySelectorAll(s)]}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function showToast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove("show"),1800)}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1800)}
 function updateHUD(){
  $("#moneyText").textContent="¥"+state.money.toLocaleString();
  $("#energyText").textContent="体力 "+Math.round(state.energy);
  $("#houseText").textContent=state.house?state.house.name:"无房";
  $("#jobText").textContent=state.job?state.job.name:(state.business?state.business.name:"自由职业");
+ $("#loveText").textContent=state.romance.status+(state.romance.love?" "+state.romance.love:"");
  const h=Math.floor(state.time/60),m=Math.floor(state.time%60);
  $("#phoneTime").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
 }
+const modal=$("#modal");let modalOk=null;
+function openModal(title,html,okText="确认",cb){$("#modalTitle").textContent=title;$("#modalBody").innerHTML=html;$("#modalOk").textContent=okText;modal.classList.add("show");modalOk=cb}
+function closeModal(){modal.classList.remove("show");modalOk=null}
+$("#modalCancel").onclick=closeModal;
+$("#modalOk").onclick=()=>{const fn=modalOk;closeModal();if(fn)fn()};
 
-const modal=$("#modal");
-function openModal(title,html,okText="确认",onOk){
- $("#modalTitle").textContent=title;
- $("#modalBody").innerHTML=html;
- $("#modalOk").textContent=okText;
- modal.classList.add("show");
- $("#modalOk").onclick=()=>{modal.classList.remove("show");if(onOk)onOk()};
-}
-function confirmModal(title,text,onOk){openModal(title,`<p>${text}</p>`,"确定",onOk)}
-$("#modalCancel").onclick=()=>modal.classList.remove("show");
-
-function openPhone(page="home"){
- $("#phone").classList.add("show");
- showPage(page);
- renderAllPages();
-}
-function closePhone(){$("#phone").classList.remove("show");chatOpen=false;activeNPC=null}
-function showPage(page){
- $$(".page").forEach(p=>p.classList.remove("active"));
- const el=$("#page-"+page);
- if(el)el.classList.add("active");
- if(page!=="chat"){chatOpen=false;activeNPC=null}
-}
+function openPhone(page="home"){document.exitPointerLock?.();$("#phone").classList.add("show");showPage(page);renderAll()}
+function closePhone(){$("#phone").classList.remove("show")}
+function showPage(p){$$(".page").forEach(x=>x.classList.remove("active"));const el=$("#page-"+p);if(el)el.classList.add("active")}
 $$(".app").forEach(a=>a.onclick=()=>openPhone(a.dataset.page));
 $$("[data-page-go]").forEach(b=>b.onclick=()=>showPage(b.dataset.pageGo));
 $$("[data-back]").forEach(b=>b.onclick=()=>showPage("home"));
 $("#homeBtn").onclick=()=>showPage("home");
-$("#phone").addEventListener("click",e=>{if(e.target.id==="phone"){/* 不允许误触关闭，避免丢失聊天 */}});
 
-function npcById(id){return npcs.find(n=>n.id===id)}
-function avatarColor(n){return n.color}
-function addMessage(role,text,container=$("#chatLog")){
- const d=document.createElement("div");d.className="msg "+role;d.textContent=text;container.appendChild(d);container.scrollTop=container.scrollHeight;return d;
+const npcTemplates=[
+ {role:"烩面馆老板",personality:"热情实在，熟悉郑州美食。",greetings:["来一碗烩面？","郑州烩面汤鲜面筋。"],questions:["想吃辣还是不辣？"]},
+ {role:"派出所民警",personality:"稳重理性，重视证据和程序。",greetings:["您好，请问需要什么帮助？","紧急情况请拨打 110。"],questions:["请说一下事情经过。"]},
+ {role:"政务窗口人员",personality:"耐心规范。",greetings:["您好，请确认办理事项。","材料齐全后进入审核。"],questions:["办理居住证还是营业执照？"]},
+ {role:"维修师傅",personality:"动手能力强，说话直接。",greetings:["哪里坏了？我先看一下。","维修前最好拍照留证。"],questions:["是电路、水管还是家电问题？"]},
+ {role:"房产中介",personality:"擅长介绍房源。",greetings:["想看租房还是买房？","郑州不同区域价格差别很大。"],questions:["预算大概多少？"]},
+ {role:"招聘主管",personality:"务实，看重出勤和效率。",greetings:["你想找兼职还是长期工作？","薪资和结算方式要提前说清。"],questions:["你能工作多长时间？"]},
+ {role:"创业者",personality:"敢尝试，重视现金流。",greetings:["创业先验证需求。","先算成本，再扩大投入。"],questions:["你准备做什么项目？"]},
+ {role:"抖音博主",personality:"外向，喜欢拍摄内容。",greetings:["你也可以拍郑州街头！","视频开头三秒最关键。"],questions:["想拍美食、城市还是剧情？"]},
+ {role:"大学生",personality:"开朗，熟悉地铁和商圈。",greetings:["我知道几个适合拍照的地方。","二七广场晚上人很多。"],questions:["你想去哪里逛？"]},
+ {role:"城市记者",personality:"观察力强。",greetings:["这座城市每天都有新故事。","真实经历也可以做成内容。"],questions:["你想采访什么题材？"]}
+];
+const names=["老周","阿敏","小航","林姐","老赵","陈晨","王哥","李然","张师傅","刘姨","孙晓","郑哥","吴迪","马莉","许安","韩磊","高洋","冯雨","朱琳","唐浩"];
+const npcs=[];
+for(let i=0;i<64;i++){
+ const t=npcTemplates[i%npcTemplates.length];
+ npcs.push({id:"npc"+i,name:names[i%names.length]+(i>=names.length?Math.floor(i/names.length)+"号":""),role:t.role,personality:t.personality,greetings:t.greetings,questions:t.questions,mood:55+Math.floor(Math.random()*35),emotion:"平静",talked:0,chatHistory:[],mesh:null,target:new THREE.Vector3(),speed:1.1+Math.random()*1.1,phase:Math.random()*Math.PI*2});
 }
+function npcById(id){return npcs.find(n=>n.id===id)}
 function npcReply(n,text){
- n.talked++;
  const t=text.toLowerCase();
  if(t.includes("你是谁"))return `我是${n.name}，在郑州做${n.role}。${n.personality}`;
- if(t.includes("微信"))return "可以，你在微信里申请加我，我会通过好友申请。";
- if(t.includes("抖音"))return "我平时会拍郑州的街景、美食和城市故事。你也可以发布自己的视频。";
- if(t.includes("房子")||t.includes("租房")||t.includes("买房"))return "住房要看预算、通勤和周边配套。你可以去房产中介那里看看。";
- if(t.includes("工作")||t.includes("打工"))return "工作要问清工资、工时、结算方式和合同。别只看口头承诺。";
- if(t.includes("创业"))return "创业先算成本、客户和现金流，不要一开始就投入太多。";
- if(t.includes("报警")||t.includes("警察"))return "紧急情况先保证安全，再拨打 110。报警时要说清地点、事情和有没有人员受伤。";
- if(t.includes("政府")||t.includes("政务"))return "政务事项最好带齐材料，按窗口要求办理。";
+ if(t.includes("微信"))return "可以，你在微信里申请加我。";
+ if(t.includes("抖音"))return "我会拍郑州街景、美食和城市故事，你也可以发布视频。";
+ if(t.includes("房子")||t.includes("租房")||t.includes("买房"))return "住房要看预算、通勤和配套，可以去房产中介看看。";
+ if(t.includes("工作"))return "工作要问清工资、工时、结算方式和合同。";
+ if(t.includes("创业"))return "创业先算成本、客户和现金流。";
+ if(t.includes("报警")||t.includes("警察"))return "紧急情况先保证安全，再拨打 110。";
+ if(t.includes("结婚")||t.includes("恋爱")||t.includes("喜欢"))return "多聊天、约会、送礼物，可以提升好感。";
  if(t.includes("你好")||t.includes("嗨"))return n.greetings[Math.floor(Math.random()*n.greetings.length)];
- if(t.includes("再见"))return "再见，在郑州注意安全。";
  return n.questions[Math.floor(Math.random()*n.questions.length)];
 }
 async function aiReply(n,text){
  if(!AI_CONFIG.apiUrl||!AI_CONFIG.apiKey||!AI_CONFIG.model)return npcReply(n,text);
  try{
-  const res=await fetch(AI_CONFIG.apiUrl,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+AI_CONFIG.apiKey},body:JSON.stringify({model:AI_CONFIG.model,temperature:.9,messages:[
-   {role:"system",content:`你是郑州城市模拟游戏中的NPC。名字${n.name}，职业${n.role}，性格${n.personality}，情绪${n.emotion}，好感${n.mood}，记忆${n.chatHistory.slice(-6).map(x=>x.content).join("；")}。用简短中文口语回复。`},
-   ...n.chatHistory.slice(-10),{role:"user",content:text}
-  ]})});
-  if(!res.ok)throw new Error("AI接口失败");
-  const data=await res.json();
-  return data.choices?.[0]?.message?.content?.trim()||npcReply(n,text);
+  const r=await fetch(AI_CONFIG.apiUrl,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+AI_CONFIG.apiKey},body:JSON.stringify({model:AI_CONFIG.model,temperature:.9,messages:[{role:"system",content:`你是郑州3D游戏中的NPC。名字${n.name}，职业${n.role}，性格${n.personality}，情绪${n.emotion}，好感${n.mood}。简短口语回复。`},...n.chatHistory.slice(-10),{role:"user",content:text}]})});
+  if(!r.ok)throw 0;const d=await r.json();return d.choices?.[0]?.message?.content?.trim()||npcReply(n,text);
  }catch(e){return npcReply(n,text)}
 }
-function openChat(n){
- activeNPC=n;chatOpen=true;showPage("chat");
- $("#chatTitle").textContent=n.name+" · "+n.role;
- $("#chatLog").innerHTML="";
- if(!state.chats[n.id])state.chats[n.id]=[];
- const msgs=state.chats[n.id];
- if(!msgs.length){
-  const g=n.greetings[Math.floor(Math.random()*n.greetings.length)];
-  msgs.push({role:"npc",content:g});
- }
- msgs.forEach(m=>addMessage(m.role,m.content));
- setTimeout(()=>$("#chatInput").focus(),80);
-}
-async function sendChat(){
- if(!activeNPC)return;
- const input=$("#chatInput");const text=input.value.trim();if(!text)return;
- input.value="";addMessage("user",text);
- if(!state.chats[activeNPC.id])state.chats[activeNPC.id]=[];
- state.chats[activeNPC.id].push({role:"user",content:text});
- const loading=addMessage("system","正在输入...");
- const reply=await aiReply(activeNPC,text);
- loading.remove();
- addMessage("npc",reply);
- state.chats[activeNPC.id].push({role:"npc",content:reply});
- activeNPC.chatHistory.push({role:"user",content:text},{role:"assistant",content:reply});
- if(text.includes("谢谢")||text.includes("不错"))activeNPC.mood=Math.min(100,activeNPC.mood+3);
- else if(text.includes("骂")||text.includes("滚"))activeNPC.mood=Math.max(0,activeNPC.mood-8);
- saveGame();renderWechat();
-}
-$("#chatSend").onclick=sendChat;
-$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+let activeNPC=null;
+function addMessage(role,text,box=$("#chatLog")){const d=document.createElement("div");d.className="msg "+role;d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight}
+function openChat(n){activeNPC=n;showPage("chat");$("#chatTitle").textContent=n.name+" · "+n.role;$("#chatLog").innerHTML="";if(!state.chats[n.id])state.chats[n.id]=[];if(!state.chats[n.id].length)state.chats[n.id].push({role:"npc",content:n.greetings[0]});state.chats[n.id].forEach(m=>addMessage(m.role,m.content))}
+async function sendChat(){if(!activeNPC)return;const input=$("#chatInput"),text=input.value.trim();if(!text)return;input.value="";addMessage("user",text);if(!state.chats[activeNPC.id])state.chats[activeNPC.id]=[];state.chats[activeNPC.id].push({role:"user",content:text});const load=addMessage("system","正在输入...");const reply=await aiReply(activeNPC,text);load.remove();addMessage("npc",reply);state.chats[activeNPC.id].push({role:"npc",content:reply});activeNPC.chatHistory.push({role:"user",content:text},{role:"assistant",content:reply});saveGame();renderWechat()}
+$("#chatSend").onclick=sendChat;$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+function renderWechat(){const box=$("#wechatList");box.innerHTML="";if(!state.friends.length){box.innerHTML=`<div class="card"><h3>还没有微信好友</h3><p>在城市里靠近 NPC，按 E 选择加微信。</p></div>`;return}state.friends.forEach(id=>{const n=npcById(id);if(!n)return;const last=(state.chats[id]||[]).at(-1)?.content||"开始聊天吧";const d=document.createElement("div");d.className="listItem";d.innerHTML=`<div class="avatar" style="background:${n.color||"#4dabf7"}">${n.name[0]}</div><div class="info"><b>${n.name}</b><small>${n.role}｜${last}</small></div>`;d.onclick=()=>openChat(n);box.appendChild(d)})}
+function addFriend(n){if(state.friends.includes(n.id)){toast("已经是好友");return}state.friends.push(n.id);if(!state.chats[n.id])state.chats[n.id]=[];state.chats[n.id].push({role:"npc",content:"你好，我是"+n.name+"，微信好友申请已通过。"});saveGame();renderWechat();toast("已添加 "+n.name)}
 
-function renderWechat(){
- const box=$("#wechatList");box.innerHTML="";
- const friendIds=state.friends;
- if(!friendIds.length){box.innerHTML=`<div class="card"><h3>还没有微信好友</h3><p>在城市中靠近 NPC，选择“加微信”，或在微信页面搜索 NPC 名字。</p></div>`;return}
- friendIds.forEach(id=>{
-  const n=npcById(id);if(!n)return;
-  const last=(state.chats[id]||[]).at(-1)?.content||"开始聊天吧";
-  const item=document.createElement("div");item.className="listItem";
-  item.innerHTML=`<div class="avatar" style="background:${n.color}">${n.name[0]}</div><div class="info"><b>${n.name}</b><small>${n.role}｜${last}</small></div>`;
-  item.onclick=()=>openChat(n);
-  box.appendChild(item);
- });
-}
-function addFriend(n){
- if(state.friends.includes(n.id)){showToast("已经是好友");return}
- state.friends.push(n.id);
- if(!state.chats[n.id])state.chats[n.id]=[];
- state.chats[n.id].push({role:"npc",content:"你好，我是"+n.name+"，微信好友申请已通过。"});
- showToast("已添加 "+n.name+" 为微信好友");
- saveGame();renderWechat();
-}
+function renderAlbum(){const g=$("#albumGrid");g.innerHTML="";if(!state.photos.length){g.innerHTML=`<div class="card" style="grid-column:1/-1"><p>相册为空。</p></div>`;return}state.photos.forEach(p=>{const d=document.createElement("div");d.className="photo";d.innerHTML=`${p.icon}<small>${p.title}</small>`;d.onclick=()=>openModal(p.title,`<p>${p.desc}</p><p>${p.time}</p><div class="row"><button class="primaryBtn" data-publish="${p.id}">发布抖音</button></div>`);g.appendChild(d)});g.onclick=e=>{const b=e.target.closest("[data-publish]");if(b){const p=state.photos.find(x=>x.id===b.dataset.publish);state.videos.unshift({id:"v"+Date.now(),author:"你",title:"郑州记录｜"+p.title,desc:p.desc,icon:p.icon,likes:0,comments:[],followed:false,mine:true});saveGame();renderDouyin();closeModal();toast("已发布")}}}
+$("#takePhotoBtn").onclick=()=>{const icons=["🌆","🏙️","🍜","🚉","🏛️","🌃","🚇"];const titles=["二七广场","郑州街景","烩面","郑州站","河南博物院","CBD夜景","地铁口"];const i=Math.floor(Math.random()*icons.length);state.photos.unshift({id:"p"+Date.now(),icon:icons[i],title:titles[i],desc:"你在郑州拍摄的照片。",time:formatTime()});saveGame();renderAlbum();toast("已拍照")};
+$("#publishVideoBtn").onclick=()=>{if(!state.photos.length){toast("先拍照");return}openModal("发布抖音",`<input id="vt" value="郑州城市生活记录"><textarea id="vd">记录郑州的一天。</textarea><div class="row"><button class="primaryBtn" id="vp">发布</button></div>`,"发布",()=>{const p=state.photos[0];state.videos.unshift({id:"v"+Date.now(),author:"你",title:$("#vt").value.trim()||"郑州记录",desc:$("#vd").value.trim(),icon:p.icon,likes:0,comments:[],followed:false,mine:true});saveGame();renderDouyin();toast("已发布")})};
+function renderDouyin(){const feed=$("#videoFeed");feed.innerHTML="";const list=state.videos.length?state.videos:[{id:"d1",author:"烩面老张",title:"郑州烩面到底有多香",desc:"汤浓面筋，这一口是郑州的味道。",icon:"🍜",likes:860,comments:[],followed:false,mine:false},{id:"d2",author:"城市摄影师",title:"二七广场夜景",desc:"人来人往，这就是郑州。",icon:"🌃",likes:1200,comments:[],followed:false,mine:false},{id:"d3",author:"河南博物院",title:"一件文物里的中原历史",desc:"历史不只在课本里。",icon:"🏛️",likes:2100,comments:[],followed:false,mine:false}];list.slice(0,10).forEach(v=>{const c=document.createElement("div");c.className="videoCard";c.innerHTML=`<div class="cover">${v.icon}</div><div class="content"><h3>@${v.author}</h3><p>${v.title}<br>${v.desc}</p><div class="videoActions"><button data-like="${v.id}">❤️ ${v.likes}</button><button data-follow="${v.id}">${v.followed?"已关注":"关注"}</button><button data-comment="${v.id}">评论 ${v.comments.length}</button></div></div>`;feed.appendChild(c)});feed.onclick=e=>{const like=e.target.closest("[data-like]"),follow=e.target.closest("[data-follow]"),comment=e.target.closest("[data-comment]");if(like){const v=findVideo(like.dataset.like);v.likes++;saveGame();renderDouyin()}if(follow){const v=findVideo(follow.dataset.follow);v.followed=!v.followed;saveGame();renderDouyin()}if(comment)openComment(findVideo(comment.dataset.comment))}}
+function findVideo(id){return state.videos.find(v=>v.id===id)||{id,comments:[]}}
+function openComment(v){openModal("评论",`<div id="cl" style="max-height:220px;overflow:auto;margin-bottom:10px">${v.comments.map(c=>`<p><b>${c.user}：</b>${c.text}</p>`).join("")||"<p>暂无评论</p>"}</div><input id="ci" placeholder="评论..."><div class="row"><button class="primaryBtn" id="cs">发送</button></div>`,"关闭",()=>{});$("#cs").onclick=()=>{const t=$("#ci").value.trim();if(!t)return;v.comments.push({user:"你",text:t});saveGame();closeModal();renderDouyin()}}
 
-function renderAlbum(){
- const grid=$("#albumGrid");grid.innerHTML="";
- if(!state.photos.length){grid.innerHTML=`<div class="card" style="grid-column:1/-1"><p>相册为空。点击“相机”拍摄第一张郑州照片。</p></div>`;return}
- state.photos.forEach(p=>{
-  const d=document.createElement("div");d.className="photo";d.innerHTML=`${p.icon}<small>${p.title}</small>`;
-  d.onclick=()=>openModal(p.title,`<p>${p.desc}</p><p>拍摄时间：${p.time}</p><div class="row"><button class="primaryBtn" data-publish-photo="${p.id}">发布到抖音</button></div>`);
-  grid.appendChild(d);
- });
- grid.onclick=e=>{const b=e.target.closest("[data-publish-photo]");if(b)publishPhoto(b.dataset.publishPhoto)};
-}
-$("#takePhotoBtn").onclick=()=>{
- const icons=["🌆","🏙️","🍜","🚉","🏛️","🌃","🚇","🌳"];
- const titles=["二七广场","郑州街景","烩面","郑州站","河南博物院","CBD夜景","地铁口","城市公园"];
- const i=Math.floor(Math.random()*icons.length);
- const p={id:"photo"+Date.now(),icon:icons[i],title:titles[i],desc:"你在郑州拍摄的照片。",time:formatTime()};
- state.photos.unshift(p);saveGame();renderAlbum();showToast("已拍照并保存到相册");
-};
-function publishPhoto(id){
- const p=state.photos.find(x=>x.id===id);if(!p)return;
- const v={id:"v"+Date.now(),author:"你",title:"郑州记录｜"+p.title,desc:p.desc+" 你发布了一条城市视频。",icon:p.icon,likes:0,comments:[],followed:false,mine:true};
- state.videos.unshift(v);saveGame();renderDouyin();showToast("已发布到抖音");
-}
-$("#publishVideoBtn").onclick=()=>{
- if(!state.photos.length){showToast("先拍一张照片");return}
- openModal("发布抖音视频",`
- <input id="videoTitle" placeholder="视频标题" value="郑州城市生活记录">
- <textarea id="videoDesc" placeholder="写点文案...">记录郑州的一天。</textarea>
- <div class="row"><button class="primaryBtn" id="doPublish">发布</button></div>`,"发布",()=>{
-  const title=$("#videoTitle").value.trim()||"郑州城市记录";
-  const desc=$("#videoDesc").value.trim();
-  const p=state.photos[0];
-  const v={id:"v"+Date.now(),author:"你",title,desc,icon:p?.icon||"🌆",likes:0,comments:[],followed:false,mine:true};
-  state.videos.unshift(v);saveGame();renderDouyin();showToast("视频发布成功");
- });
-};
+function renderRomance(){const r=state.romance,box=$("#romancePanel"),p=r.partnerId?npcById(r.partnerId):null;let h=`<div class="card"><h3>当前关系</h3><p>${r.status}｜好感 ${r.love}｜等级 ${r.relationshipLevel}</p><div class="row"><button class="smallBtn" id="dateBtn">约会 ¥80</button><button class="smallBtn" id="giftBtn">礼物 ¥100</button><button class="primaryBtn" id="proposeBtn">求婚 ¥5000</button></div></div>`;if(p)h+=`<div class="card"><h3>${p.name}</h3><p>${p.role}｜${p.personality}</p><div class="row"><button class="smallBtn" id="chatPartner">微信聊天</button><button class="smallBtn" id="breakBtn">结束关系</button></div></div>`;else h+=`<div class="card"><h3>寻找对象</h3><p>先加 NPC 微信，再从好友中选择。</p><div class="row"><button class="primaryBtn" id="choosePartner">选择对象</button></div></div>`;if(r.married)h+=`<div class="card"><h3>家庭</h3><p>已婚。有住房后可生育孩子。</p><div class="row"><button class="primaryBtn" id="babyBtn">生育 ¥3000</button></div></div>`;if(r.children.length)h+=`<div class="card"><h3>孩子</h3>${r.children.map(c=>`<p>${c.name}｜${c.age}岁｜成长${c.growth}</p>`).join("")}</div>`;box.innerHTML=h;
+ const bind=(id,fn)=>{const e=$("#"+id);if(e)e.onclick=fn};
+ bind("choosePartner",choosePartner);bind("dateBtn",datePartner);bind("giftBtn",giftPartner);bind("proposeBtn",proposePartner);bind("chatPartner",()=>openChat(p));bind("breakBtn",()=>confirmModal("结束关系","确定结束吗？",()=>{state.romance={partnerId:null,status:"单身",love:0,relationshipLevel:0,married:false,children:[]};saveGame();renderRomance();updateHUD()}));bind("babyBtn",haveBaby)}
+function choosePartner(){const list=state.friends.map(npcById).filter(Boolean);if(!list.length){toast("先添加微信好友");return}openModal("选择对象",`<div class="row">${list.slice(0,10).map(n=>`<button class="smallBtn" data-p="${n.id}">${n.name}｜${n.role}</button>`).join("")}</div>`,"关闭",()=>{});$$("[data-p]").forEach(b=>b.onclick=()=>{const n=npcById(b.dataset.p);state.romance.partnerId=n.id;state.romance.status="暧昧中";state.romance.love=Math.max(20,n.mood);state.romance.relationshipLevel=1;closeModal();saveGame();renderRomance();updateHUD()})}
+function datePartner(){const r=state.romance;if(!r.partnerId)return;if(state.money<80||state.energy<15){toast("钱或体力不足");return}state.money-=80;state.energy-=15;r.love=Math.min(100,r.love+10);if(r.love>=60&&r.status==="暧昧中"){r.status="恋爱中";r.relationshipLevel=2;toast("表白成功")}else toast("好感提升");saveGame();renderRomance();updateHUD()}
+function giftPartner(){const r=state.romance;if(!r.partnerId)return;if(state.money<100){toast("余额不足");return}state.money-=100;r.love=Math.min(100,r.love+15);saveGame();renderRomance();updateHUD();toast("礼物已送出")}
+function proposePartner(){const r=state.romance,n=npcById(r.partnerId);if(r.status!=="恋爱中"){toast("先提升好感并恋爱");return}if(r.love<85){toast("好感需达到85");return}if(state.money<5000){toast("需要5000");return}confirmModal("求婚",`确定向${n.name}求婚吗？`,()=>{state.money-=5000;r.status="已婚";r.married=true;r.relationshipLevel=3;r.love=100;if(!state.chats[n.id])state.chats[n.id]=[];state.chats[n.id].push({role:"npc",content:"我愿意。以后我们一起在郑州生活。"});saveGame();renderRomance();updateHUD()})}
+function haveBaby(){const r=state.romance;if(!r.married){toast("先结婚");return}if(!state.house){toast("先拥有住房");return}if(state.money<3000){toast("需要3000");return}openModal("生育",`<input id="bn" value="小郑">`,"确认",()=>{state.money-=3000;r.children.push({id:"c"+Date.now(),name:$("#bn").value.trim()||"小郑",age:0,mood:80,growth:0});saveGame();renderRomance();updateHUD();toast("孩子出生了")})}
 
-function renderDouyin(){
- const feed=$("#videoFeed");feed.innerHTML="";
- const list=state.videos.length?state.videos:generateDefaultVideos();
- list.slice(0,12).forEach(v=>{
-  const card=document.createElement("div");card.className="videoCard";
-  card.innerHTML=`
-   <div class="cover">${v.icon}</div>
-   <div class="content">
-    <h3>@${v.author}</h3>
-    <p>${v.title}<br>${v.desc}</p>
-    <div class="videoActions">
-      <button data-like="${v.id}">❤️ ${v.likes}</button>
-      <button data-follow="${v.id}">${v.followed?"已关注":"关注"}</button>
-      <button data-comment="${v.id}">评论 ${v.comments.length}</button>
-      <button data-message="${v.id}">私信</button>
-    </div>
-   </div>`;
-  feed.appendChild(card);
- });
- feed.onclick=e=>{
-  const like=e.target.closest("[data-like]");
-  const follow=e.target.closest("[data-follow]");
-  const comment=e.target.closest("[data-comment]");
-  const message=e.target.closest("[data-message]");
-  if(like){const v=findVideo(like.dataset.like);v.likes++;saveGame();renderDouyin()}
-  if(follow){const v=findVideo(follow.dataset.follow);v.followed=!v.followed;saveGame();renderDouyin();showToast(v.followed?"已关注":"已取消关注")}
-  if(comment){openComment(findVideo(comment.dataset.comment))}
-  if(message){openDM(findVideo(message.dataset.message))}
- };
-}
-function findVideo(id){re
+const houses=[{id:"h1",name:"出租单间",price:900,type:"租房",desc:"通勤方便。"},{id:"h2",name:"两室一厅",price:2200,type:"租房",desc:"适合合租或家庭。"},{id:"h3",name:"主城区小户型",price:880000,type:"购房",desc:"靠近地铁和商圈。"},{id:"h4",name:"航空港区住宅",price:650000,type:"购房",desc:"适合关注新区发展。"}];
+function renderHousing(){$("#housingList").innerHTML=houses.map(h=>`<div class="card"><h3>${h.name}｜${h.type}</h3><p>${h.desc}</p><p>¥${h.price.toLocaleString()}${h.type==="租房"?"/月":""}</p><div class="row"><button class="primaryBtn" data-h="${h.id}">${state.house?.id===h.id?"已选择":"办理"}</button></div></div>`).join("");$("#housingList").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const
