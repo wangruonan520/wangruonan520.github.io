@@ -2,218 +2,567 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>公安系统 - 教学演示版</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>郑州：开放世界</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#edf2f7;color:#23394d;font-family:Arial,"Microsoft YaHei",sans-serif}
-header{background:#123752;color:white;padding:20px}
-.brand{display:flex;align-items:center;gap:15px}
-.logo{width:62px;height:62px;border:2px solid #e8cb81;border-radius:14px;display:grid;place-items:center;font-size:32px;color:#f4d994;background:#244d68}
-h1{font-size:23px;margin:0 0 7px}
-header small{color:#c6d9e7}
-.demo{margin-top:15px;padding:9px;border:1px solid #e8cb81;border-radius:6px;color:#ffe0a0;font-size:12px}
-nav{display:flex;overflow-x:auto;background:white;padding:10px;gap:8px}
-nav button{white-space:nowrap;border:0;background:#e9f0f6;color:#214b68;padding:11px 15px;border-radius:6px}
-nav button.active{background:#194e72;color:white}
-main{max-width:850px;margin:auto;padding:15px}
-.panel{background:white;padding:17px;border-radius:10px;margin-bottom:14px;box-shadow:0 2px 8px #1a304010}
-h3{margin:0 0 15px;font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.item{background:#f0f5f9;padding:18px 10px;text-align:center;border-radius:9px}
-.symbol{font-size:27px}
-.item b{display:block;margin-top:8px;font-size:14px}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #d5e0e9;border-radius:7px;font-size:14px}
-textarea{min-height:80px}
-.action{background:#1b5279;color:white;border:0;padding:11px 17px;border-radius:6px}
-.result{background:#f0f5f9;padding:12px;border-radius:7px;margin-top:12px;line-height:2;font-size:14px;overflow-wrap:anywhere}
-.hidden{display:none}
-footer{text-align:center;padding:25px;color:#8596a5;font-size:12px}
+body{margin:0;overflow:hidden;background:#9bc5e4;font-family:Arial,"Microsoft YaHei",sans-serif}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none;color:white}
+.top{
+ position:absolute;top:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;align-items:flex-start;
+}
+.panel{
+ background:#102438d9;border:1px solid #ffffff35;
+ border-radius:12px;padding:11px 14px;
+ backdrop-filter:blur(8px);
+}
+.title{font-size:17px;font-weight:bold}
+.sub{font-size:11px;color:#c5d6e5;margin-top:5px}
+#mission{position:absolute;top:95px;left:12px;max-width:230px;font-size:12px}
+#message{
+ position:absolute;top:45%;left:50%;
+ transform:translate(-50%,-50%);
+ background:#102438dd;padding:12px 20px;
+ border-radius:9px;display:none;font-size:13px;
+}
+#controls{position:absolute;bottom:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-end}
+#joy{
+ width:125px;height:125px;border-radius:50%;
+ background:#ffffff22;border:2px solid #ffffff66;
+ position:relative;pointer-events:auto;touch-action:none;
+}
+#knob{
+ width:48px;height:48px;border-radius:50%;
+ background:#ffffffb5;position:absolute;
+ left:36px;top:36px;pointer-events:none;
+}
+.actions{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
+.action{
+ width:65px;height:65px;border-radius:50%;
+ border:1px solid #ffffff88;
+ background:#163b5ed9;color:white;font-size:12px;
+ touch-action:none;
+}
+.action:active{background:#377caa}
+#loading{
+ position:fixed;inset:0;background:#112c44;
+ color:white;display:grid;place-items:center;
+ z-index:20;text-align:center;
+}
+#help{
+ position:absolute;bottom:160px;left:12px;
+ font-size:11px;color:#fff;background:#102438aa;
+ padding:8px 10px;border-radius:8px;
+}
+@media(min-width:800px){
+ #controls{left:40px;right:40px;bottom:30px}
+}
 </style>
 </head>
 <body>
 
-<header>
-<div class="brand">
-<div class="logo">盾</div>
-<div>
-<h1>公安系统</h1>
-<small>警务业务教学模拟平台</small>
-</div>
-</div>
-<div class="demo">教学演示环境 · 非公安机关官方系统</div>
-</header>
-
-<nav>
-<button class="active" onclick="page('home',this)">首页</button>
-<button onclick="page('people',this)">人员演示</button>
-<button onclick="page('cars',this)">车辆演示</button>
-<button onclick="page('cases',this)">警情管理</button>
-<button onclick="page('notice',this)">通知公告</button>
-</nav>
-
-<main>
-
-<section id="home">
-<div class="panel">
-<h3>综合工作台</h3>
-<div class="grid">
-<div class="item"><div class="symbol">👤</div><b>人员信息演示</b></div>
-<div class="item"><div class="symbol">🚘</div><b>车辆信息演示</b></div>
-<div class="item"><div class="symbol">📋</div><b>警情管理</b></div>
-<div class="item"><div class="symbol">🔔</div><b>通知公告</b></div>
-</div>
+<div id="loading">
+ <div>
+  <div style="font-size:28px;font-weight:bold">郑州：开放世界</div>
+  <p>正在生成3D城市...</p>
+ </div>
 </div>
 
-<div class="panel">
-<h3>系统信息</h3>
-<p>系统名称：公安系统</p>
-<p>系统版本：1.0.0</p>
-<p>运行状态：演示环境正常</p>
-<p id="time"></p>
+<div id="ui">
+ <div class="top">
+  <div class="panel">
+   <div class="title">郑州 · 城市探索</div>
+   <div class="sub">OPEN WORLD · DEMO 1.0</div>
+  </div>
+  <div class="panel" style="text-align:right">
+   <div id="clock">08:00</div>
+   <div class="sub">晴朗 · 城市模拟</div>
+  </div>
+ </div>
+
+ <div id="mission" class="panel">
+  <b>当前任务</b>
+  <p>探索郑州城市</p>
+  <div class="sub" id="location">当前位置：郑州新区</div>
+  <div class="sub" id="distance">探索距离：0米</div>
+ </div>
+
+ <div id="message"></div>
+
+ <div id="help">左侧摇杆移动 · 右侧按钮控制视角和跳跃</div>
+
+ <div id="controls">
+  <div id="joy"><div id="knob"></div></div>
+  <div class="actions">
+   <button class="action" id="turn">切换视角</button>
+   <button class="action" id="jump">跳跃</button>
+   <button class="action" id="run">奔跑</button>
+  </div>
+ </div>
 </div>
-</section>
 
-<section id="people" class="hidden">
-<div class="panel">
-<h3>人员信息演示查询</h3>
-<input id="personName" placeholder="输入演示姓名">
-<button class="action" onclick="findPerson()">查询</button>
-<div id="personResult"></div>
-</div>
-</section>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
 
-<section id="cars" class="hidden">
-<div class="panel">
-<h3>车辆信息演示查询</h3>
-<input id="carNo" placeholder="输入演示车牌">
-<button class="action" onclick="findCar()">查询</button>
-<div id="carResult"></div>
-</div>
-</section>
+<script type="module">
+import * as THREE from "three";
 
-<section id="cases" class="hidden">
-<div class="panel">
-<h3>模拟警情管理</h3>
-<input id="caseName" placeholder="事件标题">
-<select id="caseLevel">
-<option>一般演示事件</option>
-<option>待核实演示事件</option>
-</select>
-<textarea id="caseDesc" placeholder="填写虚构事件说明"></textarea>
-<button class="action" onclick="addCase()">提交演示记录</button>
-<div id="caseResult"></div>
-</div>
-<div class="panel">
-<h3>演示记录列表</h3>
-<div id="caseList">暂无记录</div>
-</div>
-</section>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc5e4);
+scene.fog=new THREE.Fog(0x9bc5e4,100,430);
 
-<section id="notice" class="hidden">
-<div class="panel">
-<h3>通知公告</h3>
-<div class="result">
-<b>系统公告</b>
-<p>欢迎使用公安系统教学模拟平台。</p>
-</div>
-<div class="result">
-<b>安全提示</b>
-<p>请勿输入真实公民身份信息或敏感业务数据。</p>
-</div>
-</div>
-</section>
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,1000
+);
 
-</main>
+const renderer=new THREE.WebGLRenderer({
+ antialias:true
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
 
-<footer>
-公安系统 · 教学模拟版<br>
-仅供网页开发学习使用
-</footer>
+// 灯光
+scene.add(new THREE.HemisphereLight(0xddeeff,0x718078,2));
 
-<script>
-const people=[
-{name:"张某某",id:"DEMO001",area:"演示区域A"},
-{name:"李某某",id:"DEMO002",area:"演示区域B"}
-];
+const sun=new THREE.DirectionalLight(0xffffff,2.1);
+sun.position.set(-80,120,60);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
 
-const cars=[
-{no:"DEMO-001",type:"演示轿车",color:"蓝色"},
-{no:"DEMO-002",type:"演示SUV",color:"白色"}
-];
+// 地面
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(600,600),
+ new THREE.MeshStandardMaterial({color:0x9caa91})
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
 
-let cases=[];
+// 材料
+const roadMat=new THREE.MeshStandardMaterial({color:0x343b43});
+const lineMat=new THREE.MeshStandardMaterial({color:0xe9e5d5});
+const grassMat=new THREE.MeshStandardMaterial({color:0x658b67});
+const buildingMats=[
+ 0xb7c2cc,0xc7c5b9,0x879aaa,0xd4d3cd,0x8195a5
+].map(c=>new THREE.MeshStandardMaterial({
+ color:c,roughness:.8
+}));
 
-function page(id,btn){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
+// 道路
+function road(x,z,w,d){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,.12,d),roadMat
+ );
+ m.position.set(x,.07,z);
+ m.receiveShadow=true;
+ scene.add(m);
 }
 
-function safe(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
+// 主干道
+road(0,0,600,22);
+road(0,0,22,600);
+road(0,-95,600,14);
+road(0,95,600,14);
+road(-95,0,14,600);
+road(95,0,14,600);
+
+// 道路标线
+for(let i=-280;i<280;i+=16){
+ let a=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.25),lineMat);
+ a.position.set(i,.15,0);
+ scene.add(a);
+ let b=a.clone();
+ b.position.set(0,.15,i);
+ b.rotation.y=Math.PI/2;
+ scene.add(b);
 }
 
-function findPerson(){
-let name=document.getElementById("personName").value.trim();
-let p=people.find(x=>x.name===name);
-document.getElementById("personResult").innerHTML=p?
-`<div class="result">姓名：${safe(p.name)}<br>演示编号：${safe(p.id)}<br>演示区域：${safe(p.area)}</div>`:
-"没有找到演示记录";
+// 建筑生成
+const buildings=[];
+function building(x,z,w,h,d){
+ const mat=buildingMats[Math.floor(Math.random()*buildingMats.length)];
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),mat
+ );
+ mesh.position.set(x,h/2,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+ buildings.push(mesh);
+
+ // 窗户装饰
+ const windowMat=new THREE.MeshStandardMaterial({
+  color:0x355d78,roughness:.4
+ });
+ for(let y=5;y<h-3;y+=7){
+  for(let px=-w/2+3;px<w/2-2;px+=6){
+   let win=new THREE.Mesh(
+    new THREE.BoxGeometry(2.5,2.8,.12),windowMat
+   );
+   win.position.set(x+px,y,z-d/2-.08);
+   scene.add(win);
+  }
+ }
 }
 
-function findCar(){
-let no=document.getElementById("carNo").value.trim();
-let c=cars.find(x=>x.no===no);
-document.getElementById("carResult").innerHTML=c?
-`<div class="result">演示车牌：${safe(c.no)}<br>车辆类型：${safe(c.type)}<br>颜色：${safe(c.color)}</div>`:
-"没有找到演示记录";
+// 城市街区
+for(let x=-250;x<=250;x+=48){
+ for(let z=-250;z<=250;z+=48){
+  if(Math.abs(x)<30||Math.abs(z)<30)continue;
+  const h=18+Math.random()*65;
+  building(
+   x+(Math.random()-.5)*12,
+   z+(Math.random()-.5)*12,
+   20+Math.random()*13,
+   h,
+   20+Math.random()*13
+  );
+ }
 }
 
-function addCase(){
-let name=document.getElementById("caseName").value.trim();
-let level=document.getElementById("caseLevel").value;
-let desc=document.getElementById("caseDesc").value.trim();
-
-if(!name||!desc){
-alert("请填写完整信息");
-return;
+// CBD高楼
+for(let i=0;i<12;i++){
+ let a=i*Math.PI/6;
+ building(
+  Math.cos(a)*62,
+  Math.sin(a)*62,
+  18,65+Math.random()*65,18
+ );
 }
 
-if(name.length>40||desc.length>300){
-alert("输入内容过长");
-return;
+// 绿地
+function park(x,z){
+ let p=new THREE.Mesh(
+  new THREE.BoxGeometry(65,.3,65),grassMat
+ );
+ p.position.set(x,.12,z);
+ scene.add(p);
+ for(let i=0;i<12;i++)tree(
+  x+(Math.random()-.5)*55,
+  z+(Math.random()-.5)*55
+ );
+}
+function tree(x,z){
+ let trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.4,.6,3,7),
+  new THREE.MeshStandardMaterial({color:0x755137})
+ );
+ trunk.position.set(x,1.5,z);
+ scene.add(trunk);
+ let top=new THREE.Mesh(
+  new THREE.SphereGeometry(2.5,8,7),
+  new THREE.MeshStandardMaterial({color:0x36734c})
+ );
+ top.position.set(x,4,z);
+ scene.add(top);
+}
+park(-150,-150);
+park(155,145);
+
+// 地标文字
+function label(text,x,y,z){
+ const canvas=document.createElement("canvas");
+ canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#102e49";
+ ctx.fillRect(0,0,512,128);
+ ctx.fillStyle="white";
+ ctx.font="bold 48px Microsoft YaHei";
+ ctx.textAlign="center";
+ ctx.fillText(text,256,80);
+ const tex=new THREE.CanvasTexture(canvas);
+ const sprite=new THREE.Sprite(
+  new THREE.SpriteMaterial({map:tex})
+ );
+ sprite.position.set(x,y,z);
+ sprite.scale.set(35,9,1);
+ scene.add(sprite);
 }
 
-cases.push({name,level,desc});
-document.getElementById("caseName").value="";
-document.getElementById("caseDesc").value="";
-renderCases();
-alert("演示记录添加成功");
+// 城市区域
+label("郑东新区",0,95,-35);
+label("CBD 城市中心",70,145,-70);
+label("城市公园",-150,35,-150);
+
+// 二七风格地标：原创钟楼造型
+const tower=new THREE.Group();
+const base=new THREE.Mesh(
+ new THREE.BoxGeometry(15,35,15),
+ new THREE.MeshStandardMaterial({color:0xc2b39a})
+);
+base.position.y=17.5;
+tower.add(base);
+const upper=new THREE.Mesh(
+ new THREE.BoxGeometry(18,5,18),
+ new THREE.MeshStandardMaterial({color:0xb28e66})
+);
+upper.position.y=37;
+tower.add(upper);
+const roof=new THREE.Mesh(
+ new THREE.ConeGeometry(12,9,4),
+ new THREE.MeshStandardMaterial({color:0x8c5342})
+);
+roof.position.y=44;
+tower.add(roof);
+tower.position.set(-45,0,-45);
+scene.add(tower);
+label("二七广场风格地标",-45,58,-45);
+
+// 玩家
+const player=new THREE.Group();
+
+const skin=new THREE.MeshStandardMaterial({color:0xe3b38b});
+const clothes=new THREE.MeshStandardMaterial({color:0x28618a});
+const pants=new THREE.MeshStandardMaterial({color:0x26374a});
+const shoes=new THREE.MeshStandardMaterial({color:0x20252c});
+
+const body=new THREE.Mesh(
+ new THREE.BoxGeometry(1.1,1.5,.65),clothes
+);
+body.position.y=2.2;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.48,16,12),skin
+);
+head.position.y=3.35;
+player.add(head);
+
+const legs=[];
+for(let i=0;i<2;i++){
+ let leg=new THREE.Mesh(
+  new THREE.BoxGeometry(.4,1.1,.45),pants
+ );
+ leg.position.set(i===0?-.3:.3,.9,0);
+ player.add(leg);
+ legs.push(leg);
+}
+const arms=[];
+for(let i=0;i<2;i++){
+ let arm=new THREE.Mesh(
+  new THREE.BoxGeometry(.32,1.15,.38),skin
+ );
+ arm.position.set(i===0?-.75:.75,2.2,0);
+ player.add(arm);
+ arms.push(arm);
+}
+player.position.set(0,0,30);
+scene.add(player);
+
+// 移动控制
+let moveX=0,moveY=0;
+let moving=false,running=false;
+let jumping=false,velocityY=0;
+let totalDistance=0;
+let cameraAngle=0;
+let thirdPerson=true;
+let walkTime=0;
+
+const keys={};
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+});
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+// 手机摇杆
+const joy=document.getElementById("joy");
+const knob=document.getElementById("knob");
+let joyActive=false;
+
+function joystick(e){
+ const r=joy.getBoundingClientRect();
+ const cx=r.left+r.width/2;
+ const cy=r.top+r.height/2;
+ let dx=e.clientX-cx;
+ let dy=e.clientY-cy;
+ const len=Math.hypot(dx,dy);
+ const max=40;
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ moveX=dx/max;
+ moveY=dy/max;
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+joy.addEventListener("pointerdown",e=>{
+ joyActive=true;
+ joy.setPointerCapture(e.pointerId);
+ joystick(e);
+});
+joy.addEventListener("pointermove",e=>{
+ if(joyActive)joystick(e);
+});
+function stopJoy(){
+ joyActive=false;moveX=0;moveY=0;
+ knob.style.transform="translate(0,0)";
+}
+joy.addEventListener("pointerup",stopJoy);
+joy.addEventListener("pointercancel",stopJoy);
+
+// 键盘与动作
+document.getElementById("run").addEventListener("pointerdown",()=>{
+ running=true;
+});
+document.getElementById("run").addEventListener("pointerup",()=>{
+ running=false;
+});
+document.getElementById("run").addEventListener("pointercancel",()=>{
+ running=false;
+});
+document.getElementById("jump").onclick=()=>{
+ if(player.position.y<.05){
+  jumping=true;velocityY=8;
+ }
+};
+document.getElementById("turn").onclick=()=>{
+ thirdPerson=!thirdPerson;
+ cameraAngle=0;
+};
+
+// 消息
+let messageTimer;
+function message(t){
+ const el=document.getElementById("message");
+ el.textContent=t;
+ el.style.display="block";
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>el.style.display="none",2200);
 }
 
-function renderCases(){
-let box=document.getElementById("caseList");
-box.innerHTML=cases.length?
-cases.map((c,i)=>`
-<div class="result">
-<b>演示记录 ${i+1}</b><br>
-事件：${safe(c.name)}<br>
-类型：${safe(c.level)}<br>
-说明：${safe(c.desc)}
-</div>`).join(""):"暂无记录";
+// 主循环
+const clock=new THREE.Clock();
+const forward=new THREE.Vector3();
+const right=new THREE.Vector3();
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+
+ let x=moveX;
+ let z=moveY;
+
+ if(keys.w||keys.arrowup)z-=1;
+ if(keys.s||keys.arrowdown)z+=1;
+ if(keys.a||keys.arrowleft)x-=1;
+ if(keys.d||keys.arrowright)x+=1;
+
+ const length=Math.hypot(x,z);
+ moving=length>.12;
+
+ if(length>1){x/=length;z/=length}
+
+ const speed=running?15:7;
+
+ // 以摄像机朝向决定移动方向
+ forward.set(
+  -Math.sin(cameraAngle),0,-Math.cos(cameraAngle)
+ );
+ right.set(-forward.z,0,forward.x);
+
+ const dx=(right.x*x+forward.x*(-z))*speed*dt;
+ const dz=(right.z*x+forward.z*(-z))*speed*dt;
+
+ player.position.x+=dx;
+ player.position.z+=dz;
+
+ // 城市边界
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-280,280);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-280,280);
+
+ if(moving){
+  player.rotation.y=Math.atan2(dx,dz);
+  walkTime+=dt*(running?12:7);
+  legs[0].rotation.x=Math.sin(walkTime)*.55;
+  legs[1].rotation.x=-Math.sin(walkTime)*.55;
+  arms[0].rotation.x=-Math.sin(walkTime)*.4;
+  arms[1].rotation.x=Math.sin(walkTime)*.4;
+ }else{
+  legs.forEach(l=>l.rotation.x=0);
+  arms.forEach(a=>a.rotation.x=0);
+ }
+
+ // 跳跃
+ if(jumping||player.position.y>0){
+  velocityY-=20*dt;
+  player.position.y+=velocityY*dt;
+  if(player.position.y<=0){
+   player.position.y=0;
+   velocityY=0;
+   jumping=false;
+  }
+ }
+
+ // 相机跟随
+ const distance=thirdPerson?10:5;
+ const height=thirdPerson?6:3;
+
+ const targetCamera=new THREE.Vector3(
+  player.position.x+Math.sin(cameraAngle)*distance,
+  player.position.y+height,
+  player.position.z+Math.cos(cameraAngle)*distance
+ );
+
+ camera.position.lerp(targetCamera,.1);
+ camera.lookAt(
+  player.position.x,
+  player.position.y+2,
+  player.position.z
+ );
+
+ totalDistance+=Math.hypot(dx,dz);
+ document.getElementById("distance").textContent=
+ "探索距离："+Math.floor(totalDistance)+"米";
+
+ const px=player.position.x;
+ const pz=player.position.z;
+ let loc="郑东新区";
+
+ if(Math.abs(px+45)<35&&Math.abs(pz+45)<35)loc="二七广场风格地标";
+ else if(px>35&&pz<0)loc="CBD城市中心";
+ else if(px< -110&&pz< -110)loc="城市公园";
+ else if(Math.abs(px)<100&&Math.abs(pz)<100)loc="城市中心";
+
+ document.getElementById("location").textContent="当前位置："+loc;
+
+ renderer.render(scene,camera);
 }
 
-function clock(){
-document.getElementById("time").textContent=
-"当前时间："+new Date().toLocaleString("zh-CN");
-}
+// 时钟
+let gameMinutes=8*60;
+setInterval(()=>{
+ gameMinutes++;
+ let h=String(Math.floor(gameMinutes/60)%24).padStart(2,"0");
+ let m=String(gameMinutes%60).padStart(2,"0");
+ document.getElementById("clock").textContent=h+":"+m;
+},1500);
 
-clock();
-setInterval(clock,1000);
+// 初始化
+camera.position.set(0,7,40);
+camera.lookAt(0,2,30);
+animate();
+
+document.getElementById("loading").style.display="none";
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+message("欢迎来到郑州，开始探索城市！");
 </script>
 </body>
 </html>
