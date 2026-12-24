@@ -3,791 +3,534 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>郑州：开放世界 V2.0</title>
+<title>郑州租房模拟</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
-canvas{display:block;touch-action:none}
-button{color:white;border:1px solid #ffffff40;background:#182b40e8;border-radius:12px}
-#hud{position:fixed;inset:0;pointer-events:none}
-.panel{background:#101b2add;border:1px solid #ffffff25;border-radius:12px;padding:12px}
-#info{position:absolute;top:12px;left:12px;min-width:145px;font-size:12px}
-#info strong{font-size:17px}
-#info p{margin:7px 0 0;color:#d4deea}
-#mission{position:absolute;top:12px;right:12px;width:175px;font-size:12px}
-#mission b{color:#f4d17a}
-#mission p{line-height:1.5}
-#dialog{position:absolute;bottom:125px;left:50%;transform:translateX(-50%);width:88%;max-width:400px;display:none;pointer-events:auto}
-#dialog button{padding:10px 20px;background:#347de1}
-#dialog p{line-height:1.6}
-#controls{position:absolute;bottom:20px;left:15px;width:140px;height:140px;pointer-events:auto;touch-action:none}
-#stickBase{position:absolute;inset:8px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff50}
-#stick{position:absolute;width:52px;height:52px;border-radius:50%;background:#dce7f0bb;left:43px;top:43px}
-#looktip{position:absolute;bottom:165px;right:15px;font-size:11px;color:#ddd}
-#actions{position:absolute;bottom:22px;right:15px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-.action{width:62px;height:54px;font-size:12px}
-#vehicleBtn{background:#795c25dd}
-#menu{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:85%;max-width:350px;display:none;pointer-events:auto}
-#menu button{padding:12px;margin:4px}
-#loading{position:fixed;inset:0;background:#101b2a;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;line-height:2}
-#toast{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#101b2aee;padding:13px 22px;border-radius:12px;display:none}
-#pause{position:absolute;top:100px;right:12px;pointer-events:auto;padding:9px}
-@media(min-width:700px){#controls{display:none}#looktip{display:none}}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f6f8;--card:#fff;--text:#17202a;--sub:#6b7785;--line:#e7ebef;--blue:#1677ff;--green:#16a34a;--red:#dc2626;--orange:#f59e0b;--purple:#7c3aed}
+body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:82px;position:relative}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px 12px}
+.top h1{font-size:19px;letter-spacing:.3px}
+.top p{color:var(--sub);font-size:12px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:8px 5px;text-align:center}
+.stat b{display:block;font-size:14px}
+.stat span{display:block;color:var(--sub);font-size:10px;margin-top:2px}
+.page{display:none;padding:14px}
+.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 4px 18px rgba(15,23,42,.04)}
+.card h2{font-size:16px;margin-bottom:8px}
+.muted{color:var(--sub);font-size:12px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eef2ff;color:#4338ca}
+.tag.green{background:#dcfce7;color:#15803d}
+.tag.red{background:#fee2e2;color:#b91c1c}
+.tag.orange{background:#fef3c7;color:#b45309}
+.tag.gray{background:#f1f5f9;color:#475569}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;background:#eef2f7;color:#17202a}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.orange{background:var(--orange);color:#fff}
+.btn.small{padding:7px 10px;border-radius:9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.filter{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;white-space:nowrap}
+.filter button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700}
+.filter button.on{background:#111827;color:#fff;border-color:#111827}
+.house{overflow:hidden;padding:0}
+.cover{height:128px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.38),transparent)}
+.cover span{position:absolute;left:12px;bottom:10px;color:#fff;z-index:1;font-weight:900;text-shadow:0 2px 8px #000}
+.body{padding:13px}
+.price{font-size:20px;font-weight:950;color:#dc2626}
+.price small{font-size:11px;color:var(--sub);font-weight:600}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
+.item .title{font-weight:900;margin-bottom:5px}
+.item .desc{color:var(--sub);font-size:12px;line-height:1.65}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:30;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.nav{border:0;background:none;color:#64748b;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav i{font-style:normal;font-size:20px}
+.nav.on{color:var(--blue)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{width:100%;max-width:560px;background:#fff;border-radius:24px 24px 0 0;padding:18px;max-height:88vh;overflow-y:auto}
+.sheet h2{font-size:18px;margin-bottom:10px}
+.chat{height:310px;overflow-y:auto;background:#f8fafc;border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.6}
+.msg.other{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:#1677ff;color:#fff}
+.msg.sys{align-self:center;background:#e2e8f0;color:#475569;font-size:11px}
+.inputrow{display:flex;gap:8px}
+.inputrow input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;background:#fff;outline:none}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:12px;color:var(--sub);font-weight:800;margin:10px 0 5px}
+.timeline{border-left:2px solid var(--line);padding-left:14px;margin-left:5px}
+.timeline div{position:relative;margin-bottom:14px}
+.timeline div:before{content:"";position:absolute;left:-21px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.timeline b{display:block;font-size:13px}
+.timeline p{color:var(--sub);font-size:12px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(10px);background:rgba(15,23,42,.9);color:#fff;padding:10px 15px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.progress{height:8px;background:#eef2f7;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#1677ff,#22c55e);border-radius:99px}
+.smallgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border:0}
+.kv span{color:var(--sub)}
+@media(max-width:390px){.stats{grid-template-columns:repeat(2,1fr)}.smallgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div id="loading">正在加载郑州开放世界 V2.0……</div>
-<div id="hud">
- <div id="info" class="panel">
-  <strong>郑州 · 开放世界</strong>
-  <p id="clock">08:00 | 晴天</p>
-  <p id="money">金币：100</p>
-  <p id="level">等级：1</p>
-  <p id="near">附近 NPC：0</p>
-  <p id="mode">步行模式</p>
- </div>
- <div id="mission" class="panel">
-  <b>任务中心</b>
-  <p id="missionText">寻找老王，与他交谈。</p>
-  <p id="progress">任务进度：0/1</p>
- </div>
- <button id="pause">暂停</button>
- <div id="looktip">滑动右侧区域控制视角</div>
+<div class="app">
+  <div class="top">
+    <h1>郑州租房模拟</h1>
+    <p id="dateText">第 1 天 · 初始资金 ¥8000</p>
+    <div class="stats">
+      <div class="stat"><b id="money">¥0</b><span>现金</span></div>
+      <div class="stat"><b id="credit">75</b><span>信用</span></div>
+      <div class="stat"><b id="sat">60</b><span>满意度</span></div>
+      <div class="stat"><b id="rent">¥0</b><span>月租支出</span></div>
+    </div>
+  </div>
 
- <div id="dialog" class="panel">
-  <b id="npcName">市民</b>
-  <p id="dialogText"></p>
-  <button id="dialogNext">继续</button>
- </div>
+  <div class="page active" id="page-home">
+    <div class="card">
+      <h2>今日事项</h2>
+      <div id="todayList"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" onclick="nextDay()">进入下一天</button>
+        <button class="btn" onclick="openModal('声明','<p class=muted>本游戏为虚构模拟。真实租房务必核验房东身份、房产证、租赁合同、押金退还条件、水电燃气和维修责任，不要提前大额转账。</p>')">租房提醒</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>租房流程</h2>
+      <div class="timeline">
+        <div><b>筛选房源</b><p>按区域、预算、户型、合租或整租选择。</p></div>
+        <div><b>联系看房</b><p>确认位置、采光、家电、中介费和押金。</p></div>
+        <div><b>签合同</b><p>写清租期、租金、付款方式、违约、维修、退押。</p></div>
+        <div><b>入住管理</b><p>处理缴费、维修、续租、退租和租客关系。</p></div>
+      </div>
+    </div>
+  </div>
 
- <div id="controls">
-  <div id="stickBase"><div id="stick"></div></div>
- </div>
+  <div class="page" id="page-houses">
+    <div class="filter" id="filterArea"></div>
+    <div id="houseList"></div>
+  </div>
 
- <div id="actions">
-  <button class="action" id="talk">交互</button>
-  <button class="action" id="vehicleBtn">上车</button>
-  <button class="action" id="jump">跳跃</button>
-  <button class="action" id="mapBtn">地图</button>
- </div>
+  <div class="page" id="page-contracts">
+    <div id="contractList"></div>
+  </div>
 
- <div id="menu" class="panel">
-  <h3>游戏菜单</h3>
-  <p>郑州：开放世界 V2.0</p>
-  <button id="resume">继续游戏</button>
-  <button id="save">保存进度</button>
-  <button id="reset">重新开始</button>
- </div>
- <div id="toast"></div>
+  <div class="page" id="page-people">
+    <div class="card">
+      <h2>联系人</h2>
+      <p class="muted">房东、中介和租客会根据合同、缴费、维修和沟通产生不同反应。</p>
+    </div>
+    <div id="peopleList" class="list"></div>
+  </div>
+
+  <div class="page" id="page-finance">
+    <div class="card">
+      <h2>收支统计</h2>
+      <div class="kv"><span>累计收入</span><b id="income">¥0</b></div>
+      <div class="kv"><span>累计支出</span><b id="expense">¥0</b></div>
+      <div class="kv"><span>待缴账单</span><b id="unpaid">¥0</b></div>
+      <div class="kv"><span>押金余额</span><b id="deposit">¥0</b></div>
+    </div>
+    <div class="card">
+      <h2>账单记录</h2>
+      <div id="billList"></div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <button class="nav on" data-page="home"><i>🏠</i>首页</button>
+    <button class="nav" data-page="houses"><i>🏘️</i>房源</button>
+    <button class="nav" data-page="contracts"><i>📄</i>合同</button>
+    <button class="nav" data-page="people"><i>💬</i>联系人</button>
+    <button class="nav" data-page="finance"><i>💰</i>账单</button>
+  </div>
 </div>
 
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="row between">
+      <h2 id="modalTitle">标题</h2>
+      <button class="btn small" onclick="closeModal()">关闭</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
-<script type="module">
-import * as THREE from 'three';
+<script>
+const SAVE_KEY="zz-rental-sim-v1";
+const defaultState={
+  day:1,money:8000,credit:75,satisfaction:60,income:0,expense:0,
+  filter:"全部",houses:[],contracts:[],people:[],bills:[],tasks:[],
+  seen:[]
+};
+let state=load();
+function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw)return Object.assign({},defaultState,JSON.parse(raw))}catch(e){}return structuredClone(defaultState)}
+function save(){localStorage.setItem(SAVE_KEY,JSON.stringify(state))}
+function fmt(n){return "¥"+Math.round(n).toLocaleString("zh-CN")}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function pick(arr){return arr[rand(0,arr.length-1)]}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1900)}
+function addMoney(n,reason){state.money+=n;if(n>=0)state.income+=n;else state.expense+=Math.abs(n);addBill(reason,n)}
+function addBill(name,amount,due=state.day+3){state.bills.unshift({id:"b"+Date.now()+Math.random().toString(16).slice(2),name,amount,due,paid:false});save()}
+function addTask(title,desc,type="normal"){state.tasks.unshift({id:"t"+Date.now()+Math.random().toString(16).slice(2),title,desc,type,done:false,day:state.day});save();renderHome()}
+function openModal(title,html){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=html;document.getElementById("modal").classList.add("show")}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 
-/* =========================
-   1. 游戏引擎
-========================= */
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bbbd0);
-scene.fog=new THREE.Fog(0x9bbbd0,65,190);
-
-const camera=new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,.1,500
-);
-const renderer=new THREE.WebGLRenderer({
- antialias:true,powerPreference:"high-performance"
-});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.1;
-document.body.prepend(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xdceaff,0x59604d,2));
-
-const sun=new THREE.DirectionalLight(0xffedcf,2.1);
-sun.position.set(30,65,20);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-80;
-sun.shadow.camera.right=80;
-sun.shadow.camera.top=80;
-sun.shadow.camera.bottom=-80;
-scene.add(sun);
-
-const mat=c=>new THREE.MeshStandardMaterial({color:c});
-const groundMat=mat(0x71866c);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(300,300),groundMat
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-function box(x,y,z,w,h,d,color){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),mat(color)
- );
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- scene.add(m);
- return m;
-}
-
-/* =========================
-   2. 城市道路
-========================= */
-box(0,.04,0,14,.12,300,0x343a42);
-box(0,.04,0,300,.12,14,0x343a42);
-
-box(9,.08,0,4,.18,300,0xb0afa5);
-box(-9,.08,0,4,.18,300,0xb0afa5);
-box(0,.08,9,300,.18,4,0xb0afa5);
-box(0,.08,-9,300,.18,4,0xb0afa5);
-
-for(let i=-140;i<140;i+=9){
- box(0,.12,i,.16,.02,4,0xe5d6a5);
- box(i,.12,0,4,.02,.16,0xe5d6a5);
-}
-
-/* 斑马线 */
-for(let i=-5;i<=5;i+=2){
- box(i,.14,8,1,.025,4,0xe7e7e7);
- box(8,.14,i,4,.025,1,0xe7e7e7);
-}
-
-/* =========================
-   3. 建筑与窗户
-========================= */
-const obstacles=[];
-const buildingColors=[
- 0xa9b4b8,0xc0b5a4,0x788b9d,
- 0x99978c,0x9babb0,0x777e89
+const regions=[
+ {name:"二七区",base:1500,icon:"🛍️",desc:"商圈成熟，通勤方便，合租与单间较多。"},
+ {name:"金水区",base:1900,icon:"🏢",desc:"写字楼、学校和医疗资源集中，价格偏高。"},
+ {name:"郑东新区",base:2300,icon:"🌆",desc:"CBD 与新小区多，品质房和整租价格较高。"},
+ {name:"管城区",base:1300,icon:"🏮",desc:"生活成本相对低，老小区较多。"},
+ {name:"惠济区",base:1200,icon:"🌳",desc:"居住环境较好，距离核心商圈稍远。"},
+ {name:"航空港区",base:1100,icon:"✈️",desc:"产业园区和新小区多，适合就业和长期租房。"},
+ {name:"中原区",base:1450,icon:"🏘️",desc:"成熟居住区，生活配套完善。"}
 ];
-
-for(let x=-100;x<=100;x+=23){
- for(let z=-100;z<=100;z+=23){
-  if(Math.abs(x)<17||Math.abs(z)<17)continue;
-
-  const w=10+Math.random()*5;
-  const d=10+Math.random()*5;
-  const h=12+Math.random()*35;
-  const color=buildingColors[
-   Math.floor(Math.random()*buildingColors.length)
-  ];
-
-  box(x,h/2,z,w,h,d,color);
-  obstacles.push({x,z,w,d});
-
-  const windowMat=mat(0x54758b);
-
-  for(let y=4;y<h-2;y+=4){
-   for(let wx=-w/2+2;wx<w/2-1;wx+=3){
-    const win=new THREE.Mesh(
-     new THREE.BoxGeometry(1.3,1.5,.1),
-     windowMat
-    );
-    win.position.set(x+wx,y,z-d/2-.06);
-    scene.add(win);
-   }
-  }
- }
-}
-
-/* =========================
-   4. 树木、路灯
-========================= */
-function tree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.2,.35,2,7),
-  mat(0x68472e)
- );
- trunk.position.set(x,1,z);
- scene.add(trunk);
-
- const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(1.7,9,8),
-  mat(0x34754b)
- );
- leaves.position.set(x,3,z);
- scene.add(leaves);
-}
-function lamp(x,z){
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.07,.1,5,8),
-  mat(0x41454b)
- );
- pole.position.set(x,2.5,z);
- scene.add(pole);
-
- const light=new THREE.Mesh(
-  new THREE.SphereGeometry(.22,8,8),
-  new THREE.MeshBasicMaterial({color:0xffe6a3})
- );
- light.position.set(x,5,z);
- scene.add(light);
-}
-for(let i=-130;i<130;i+=12){
- tree(11,i);tree(-11,i);
- tree(i,11);tree(i,-11);
-}
-for(let i=-120;i<=120;i+=24){
- lamp(7,i);lamp(-7,i);
-}
-
-/* =========================
-   5. 人物模型
-========================= */
-function person(color){
- const g=new THREE.Group();
- const skin=mat(0xe4b994);
-
- const body=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.36,.65,4,8),
-  mat(color)
- );
- body.position.y=1.25;
- g.add(body);
-
- const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.28,12,10),skin
- );
- head.position.y=2.05;
- g.add(head);
-
- const hair=new THREE.Mesh(
-  new THREE.SphereGeometry(.29,10,8),
-  mat(0x27221f)
- );
- hair.scale.y=.48;
- hair.position.y=2.24;
- g.add(hair);
-
- const legs=[];
- for(const s of [-1,1]){
-  const leg=new THREE.Mesh(
-   new THREE.BoxGeometry(.2,.7,.25),
-   mat(0x344052)
-  );
-  leg.position.set(s*.18,.42,0);
-  g.add(leg);
-  legs.push(leg);
-
-  const arm=new THREE.Mesh(
-   new THREE.BoxGeometry(.16,.65,.17),skin
-  );
-  arm.position.set(s*.43,1.28,0);
-  g.add(arm);
- }
-
- g.userData.legs=legs;
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});
- scene.add(g);
- return g;
-}
-
-/* =========================
-   6. 玩家
-========================= */
-const player=person(0x2872b7);
-player.position.set(0,0,5);
-
-let angle=0;
-let money=100;
-let level=1;
-let exp=0;
-let completed=0;
-let vehicleMode=false;
-let jumpY=0;
-let jumpSpeed=0;
-
-/* =========================
-   7. NPC 系统
-========================= */
-const names=[
- '老王','小李','便利店老板','出租车司机',
- '学生小张','巡逻民警','公园游客','早餐店老板',
- '快递员','建筑工人','外卖骑手','书店老板',
- '公交司机','摄影师','咖啡店老板','退休老人',
- '大学生','修车师傅','花店老板','游客',
- '医生','教师','运动员','导游',
- '售货员','厨师','保安','设计师',
- '程序员','居民'
+const types=[
+ {name:"合租次卧",mult:.62,area:"10-18㎡",tags:["公共厨房","室友同住"]},
+ {name:"合租主卧",mult:.82,area:"16-25㎡",tags:["独立阳台","合租"]},
+ {name:"单间公寓",mult:.95,area:"20-35㎡",tags:["独卫","精装"]},
+ {name:"一室一厅",mult:1.25,area:"35-55㎡",tags:["整租","独卫"]},
+ {name:"两室一厅",mult:1.75,area:"65-90㎡",tags:["整租","适合合租"]},
+ {name:"三室两厅",mult:2.25,area:"95-130㎡",tags:["整租","家庭"]}
 ];
+const amenities=["地铁口","电梯房","家电齐全","可做饭","近商圈","采光好","安静小区","押一付三","房东直租","中介费可谈"];
+const landlordNames=["王女士","李先生","张叔","刘阿姨","赵先生","陈女士","周哥","吴姐"];
+const agentNames=["链家小刘","安居客小周","本地中介阿强","租赁顾问小林"];
+const renterNames=["小周","阿然","林同学","赵女士","陈先生","吴迪","马悦","李航"];
 
-const texts=[
- '你好，我是老王。我想请你帮忙找一下附近的便利店。',
- '今天的天气真不错，我准备出去走走。',
- '欢迎光临，店里有很多生活用品。',
- '需要打车吗？我可以带你去城市中心。',
- '你好，你知道附近哪里有好吃的餐厅吗？',
- '你好，请遵守交通规则，注意出行安全。',
- '这个公园很漂亮，适合散步。',
- '刚出锅的早餐，欢迎来看看！',
- '今天送件比较多，忙了一整天。',
- '这附近正在建设新的建筑。',
- '你好，正在配送订单。',
- '欢迎来书店看看。',
- '请注意公交站台的乘车信息。',
- '这里的城市景色很适合拍照。',
- '欢迎进店休息。',
- '年轻人，多出去走走看看。',
- '我正在探索这座城市。',
- '车辆需要维修吗？',
- '鲜花今天刚到。',
- '你好，欢迎来到郑州！'
-];
-
-const npcColors=[
- 0x9b513e,0x4c8a67,0x9675ad,0xd18c35,
- 0x426b9e,0x263e58,0xb36a6a,0x599a9c
-];
-
-const npcs=[];
-
-for(let i=0;i<30;i++){
- const a=Math.random()*Math.PI*2;
- const r=20+Math.random()*65;
- const p=person(npcColors[i%8]);
-
- p.position.set(
-  Math.sin(a)*r,0,Math.cos(a)*r
- );
-
- npcs.push({
-  mesh:p,
-  name:names[i],
-  text:texts[i%texts.length],
-  target:new THREE.Vector3(
-   p.position.x+(Math.random()-.5)*12,
-   0,
-   p.position.z+(Math.random()-.5)*12
-  ),
-  speed:.5+Math.random()*.65,
-  phase:Math.random()*6
- });
-}
-
-/* =========================
-   8. 汽车模型
-========================= */
-const car=new THREE.Group();
-
-const chassis=new THREE.Mesh(
- new THREE.BoxGeometry(2.2,.7,4.2),
- mat(0xb72d2d)
-);
-chassis.position.y=.75;
-car.add(chassis);
-
-const top=new THREE.Mesh(
- new THREE.BoxGeometry(1.7,.85,2),
- mat(0x304c65)
-);
-top.position.set(0,1.45,-.15);
-car.add(top);
-
-for(const x of [-1,1]){
- for(const z of [-1.35,1.35]){
-  const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.4,.4,.25,12),
-   mat(0x171717)
-  );
-  wheel.rotation.z=Math.PI/2;
-  wheel.position.set(x*1.1,.42,z);
-  car.add(wheel);
- }
-}
-car.position.set(5,0,5);
-scene.add(car);
-
-let carSpeed=0;
-
-/* =========================
-   9. 输入与手机摇杆
-========================= */
-const keys={};
-let stickX=0,stickY=0;
-
-window.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==='e')interact();
- if(e.key==='Escape')pause();
-});
-window.addEventListener('keyup',e=>{
- keys[e.key.toLowerCase()]=false;
-});
-
-const base=document.getElementById('stickBase');
-const stick=document.getElementById('stick');
-let stickPointer=null;
-
-base.addEventListener('pointerdown',e=>{
- stickPointer=e.pointerId;
- base.setPointerCapture(e.pointerId);
- updateStick(e);
-});
-base.addEventListener('pointermove',e=>{
- if(e.pointerId===stickPointer)updateStick(e);
-});
-function updateStick(e){
- const r=base.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2);
- let dy=e.clientY-(r.top+r.height/2);
- const max=43;
- const len=Math.hypot(dx,dy);
- if(len>max){
-  dx=dx/len*max;
-  dy=dy/len*max;
- }
- stick.style.left=(43+dx)+'px';
- stick.style.top=(43+dy)+'px';
- stickX=dx/max;
- stickY=dy/max;
-}
-function releaseStick(){
- stickPointer=null;
- stickX=0;stickY=0;
- stick.style.left='43px';
- stick.style.top='43px';
-}
-base.addEventListener('pointerup',releaseStick);
-base.addEventListener('pointercancel',releaseStick);
-
-/* 视角 */
-let lookPointer=null,lastX=0;
-
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.clientX<innerWidth*.42)return;
- lookPointer=e.pointerId;
- lastX=e.clientX;
- renderer.domElement.setPointerCapture(e.pointerId);
-});
-renderer.domElement.addEventListener('pointermove',e=>{
- if(e.pointerId!==lookPointer)return;
- const dx=e.clientX-lastX;
- angle-=dx*.006;
- lastX=e.clientX;
-});
-renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);
-renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
-
-/* =========================
-   10. NPC 对话与任务
-========================= */
-let activeNPC=null,step=0;
-
-const $=id=>document.getElementById(id);
-
-function nearest(){
- let best=null,dist=5;
- for(const n of npcs){
-  const d=n.mesh.position.distanceTo(player.position);
-  if(d<dist){best=n;dist=d}
- }
- return best;
-}
-
-function interact(){
- if($('dialog').style.display==='block')return;
- const npc=nearest();
- if(!npc){
-  toast('附近没有 NPC，请走近一些');
-  return;
- }
-
- activeNPC=npc;
- step=0;
- $('npcName').textContent=npc.name;
- $('dialogText').textContent=npc.text;
- $('dialog').style.display='block';
- $('dialogNext').textContent='继续';
-}
-
-$('talk').onclick=interact;
-
-$('dialogNext').onclick=()=>{
- if(!activeNPC){
-  $('dialog').style.display='none';
-  return;
- }
-
- if(step===0){
-  step=1;
-  $('dialogText').textContent=
-   '感谢你！祝你在郑州玩得开心。';
-  $('dialogNext').textContent='完成对话';
- }else{
-  $('dialog').style.display='none';
-
-  if(activeNPC.name==='老王'&&!completed){
-   completed=1;
-   money+=50;
-   exp+=50;
-   $('missionText').textContent='寻找老王：已完成！';
-   $('progress').textContent='任务进度：1/1';
-   toast('任务完成！获得50金币和50经验');
-  }else{
-   money+=5;
-   exp+=5;
-   toast('交谈完成，获得5金币');
-  }
-
-  if(exp>=100){
-   exp-=100;
-   level++;
-   toast('恭喜升级！当前等级：'+level);
-  }
-
-  $('money').textContent='金币：'+money;
-  $('level').textContent='等级：'+level;
-  activeNPC=null;
- }
-};
-
-/* =========================
-   11. 汽车驾驶
-========================= */
-$('vehicleBtn').onclick=()=>{
- if(!vehicleMode){
-  if(player.position.distanceTo(car.position)>5){
-   toast('请靠近汽车');
-   return;
-  }
-  vehicleMode=true;
-  player.visible=false;
-  carSpeed=0;
-  $('mode').textContent='驾驶模式';
-  $('vehicleBtn').textContent='下车';
-  toast('进入驾驶模式');
- }else{
-  vehicleMode=false;
-  player.visible=true;
-  player.position.copy(car.position);
-  player.position.x+=2.5;
-  $('mode').textContent='步行模式';
-  $('vehicleBtn').textContent='上车';
- }
-};
-
-/* 跳跃 */
-$('jump').onclick=()=>{
- if(!vehicleMode&&jumpY===0)jumpSpeed=6;
-};
-
-/* 地图 */
-$('mapBtn').onclick=()=>{
- toast('当前位置 X:'+Math.round(player.position.x)+
- ' Z:'+Math.round(player.position.z));
-};
-
-/* =========================
-   12. 存档
-========================= */
-function save(){
- const data={
-  x:player.position.x,
-  z:player.position.z,
-  angle,money,level,exp,completed
- };
- localStorage.setItem('zhengzhou_save',JSON.stringify(data));
- toast('游戏进度已保存');
-}
-function load(){
- try{
-  const d=JSON.parse(localStorage.getItem('zhengzhou_save'));
-  if(!d)return;
-  player.position.set(d.x||0,0,d.z||5);
-  angle=d.angle||0;
-  money=d.money??100;
-  level=d.level||1;
-  exp=d.exp||0;
-  completed=d.completed||0;
-  $('money').textContent='金币：'+money;
-  $('level').textContent='等级：'+level;
-  if(completed){
-   $('missionText').textContent='寻找老王：已完成！';
-   $('progress').textContent='任务进度：1/1';
-  }
- }catch(e){}
-}
-load();
-
-/* =========================
-   13. 菜单与提示
-========================= */
-let toastTimer;
-function toast(msg){
- $('toast').textContent=msg;
- $('toast').style.display='block';
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>{
-  $('toast').style.display='none';
- },2200);
-}
-function pause(){
- $('menu').style.display='block';
-}
-$('pause').onclick=pause;
-$('resume').onclick=()=>{
- $('menu').style.display='none';
-};
-$('save').onclick=save;
-$('reset').onclick=()=>{
- localStorage.removeItem('zhengzhou_save');
- location.reload();
-};
-
-/* =========================
-   14. NPC 自主行动
-========================= */
-function updateNPC(dt,t){
- for(const n of npcs){
-  const p=n.mesh.position;
-
-  if(p.distanceTo(n.target)<1){
-   n.target.set(
-    p.x+(Math.random()-.5)*18,
-    0,
-    p.z+(Math.random()-.5)*18
-   );
-   n.target.x=THREE.MathUtils.clamp(n.target.x,-120,120);
-   n.target.z=THREE.MathUtils.clamp(n.target.z,-120,120);
-  }
-
-  const dir=new THREE.Vector3(
-   n.target.x-p.x,0,n.target.z-p.z
-  );
-
-  if(dir.length()>.1){
-   dir.normalize();
-   p.addScaledVector(dir,n.speed*dt);
-   n.mesh.rotation.y=Math.atan2(dir.x,dir.z);
-  }
-
-  p.y=Math.abs(Math.sin(t*5+n.phase))*.045;
-  n.mesh.userData.legs.forEach((leg,i)=>{
-   leg.rotation.x=Math.sin(t*5+n.phase+i*Math.PI)*.3;
+function generateHouses(){
+ state.houses=[];
+ for(let i=0;i<28;i++){
+  const r=pick(regions),t=pick(types);
+  const rent=Math.round((r.base*t.mult+rand(-160,260))/10)*10;
+  const fee=Math.round(rent*pick([.5,.8,1,1.2]));
+  const deposit=rent*pick([1,1,2]);
+  const video=pick(["🏢","🏘️","🏙️","🛋️","🚇","🌆"]);
+  const hasAgent=Math.random()>.35;
+  const title=`${r.name}${pick(["幸福里","绿城小区","锦园","和谐家园","水岸华庭","中央公园","南苑","都市印象"])}${t.name}`;
+  state.houses.push({
+    id:"h"+Date.now()+i,title,region:r.name,type:t.name,rent,deposit,fee,area:t.area,
+    desc:r.desc,video,amenities:[...new Set([...t.tags,...Array.from({length:rand(2,4)},()=>pick(amenities))])],
+    landlord:pick(landlordNames),agent:hasAgent?pick(agentNames):null,
+    available:true,viewed:false,contacts:0,condition:rand(55,95),
+    electricity:rand(80,220),water:rand(25,70),property:rand(50,180),
+    issues:[]
   });
  }
+ save();
+}
+if(!state.houses.length)generateHouses();
+
+function renderFilters(){
+ const arr=["全部",...regions.map(r=>r.name)];
+ document.getElementById("filterArea").innerHTML=arr.map(x=>`<button class="${state.filter===x?"on":""}" onclick="setFilter('${x}')">${x}</button>`).join("");
+}
+function setFilter(x){state.filter=x;save();renderHouses()}
+function renderHouses(){
+ renderFilters();
+ const list=state.houses.filter(h=>h.available&&(state.filter==="全部"||h.region===state.filter));
+ document.getElementById("houseList").innerHTML=list.length?list.map(h=>`
+ <div class="card house">
+  <div class="cover" style="background:linear-gradient(135deg,${pick(["#60a5fa,#1e3a8a","#34d399,#065f46","#fbbf24,#92400e","#a78bfa,#4c1d95"])})">${h.video}<span>${h.region}｜${h.area}</span></div>
+  <div class="body">
+   <div class="row between">
+    <div class="title">${h.title}</div>
+    <div class="price">${fmt(h.rent)}<small>/月</small></div>
+   </div>
+   <div class="meta"><span class="tag">${h.type}</span><span class="tag gray">押金${fmt(h.deposit)}</span><span class="tag orange">中介${fmt(h.fee)}</span></div>
+   <p class="desc">${h.desc}</p>
+   <div class="meta">${h.amenities.slice(0,4).map(a=>`<span class="tag green">${a}</span>`).join("")}</div>
+   <div class="row" style="margin-top:10px">
+    <button class="btn primary small" onclick="viewHouse('${h.id}')">预约看房</button>
+    <button class="btn small" onclick="chatLandlord('${h.id}')">联系房东</button>
+    ${h.agent?`<button class="btn small" onclick="chatAgent('${h.id}')">联系中介</button>`:""}
+   </div>
+  </div>
+ </div>`).join(""):`<div class="card"><p class="muted">该区域暂时没有房源，进入下一天可能出现新房源。</p></div>`;
 }
 
-/* =========================
-   15. 游戏主循环
-========================= */
-const clock=new THREE.Clock();
-let gameTime=8;
+function viewHouse(id){
+ const h=state.houses.find(x=>x.id===id);if(!h)return;
+ h.viewed=true;h.contacts++;
+ const quality=h.condition+rand(-8,8);
+ openModal("看房："+h.title,`
+  <p class="muted">${h.region}｜${h.type}｜${h.area}</p>
+  <div class="kv"><span>月租</span><b>${fmt(h.rent)}</b></div>
+  <div class="kv"><span>押金</span><b>${fmt(h.deposit)}</b></div>
+  <div class="kv"><span>中介费</span><b>${fmt(h.fee)}</b></div>
+  <div class="kv"><span>预计水电燃气</span><b>${fmt(h.electricity+h.water)}/月</b></div>
+  <div class="kv"><span>物业费</span><b>${fmt(h.property)}/月</b></div>
+  <div class="kv"><span>房屋状况</span><b>${Math.max(30,Math.min(100,quality))}分</b></div>
+  <div class="progress"><i style="width:${Math.max(30,Math.min(100,quality))}%"></i></div>
+  <p style="margin-top:12px">${quality>=80?"房屋保养较好，家电和采光基本符合描述。":quality>=65?"房屋基本能住，但可能有轻微磨损或设备老化。":"房屋问题较多，签约前必须检查漏水、电路、家电和家具。"}</p>
+  <div class="row" style="margin-top:14px">
+   <button class="btn primary" onclick="makeOffer('${id}')">谈租金</button>
+   <button class="btn green" onclick="signContract('${id}')">查看合同</button>
+   <button class="btn" onclick="closeModal()">先看看</button>
+  </div>`);
+}
 
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- const t=clock.elapsedTime;
+function chatLandlord(id){
+ const h=state.houses.find(x=>x.id===id);if(!h)return;
+ const msgs=[
+  {from:"landlord",text:`你好，房子还在。月租${fmt(h.rent)}，押金${fmt(h.deposit)}，付款方式可以谈。`},
+  {from:"me",text:"我想确认一下，水电燃气和物业费分别由谁承担？"}
+ ];
+ openChat(h,msgs,"房东 "+h.landlord);
+}
+function chatAgent(id){
+ const h=state.houses.find(x=>x.id===id);if(!h)return;
+ const msgs=[{from:"agent",text:`这套房我可以帮你约房东。中介费${fmt(h.fee)}，一般是签约后支付。`}];
+ openChat(h,msgs,"中介 "+h.agent);
+}
+function openChat(h,msgs,name){
+ openModal(name,`
+  <div class="chat" id="chatBox">${msgs.map(m=>chatHtml(m)).join("")}</div>
+  <div class="inputrow"><input id="chatInput" placeholder="输入消息"><button class="btn primary" onclick="sendChat('${h.id}')">发送</button></div>
+  <div class="row" style="margin-top:10px">
+   <button class="btn small" onclick="quickChat('${h.id}','水电费谁承担？')">水电谁承担</button>
+   <button class="btn small" onclick="quickChat('${h.id}','可以押一付一吗？')">押一付一</button>
+   <button class="btn small" onclick="quickChat('${h.id}','租期内可以提前退租吗？')">提前退租</button>
+  </div>`);
+}
+function chatHtml(m){return `<div class="msg ${m.from==="me"?"me":"other"}">${m.text}</div>`}
+function appendChat(text,from="other"){
+ const box=document.getElementById("chatBox");if(!box)return;
+ box.insertAdjacentHTML("beforeend",chatHtml({from,text}));box.scrollTop=box.scrollHeight;
+}
+function quickChat(id,text){document.getElementById("chatInput").value=text;sendChat(id)}
+function sendChat(id){
+ const input=document.getElementById("chatInput");const text=input.value.trim();if(!text)return;
+ appendChat(text,"me");input.value="";
+ const h=state.houses.find(x=>x.id===id);let reply="可以，我们可以在合同里写清楚。";
+ if(text.includes("水电")||text.includes("物业"))reply=`水电燃气通常按实际用量由租客承担，物业费${fmt(h.property)}，合同里会写明。`;
+ else if(text.includes("押一付一"))reply=Math.random()>.45?"押一付一可以，但需要确认押金和违约条款。":"押一付一暂时不行，最低押一付三，具体可以再谈。";
+ else if(text.includes("退租")||text.includes("违约"))reply="提前退租涉及违约金和押金扣除，必须提前写在合同里，不能只靠口头承诺。";
+ else if(text.includes("租金")||text.includes("便宜"))reply=`如果租金合适，我可以争取优惠，但最终以合同为准。`;
+ setTimeout(()=>appendChat(reply),500);
+}
 
- if($('menu').style.display!=='block'){
-  const forward=
-   (keys.w||keys.arrowup?-1:0)+
-   (keys.s||keys.arrowdown?1:0)-stickY;
+function makeOffer(id){
+ const h=state.houses.find(x=>x.id===id);
+ const offer=Math.round(h.rent*rand(.88,.98)/10)*10;
+ openModal("租金谈判",`
+  <p class="muted">房东心理价约 ${fmt(h.rent)}，你可以出价。报价过低可能被拒绝。</p>
+  <label>你的月租报价</label><input id="offerInput" type="number" value="${offer}">
+  <div class="row" style="margin-top:14px">
+   <button class="btn primary" onclick="submitOffer('${id}')">提交报价</button>
+   <button class="btn" onclick="closeModal()">取消</button>
+  </div>`);
+}
+function submitOffer(id){
+ const h=state.houses.find(x=>x.id===id);const v=Number(document.getElementById("offerInput").value);
+ if(!v||v<500)return toast("请输入有效租金");
+ const ratio=v/h.rent;
+ if(ratio>=.96){h.rent=v;toast("房东同意了你的报价");addTask("租金谈成",`${h.title}月租调整为${fmt(v)}，尽快签约。`,"success")}
+ else if(ratio>=.9){toast("房东表示需要再考虑，可能会要求提高押金或付款周期")}
+ else{toast("房东拒绝了低价报价，建议重新议价或换房")}
+ closeModal();save();renderHouses();
+}
 
-  const side=
-   (keys.d||keys.arrowright?1:0)+
-   (keys.a||keys.arrowleft?-1:0)+stickX;
-
-  const direction=new THREE.Vector3(
-   Math.sin(angle),0,Math.cos(angle)
-  );
-  const right=new THREE.Vector3(
-   Math.cos(angle),0,-Math.sin(angle)
-  );
-
-  if(vehicleMode){
-   carSpeed+=forward*dt*14;
-   carSpeed*=Math.pow(.94,dt*60);
-   carSpeed=THREE.MathUtils.clamp(carSpeed,-8,17);
-   car.rotation.y+=side*dt*1.8;
-   car.position.add(
-    new THREE.Vector3(
-     Math.sin(car.rotation.y),0,
-     Math.cos(car.rotation.y)
-    ).multiplyScalar(carSpeed*dt)
-   );
-   car.position.x=THREE.MathUtils.clamp(car.position.x,-140,140);
-   car.position.z=THREE.MathUtils.clamp(car.position.z,-140,140);
-   player.position.copy(car.position);
-  }else{
-   const moveDir=direction.clone().multiplyScalar(-forward)
-    .add(right.clone().multiplyScalar(side));
-
-   if(moveDir.length()>1)moveDir.normalize();
-
-   if(moveDir.length()>.05){
-    player.position.addScaledVector(moveDir,dt*5);
-    player.rotation.y=Math.atan2(moveDir.x,moveDir.z);
-    player.userData.legs.forEach((leg,i)=>{
-     leg.rotation.x=Math.sin(t*9+i*Math.PI)*.55;
-    });
-   }else{
-    player.userData.legs.forEach(leg=>leg.rotation.x=0);
-   }
-
-   player.position.x=THREE.MathUtils.clamp(player.position.x,-140,140);
-   player.position.z=THREE.MathUtils.clamp(player.position.z,-140,140);
-
-   jumpY+=jumpSpeed*dt;
-   jumpSpeed-=16*dt;
-   if(jumpY<0){jumpY=0;jumpSpeed=0}
-   player.position.y=jumpY;
-  }
-
-  updateNPC(dt,t);
-
-  const target=vehicleMode?car.position:player.position;
-  const distance=vehicleMode?12:9;
-  const desired=new THREE.Vector3(
-   target.x-Math.sin(angle)*distance,
-   target.y+5,
-   target.z-Math.cos(angle)*distance
-  );
-
-  camera.position.lerp(desired,1-Math.pow(.001,dt));
-  camera.lookAt(target.x,target.y+1.4,target.z);
-
-  gameTime+=dt*.04;
-  const hour=Math.floor(gameTime)%24;
-  const minute=Math.floor((gameTime%1)*60);
-  $('clock').textContent=
-   String(hour).padStart(2,'0')+':'+
-   String(minute).padStart(2,'0')+' | 晴天';
-
-  const npc=nearest();
-  $('near').textContent='附近 NPC：'+
-   npcs.filter(n=>
-    n.mesh.position.distanceTo(player.position)<25
-   ).length;
+function signContract(id){
+ const h=state.houses.find(x=>x.id===id);
+ const rent=h.rent,deposit=h.deposit,fee=h.fee;
+ const firstPay=rent*3;
+ const total=firstPay+deposit+fee;
+ openModal("签约前确认",`
+  <div class="card" style="box-shadow:none;padding:12px">
+   <h2>${h.title}</h2>
+   <p class="muted">${h.region}｜${h.type}｜${h.area}</p>
+   <div class="kv"><span>月租</span><b>${fmt(rent)}</b></div>
+   <div class="kv"><span>首期租金</span><b>${fmt(firstPay)}（押一付三）</b></div>
+   <div class="kv"><span>押金</span><b>${fmt(deposit)}</b></div>
+   <div class="kv"><span>中介费</span><b>${fmt(fee)}</b></div>
+   <div class="kv"><span>签约合计</span><b class="red">${fmt(total)}</b></div>
+  </div>
+  <label><input type="checkbox" id="checkIdentity" checked>已核验房东身份、房产证或委托授权</label>
+  <label><input type="checkbox" id="checkRepair" checked>合同写明维修责任、水电表读数和家具清单</label>
+  <label><input type="checkbox" id="checkDeposit" checked>合同写明押金退还时间、扣款项目和提前退租违约金</label>
+  <div class="row" style="margin-top:14px">
+   <button class="btn green" onclick="confirmSign('${id}',${total})">确认签约</button>
+   <button class="btn red" onclick="closeModal()">暂不签约</button>
+  </div>`);
+}
+function confirmSign(id,total){
+ const h=state.houses.find(x=>x.id===id);
+ if(!document.getElementById("checkIdentity").checked||!document.getElementById("checkRepair").checked||!document.getElementById("checkDeposit").checked){
+  return toast("请先完成合同核验，避免押金纠纷");
  }
-
- renderer.render(scene,camera);
+ if(state.money<total)return toast("现金不足，无法支付首期费用");
+ addMoney(-total,"签约："+h.title+"（首期租金+押金+中介费）");
+ h.available=false;
+ const c={
+  id:"c"+Date.now(),houseId:h.id,title:h.title,region:h.region,type:h.type,
+  rent:h.rent,deposit:h.deposit,fee:h.fee,start:state.day,end:state.day+365,
+  months:12,paidMonths:3,status:"正常",landlord:h.landlord,agent:h.agent,
+  electricity:h.electricity,water:h.water,property:h.property,
+  tenants:[],issues:[],renewCount:0,current:state.day
+ };
+ state.contracts.unshift(c);
+ state.people.unshift({id:"p"+Date.now(),name:h.landlord,role:"房东",phone:"138****"+rand(1000,9999),relation:"出租方",messages:[]});
+ if(h.agent)state.people.unshift({id:"p"+Date.now(),name:h.agent,role:"中介",phone:"139****"+rand(1000,9999),relation:"居间服务",messages:[]});
+ addTask("已签约",`${h.title}，租期12个月，下一次租金在第${state.day+90}天。`,"success");
+ state.satisfaction=Math.min(100,state.satisfaction+5);
+ state.credit=Math.min(100,state.credit+2);
+ closeModal();save();renderAll();toast("签约成功，已入住");
 }
 
-animate();
+function renderContracts(){
+ const box=document.getElementById("contractList");
+ if(!state.contracts.length){box.innerHTML=`<div class="card"><h2>暂无合同</h2><p class="muted">先去房源页看房并签约。</p></div>`;return}
+ box.innerHTML=state.contracts.map(c=>{
+  const remain=c.end-state.day;
+  const rentDue=Math.max(0,c.start+c.paidMonths*30-state.day);
+  return `<div class="card">
+   <div class="row between"><h2>${c.title}</h2><span class="tag ${c.status==="正常"?"green":"red"}">${c.status}</span></div>
+   <p class="muted">${c.region}｜${c.type}｜${c.landlord}${c.agent?"｜"+c.agent:""}</p>
+   <div class="kv"><span>月租</span><b>${fmt(c.rent)}</b></div>
+   <div class="kv"><span>押金</span><b>${fmt(c.deposit)}</b></div>
+   <div class="kv"><span>租期</span><b>第${c.start}天至第${c.end}天</b></div>
+   <div class="kv"><span>剩余租期</span><b>${remain}天</b></div>
+   <div class="kv"><span>下次付租</span><b>${rentDue>0?rentDue+"天后":"今日/已到期"}</b></div>
+   <div class="row" style="margin-top:12px">
+    <button class="btn primary small" onclick="payRent('${c.id}')">缴租</button>
+    <button class="btn small" onclick="reportIssue('${c.id}')">报修</button>
+    <button class="btn small" onclick="rentOut('${c.id}')">招租/转租</button>
+    <button class="btn orange small" onclick="renewContract('${c.id}')">续租</button>
+    <button class="btn red small" onclick="exitContract('${c.id}')">退租</button>
+   </div>
+   ${c.tenants.length?`<div style="margin-top:12px"><b>租客</b>${c.tenants.map(t=>`<div class="item"><div class="title">${t.name}｜${t.status}</div><p class="desc">月租${fmt(t.rent)}，押金${fmt(t.deposit)}，下次付款第${t.due}天，满意度${t.satisfaction}。</p><div class="row"><button class="btn small" onclick="tenantChat('${c.id}','${t.id}')">沟通</button><button class="btn small" onclick="collectTenant('${c.id}','${t.id}')">收租</button></div></div>`).join("")}</div>`:""}
+  </div>`;
+ }).join("");
+}
+function payRent(id){
+ const c=state.contracts.find(x=>x.id===id);const amount=c.rent*3;
+ if(state.money<amount)return toast("现金不足，无法支付三个月租金");
+ addMoney(-amount,"缴纳租金："+c.title);c.paidMonths+=3;c.current=state.day;c.status="正常";
+ state.credit=Math.min(100,state.credit+2);
+ addTask("租金已缴",`${c.title} 已支付三个月租金。`,"success");save();renderAll();toast("租金已支付");
+}
+function reportIssue(id){
+ const c=state.contracts.find(x=>x.id===id);
+ openModal("报修",`
+  <label>问题类型</label>
+  <select id="issueType"><option>水电故障</option><option>空调不制冷</option><option>门锁问题</option><option>墙面渗水</option><option>家电损坏</option><option>管道堵塞</option></select>
+  <label>问题描述</label><textarea id="issueDesc" placeholder="写清位置、现象和是否影响居住"></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn primary" onclick="submitIssue('${id}')">提交维修</button></div>`);
+}
+function submitIssue(id){
+ const c=state.contracts.find(x=>x.id===id);const type=document.getElementById("issueType").value;const desc=document.getElementById("issueDesc").value.trim()||"未填写";
+ const cost=rand(80,500);
+ c.issues.unshift({id:"i"+Date.now(),type,desc,status:"待处理",cost,day:state.day});
+ addTask("维修待确认",`${c.title}：${type}。${desc}`,"warning");
+ closeModal();save();renderContracts();
+ openModal("房东回复",`<p>“收到。${type}需要先确认是否属于自然损耗、人为损坏或房东维修责任。维修费用约${fmt(cost)}，建议拍照留存。”</p><div class="row"><button class="btn green" onclick="repairAccept('${id}')">接受维修</button><button class="btn red" onclick="repairDispute('${id}')">存在争议</button></div>`);
+}
+function repairAccept(id){
+ const c=state.contracts.find(x=>x.id===id);const issue=c.issues[0];
+ addMoney(-issue.cost,"维修费用："+issue.type);issue.status="已完成";c.status="正常";state.satisfaction=Math.min(100,state.satisfaction+3);
+ closeModal();save();renderAll();toast("维修完成");
+}
+function repairDispute(id){
+ const c=state.contracts.find(x=>x.id===id);if(c.issues[0])c.issues[0].status="争议中";
+ state.credit=Math.max(30,state.credit-2);
+ addTask("维修争议",`${c.title}维修责任有争议，保留照片、聊天记录和维修单据。`,"danger");
+ closeModal();save();renderAll();toast("已记录争议");
+}
+function rentOut(id){
+ const c=state.contracts.find(x=>x.id===id);
+ if(c.tenants.some(t=>t.status==="在租"))return toast("已有在租租客");
+ const subRent=Math.round(c.rent*pick([.95,1.05,1.15]));
+ openModal("招租/转租",`
+  <p class="muted">你可以把房间或整套房屋出租给租客。转租前应确认合同是否允许、是否需要房东书面同意。</p>
+  <label>拟出租价格</label><input id="subRent" type="number" value="${subRent}">
+  <label>租客姓名</label><input id="renterName" placeholder="例如：小周">
+  <label>付款方式</label><select id="payMode"><option>押一付一</option><option>押一付三</option><option>押一付半年</option></select>
+  <div class="row" style="margin-top:12px"><button class="btn primary" onclick="confirmRentOut('${id}')">发布并签约</button></div>`);
+}
+function confirmRentOut(id){
+ const c=state.contracts.find(x=>x.id===id);const rent=Number(document.getElementById("subRent").value);const name=document.getElementById("renterName").value.trim()||pick(renterNames);const mode=document.getElementById("payMode").value;
+ if(!rent)return toast("请输入租金");
+ const months=mode.includes("一")?Number(mode.match(/[一二三四五六]+/)[0]?.replace("一","1").replace("二","2").replace("三","3").replace("四","4").replace("五","5").replace("六","6")||1):1;
+ const deposit=rent;
+ c.tenants.push({id:"t"+Date.now(),name,rent,deposit,mode,months,status:"在租",due:state.day+30,satisfaction:rand(55,85),issues:[]});
+ addMoney(rent*months+deposit,"收取租客首期租金和押金："+name);
+ state.satisfaction=Math.min(100,state.satisfaction+3);
+ addTask("租客入住",`${name}已入住${c.title}，下次收租第${state.day+30}天。`,"success");
+ closeModal();save();renderAll();toast("租客已入住");
+}
+function collectTenant(cid,tid){
+ const c=state.contracts.find(x=>x.id===cid);const t=c.tenants.find(x=>x.id===tid);if(!t)return;
+ if(t.due>state.day)return toast("还未到收租日");
+ const amount=t.rent*t.months;
+ addMoney(amount,"租客租金："+t.name);t.due=state.day+30*t.months;t.satisfaction=Math.min(100,t.satisfaction+2);
+ save();renderAll();toast("已收取租金 "+fmt(amount));
+}
+function tenantChat(cid,tid){
+ const c=state.contracts.find(x=>x.id===cid);const t=c.tenants.find(x=>x.id===tid);
+ openModal("和"+t.name+"沟通",`
+  <div class="chat" id="tenantChatBox"><div class="msg other">房东/二房东，我这边有个事情想跟你沟通。</div></div>
+  <div class="inputrow"><input id="tenantInput" placeholder="输入消息"><button class="btn primary" onclick="sendTenantMsg('${cid}','${tid}')">发送</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn small" onclick="tenantQuick('${cid}','${tid}','房租会按时交。')">按时交租</button><button class="btn small" onclick="tenantQuick('${cid}','${tid}','家电坏了能维修吗？')">维修</button><button class="btn small" onclick="tenantQuick('${cid}','${tid}','我想提前退租。')">退租</button></div>`);
+}
+function tenantQuick(cid,tid,text){document.getElementById("tenantInput").value=text;sendTenantMsg(cid,tid)}
+function sendTenantMsg(cid,tid){
+ const input=document.getElementById("tenantInput");const text=input.value.trim();if(!text)return;
+ const box=document.getElementById("tenantChatBox");box.insertAdjacentHTML("beforeend",`<div class="msg me">${text}</div>`);input.value="";
+ const c=state.contracts.find(x=>x.id===cid),t=c.tenants.find(x=>x.id===tid);
+ let reply="好的，我们按合同处理。";
+ if(text.includes("交租"))reply="收到，我会按时支付。";
+ if(text.includes("维修"))reply="麻烦先拍照，我确认责任后安排维修。";
+ if(text.includes("退租")){reply="提前退租需要按合同约定处理，押金和违约金要先核对。";t.satisfaction=Math.max(0,t.satisfaction-8)}
+ setTimeout(()=>{box.insertAdjacentHTML("beforeend",`<div class="msg other">${reply}</div>`);box.scrollTop=box.scrollHeight;save()},450);
+}
+function renewContract(id){
+ const c=state.contracts.find(x=>x.id===id);
+ openModal("续租",`
+  <p>当前月租${fmt(c.rent)}。续租可能涨价，也可能获得优惠。</p>
+  <label>新月租</label><input id="renewRent" type="number" value="${Math.round(c.rent*1.03/10)*10}">
+  <div class="row" style="margin-top:12px"><button class="btn primary" onclick="confirmRenew('${id}')">确认续租</button></div>`);
+}
+function confirmRenew(id){
+ const c=state.contracts.find(x=>x.id===id);const rent=Number(document.getElementById("renewRent").value);
+ if(!rent)return toast("请输入租金");
+ c.rent=rent;c.end+=365;c.renewCount++;c.status="正常";
+ addTask("续租完成",`${c.title}续租一年，新月租${fmt(rent)}。`,"success");
+ closeModal();save();renderAll();toast("续租成功");
+}
+function exitContract(id){
+ const c=state.contracts.find(x=>x.id===id);
+ openModal("退租结算",`
+  <p class="muted">退租会检查房屋损坏、水电欠费、提前通知期和押金条款。</p>
+  <div class="kv"><span>押金</span><b>${fmt(c.deposit)}</b></div>
+  <label>水电物业欠费</label><input id="exitBill" type="number" value="${c.electricity+c.water+c.property}">
+  <label>房屋损坏扣款</label><input id="damage" type="number" value="${rand(0,300)}">
+  <div class="row" style="margin-top:12px"><button class="btn red" onclick="confirmExit('${id}')">确认退租</button></div>`);
+}
+function confirmExit(id){
+ const c=state.contracts.find(x=>x.id===id);const bill=Number(document.getElementById("exitBill").value||0),damage=Number(document.getElementById("damage").value||0);
+ const refund=Math.max(0,c.deposit-bill-damage);
+ if(refund>0)addMoney(refund,"退租押金结算："+c.title);
+ else addMoney(-(bill+damage-c.deposit),"退租补款："+c.title);
+ c.status="已退租";
+ c.tenants.forEach(t=>t.status="已搬走");
+ addTask("退租完成",`${c.title}押金结算${fmt(refund)}，房屋需重新招租。`,"warning");
+ state.credit=Math.max(30,state.credit-3);
+ closeModal();save();renderAll();toast("退租完成");
+}
 
-/* 自适应 */
-window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-
-$('loading').style.display='none';
-toast('欢迎来到郑州！开始探索城市吧');
-</script>
-</body>
-</html>
+function renderPeople(){
+ const box=document.
