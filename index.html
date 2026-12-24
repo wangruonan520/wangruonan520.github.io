@@ -2,442 +2,286 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>警察的一天 · 10000警情版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>警察的一天 · 郑安城值班模拟</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
-:root{--bg:#eef3f8;--card:#fff;--text:#102033;--sub:#64748b;--line:#e2e8f0;--blue:#1d4ed8;--navy:#0f2a55;--green:#16a34a;--red:#dc2626;--orange:#f59e0b}
-body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
-.app{max-width:580px;margin:0 auto;min-height:100vh;padding-bottom:92px}
-.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f2a55,#1d4ed8);color:#fff;padding:16px}
-.top h1{font-size:19px}
-.top p{opacity:.82;font-size:12px;margin-top:3px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}
-.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:9px 5px;text-align:center}
-.stat b{display:block;font-size:15px}.stat span{font-size:10px;opacity:.78}
-.page{display:none;padding:14px}.page.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 5px 18px rgba(15,23,42,.05)}
-.card h2{font-size:16px;margin-bottom:8px}
-.muted{color:var(--sub);font-size:12px}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.between{justify-content:space-between}
-.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:13px;background:#e8eef7;color:#17324d;cursor:pointer;touch-action:manipulation}
-.btn.primary{background:var(--blue);color:#fff}
-.btn.green{background:var(--green);color:#fff}
-.btn.red{background:var(--red);color:#fff}
-.btn.orange{background:var(--orange);color:#fff}
-.btn.small{padding:8px 10px;border-radius:9px;font-size:12px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#e0e7ff;color:#3730a3}
-.tag.green{background:#dcfce7;color:#166534}.tag.red{background:#fee2e2;color:#991b1b}
-.tag.orange{background:#fef3c7;color:#92400e}.tag.gray{background:#f1f5f9;color:#475569}.tag.blue{background:#dbeafe;color:#1d4ed8}
-.alarm{border-left:5px solid var(--red);background:#fff7f7}.alarm.yellow{border-left-color:var(--orange);background:#fffbeb}.alarm.blue{border-left-color:var(--blue);background:#eff6ff}
-.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:580px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:30;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}
-.nav{border:0;background:none;color:#64748b;font-size:10px;font-weight:800;display:flex;flex-direction:column;gap:3px;cursor:pointer}
-.nav i{font-style:normal;font-size:19px}.nav.on{color:var(--blue)}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:60;display:none;align-items:flex-end;justify-content:center}
-.modal.show{display:flex}
-.sheet{width:100%;max-width:580px;background:#fff;border-radius:24px 24px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
-.sheet h2{font-size:18px;margin-bottom:10px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;background:#fff;outline:none}
-textarea{min-height:90px;resize:vertical}
-label{display:block;font-size:12px;color:var(--sub);font-weight:800;margin:10px 0 5px}
-.choice{width:100%;text-align:left;margin:8px 0;padding:12px;border-radius:13px;border:1px solid var(--line);background:#fff;font-weight:700;line-height:1.5;cursor:pointer}
-.choice:active{background:#eff6ff}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}.kv span{color:var(--sub)}
-.progress{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#22c55e)}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(10px);background:#0f172a;color:#fff;padding:10px 15px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.file{border:1px solid var(--line);border-radius:14px;padding:12px;background:#f8fafc}.file b{display:block;margin-bottom:4px}
-.phone{background:#0f172a;border-radius:28px;padding:14px;max-width:330px;margin:14px auto}
-.phone-screen{background:#f8fafc;border-radius:20px;padding:14px;min-height:420px}
-.app-icon{display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;font-size:11px;font-weight:800;cursor:pointer}
-.app-icon i{font-style:normal;font-size:26px}
-.id-card{background:linear-gradient(135deg,#1e40af,#0f766e);color:#fff;border-radius:16px;padding:16px;margin:12px 0}
-.id-card .photo{width:58px;height:76px;border-radius:8px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:10px}
-.id-card .line{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,.18)}
-.warning-box{border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:14px;padding:12px;margin:10px 0}
-.ok-box{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:14px;padding:12px;margin:10px 0}
-@media(max-width:390px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+:root{--blue:#0757d8;--dark:#071b43;--light:#eef4ff;--text:#10203f;--muted:#64748b;--green:#16a34a;--red:#dc2626;--line:#dbe6f5;--shadow:0 12px 30px rgba(15,42,84,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#e9f0fa;color:var(--text);font-size:15px;line-height:1.55}
+.app{max-width:560px;min-height:100vh;margin:0 auto;background:#f3f7fd;padding-bottom:88px;position:relative}
+header{background:linear-gradient(135deg,#072c78,#0757d8);color:#fff;padding:24px 18px 18px;border-radius:0 0 24px 24px}
+header h1{margin:0 0 5px;font-size:24px;letter-spacing:.5px}
+header p{margin:0;color:#cfe0ff;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:13px;text-align:center}
+.stat b{display:block;font-size:23px}.stat span{color:#d8e7ff;font-size:12px}
+main{padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(20,50,100,.06)}
+.card h2{margin:0 0 10px;font-size:18px}.card h3{margin:0 0 8px;font-size:16px}
+.muted{color:var(--muted);font-size:13px;margin:6px 0}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+.btn{border:0;border-radius:13px;padding:12px 14px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.btn:active{transform:scale(.98)}.btn.secondary{background:#e7efff;color:#1245a3}.btn.ghost{background:#f1f5f9;color:#334155}.btn.green{background:var(--green)}.btn.small{padding:8px 11px;min-height:36px;font-size:13px}.btn:disabled{opacity:.55;cursor:not-allowed}
+.input,textarea{width:100%;border:1px solid #cbd8e8;border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--text);outline:none}
+.input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(7,87,216,.12)}
+textarea{min-height:120px;resize:vertical}
+.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}
+.notice{background:#eff6ff;border-left:4px solid var(--blue);border-radius:10px;padding:10px 12px;color:#234b86;margin:10px 0;font-size:13px}
+.alarm{border:1px solid #d7e4f6;background:#f8fbff;border-radius:14px;padding:13px;margin:10px 0}
+.alarm p{margin:5px 0}
+.list-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.list-item h3{margin-bottom:6px}.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;background:#e2e8f0;color:#475569}.tag.ok{background:#dcfce7;color:#166534}.tag.warn{background:#fef3c7;color:#92400e}
+.option{display:block;width:100%;text-align:left;border:1px solid #cbd8e8;background:#fff;border-radius:12px;padding:12px;margin:8px 0;font:inherit;min-height:44px}
+.option.ok{background:#ecfdf5;border-color:#86efac;color:#166534}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -8px 24px rgba(15,42,84,.1)}
+nav button{border:0;background:transparent;color:#64748b;font-size:11px;padding:5px 2px;cursor:pointer}nav button span{display:block;font-size:20px;margin-bottom:2px}nav button.active{color:var(--blue);font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(7,18,40,.58);display:none;z-index:50;padding:18px 14px;overflow:auto}.modal.show{display:block}
+.modal-card{max-width:540px;margin:0 auto;background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.modal-head h2{font-size:19px;margin:0}.close{width:38px;height:38px;border:0;border-radius:50%;background:#f1f5f9;font-size:22px;flex:none}
+.phone{background:#0b1f44;border-radius:24px;padding:12px;max-width:430px;margin:0 auto}.screen{background:#f7faff;border-radius:16px;padding:15px;min-height:320px}.screen-title{font-weight:900;color:#0757d8;margin-bottom:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:8px 10px;margin:12px 0}.kv b{color:#64748b;font-weight:700}.kv span{word-break:break-all}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.92);color:#fff;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:90%;text-align:center;font-size:13px}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:390px){.stats{gap:8px}.stat{padding:11px 8px}.row{flex-direction:column}.row>*{min-width:0}.kv{grid-template-columns:82px 1fr}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="top">
-    <h1>警察的一天 · 10000警情版</h1>
-    <p id="timeText">第 1 天 07:30 · 值班民警</p>
+  <header>
+    <h1>警察的一天 · 工作体验</h1>
+    <p id="clockText">第 1 天 07:30 · 值班民警</p>
     <div class="stats">
-      <div class="stat"><b id="policeNum">0</b><span>处置警情</span></div>
-      <div class="stat"><b id="satisfaction">75</b><span>群众满意</span></div>
-      <div class="stat"><b id="standard">80</b><span>规范执法</span></div>
-      <div class="stat"><b id="energy">100</b><span>精力</span></div>
+      <div class="stat"><b id="statHandled">0</b><span>处置警情</span></div>
+      <div class="stat"><b id="statSatisfaction">75</b><span>群众满意</span></div>
+      <div class="stat"><b id="statStandard">80</b><span>规范执法</span></div>
+      <div class="stat"><b id="statEnergy">100</b><span>精力</span></div>
     </div>
-  </div>
-
-  <div class="page active" id="page-home">
-    <div class="card">
-      <h2>今日值班</h2>
-      <p class="muted">虚构城市“郑安城”基层派出所模拟。警务终端仅包含游戏生成的虚构 NPC，不连接真实公安系统。</p>
-      <div class="row" style="margin-top:12px">
-        <button class="btn primary" id="btnNewAlarm">领取警情</button>
-        <button class="btn" id="btnPhone">警务终端</button>
-        <button class="btn" id="btnTime">推进时间</button>
+  </header>
+  <main>
+    <section class="page" id="page-home">
+      <div class="card">
+        <h2>今日值班</h2>
+        <p class="muted">虚构城市“郑安城”基层派出所模拟。手机中的“警务终端”只包含游戏生成的虚构 NPC，不连接真实公安系统。</p>
+        <div class="row">
+          <button class="btn" data-action="newAlarm">领取新警情</button>
+          <button class="btn secondary" data-action="openPhone">警务终端</button>
+          <button class="btn ghost" data-action="advanceTime">推进时间</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn secondary" data-action="patrol">巡逻 20 分钟</button>
+          <button class="btn ghost" data-action="rest">休息 30 分钟</button>
+          <button class="btn ghost" data-action="reset">清空存档</button>
+        </div>
       </div>
-    </div>
-    <div class="card">
-      <h2>当前警情</h2>
-      <div id="currentAlarm"></div>
-    </div>
-    <div class="card">
-      <h2>今日任务</h2>
-      <div id="taskList"></div>
-    </div>
-  </div>
-
-  <div class="page" id="page-alarm">
-    <div class="card">
-      <h2>接警台</h2>
-      <p class="muted">可领取随机警情。警情编号、地点、当事人、经过和处置选项均为虚构。</p>
-      <button class="btn primary" style="width:100%;margin-top:10px" id="btnAlarmPage">领取新警情</button>
-    </div>
-    <div id="alarmList"></div>
-  </div>
-
-  <div class="page" id="page-case">
-    <div class="card"><h2>案件管理</h2><p class="muted">查看笔录、证据、案件状态和处理结果。</p></div>
-    <div id="caseList"></div>
-  </div>
-
-  <div class="page" id="page-people">
-    <div class="card">
-      <h2>人员登记</h2>
-      <p class="muted">登记报警人、当事人、证人及其他 NPC，可核验虚构身份证。</p>
-      <button class="btn primary" style="width:100%;margin-top:10px" id="btnPeoplePhone">手机核验身份</button>
-    </div>
-    <div id="peopleList"></div>
-  </div>
-
-  <div class="page" id="page-record">
-    <div class="card"><h2>执法记录</h2><p class="muted">自动记录接警、出警、询问、核验、调解、取证和处置过程。</p></div>
-    <div id="recordList"></div>
-  </div>
-
-  <div class="bottom">
-    <button class="nav on" data-page="home"><i>🏠</i>值班</button>
-    <button class="nav" data-page="alarm"><i>🚨</i>警情</button>
-    <button class="nav" data-page="case"><i>📁</i>案件</button>
-    <button class="nav" data-page="people"><i>👥</i>人员</button>
-    <button class="nav" data-page="record"><i>📷</i>记录</button>
-  </div>
+      <div class="card"><h2>当前警情</h2><div id="currentBox"></div></div>
+      <div class="card"><h2>今日任务</h2><div id="taskBox"></div></div>
+    </section>
+    <section class="page" id="page-alarm" hidden>
+      <div class="card"><h2>警情列表</h2><div id="alarmList"></div></div>
+    </section>
+    <section class="page" id="page-case" hidden>
+      <div class="card"><h2>案件材料</h2><div id="caseList"></div></div>
+    </section>
+    <section class="page" id="page-people" hidden>
+      <div class="card">
+        <h2>人员核验</h2>
+        <div class="row">
+          <button class="btn" data-action="openPhone">打开警务终端</button>
+          <button class="btn secondary" data-action="identity">随机生成人员</button>
+        </div>
+        <div class="row">
+          <input id="searchPerson" class="input" placeholder="输入虚构姓名、警号或编号" style="flex:1;min-width:180px">
+          <button class="btn secondary" data-action="searchPeople">搜索</button>
+        </div>
+        <div id="peopleList" style="margin-top:12px"></div>
+      </div>
+    </section>
+    <section class="page" id="page-record" hidden>
+      <div class="card">
+        <h2>值班记录</h2>
+        <div id="recordList"></div>
+        <button class="btn ghost" style="width:100%;margin-top:12px" data-action="exportLog">导出记录</button>
+      </div>
+    </section>
+  </main>
+  <nav>
+    <button data-page="home" class="active"><span>🏠</span>值班</button>
+    <button data-page="alarm"><span>🚨</span>警情</button>
+    <button data-page="case"><span>📁</span>案件</button>
+    <button data-page="people"><span>👥</span>人员</button>
+    <button data-page="record"><span>📷</span>记录</button>
+  </nav>
 </div>
-
-<div class="modal" id="modal">
-  <div class="sheet">
-    <div class="row between">
-      <h2 id="modalTitle">标题</h2>
-      <button class="btn small" id="btnCloseModal">关闭</button>
-    </div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button class="close" data-action="closeModal">×</button></div>
     <div id="modalBody"></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
-(function(){
-"use strict";
-
-const SAVE_KEY="police-day-10000-v1";
-const defaultState={
-  day:1,clock:450,energy:100,satisfaction:75,standard:80,
-  handled:0,alarms:[],cases:[],people:[],logs:[],tasks:[],current:null,
-  patrol:0,evidence:0,verified:[],npcs:[],usedAlarms:[]
-};
-
-let state;
-try{
-  state=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")||JSON.parse(JSON.stringify(defaultState));
-  for(const k in defaultState){if(state[k]===undefined)state[k]=JSON.parse(JSON.stringify(defaultState[k]));}
-}catch(e){state=JSON.parse(JSON.stringify(defaultState));}
-
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
-function toast(t){
-  const el=document.getElementById("toast");
-  el.textContent=t;el.classList.add("show");
-  clearTimeout(el._timer);
-  el._timer=setTimeout(()=>el.classList.remove("show"),1800);
+const SAVE_KEY='police-day-playable-v3';
+const $=id=>document.getElementById(id);
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=arr=>arr[rand(0,arr.length-1)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const surnames='王李张刘陈杨赵黄周吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武乔贺赖龚文'.split('');
+const given=['子涵','梓轩','雨泽','欣怡','浩然','思远','明轩','若曦','嘉豪','一诺','宇航','梦琪','俊杰','梓桐','沐宸','雅婷','建国','志强','晓敏','海涛','文静','凯旋','立诚','佳宁','博远','欣悦'];
+const places=['郑安城中央广场','会展中心南门','空港大道交叉口','梧桐里小区','锦绣花园北门','高铁站北广场','大学城商业街','科技园东门','老城区菜市场','滨河公园入口','汽车客运站','万达商圈地下车库','工业园区宿舍区','幸福路夜市','文化中心停车场'];
+const weather=['晴','多云','小雨','阴天','大风','薄雾'];
+const jobs=['外卖骑手','商铺店员','企业职员','学生','个体经营者','出租车驾驶员','保洁人员','技术工人','餐饮从业者','仓库管理员'];
+const alarmTypes=[
+['邻里纠纷','两户居民因噪音、车位或公共区域使用发生争执，双方情绪较激动。','先隔离双方，分别了解情况，记录诉求；不偏袒、不激化矛盾，必要时请社区工作人员协助调解。'],
+['消费纠纷','消费者与商户因商品质量、退款或服务约定产生争议。','核实订单、票据、聊天记录和商品现状；能调解的引导协商，涉嫌违法的依法登记并移交相应部门。'],
+['走失求助','群众称家中老人、儿童或同伴暂时联系不上。','核对走失人员特征、最后出现位置、时间、衣着和联系方式，安排查找并留存求助记录。'],
+['噪音扰民','附近商户、装修或娱乐活动产生较大噪声，影响周边居民休息。','现场测量或记录噪声来源、时间和影响范围，告知经营规范；属于其他部门职责的，做好转办指引。'],
+['物品遗失','报警人称手机、钱包、证件或行李在公共场所遗失。','询问遗失时间、地点、物品特征和监控线索，协助联系场所管理方，符合条件的登记受理。'],
+['交通事故','车辆在路口发生剐蹭，双方对责任和赔偿存在分歧。','保护现场、提醒安全，收集车牌、驾驶证、保险和现场照片；轻微事故引导快处快赔，有人受伤时呼叫急救。'],
+['可疑人员','群众反映有人在商店、小区或停车场附近反复徘徊。','保持安全距离观察，核实身份和事由；发现违法线索时按程序处置，不随意定性。'],
+['家庭矛盾','家庭成员因生活琐事发生争吵，暂时没有明显伤情。','先安抚情绪，分别沟通，确认是否存在暴力、威胁或人身安全风险；必要时联系社区、妇联或相关机构。'],
+['诈骗求助','群众称遭遇刷单、冒充客服、虚假投资或转账骗局。','立即提醒停止转账，记录转账时间、账户、聊天记录和平台信息，指导报警和紧急止付流程。'],
+['物业纠纷','业主与物业因收费、维修、门禁或服务质量发生争议。','核对合同、缴费记录和维修工单，引导通过协商、调解或主管部门处理，不代替民事裁判。'],
+['醉酒闹事','一名男子在餐饮场所饮酒后大声吵闹，影响其他顾客。','先确保现场安全，劝阻和控制情绪；如有冲突、威胁或妨碍秩序，依法采取相应措施。'],
+['门店盗窃','商户发现商品缺失，怀疑有人盗窃。','保护监控和商品台账，询问员工与目击者，按程序调取证据并登记。'],
+['银行卡异常','群众发现账户出现陌生扣款或疑似被盗刷。','协助核对交易记录、设备和验证码情况，提示挂失、冻结和保存证据。'],
+['高空抛物','居民称有物品从楼上坠落，险些伤到路人。','划定安全范围，寻找目击者和监控，记录坠落物品、楼层和造成的后果。'],
+['宠物惊扰','宠物未拴绳，追赶或惊吓到路人。','确认有无受伤，登记宠物主人信息，告知文明养犬和安全管理要求。'],
+['人员迷路','一名老人或儿童在车站、商场与家人走散。','安抚并询问可确认信息，联系服务台广播，必要时通过游戏内虚构数据帮助寻找家属。'],
+['网约车纠纷','乘客与司机因路线、费用或服务态度发生争议。','核对订单、行程、导航和支付记录，引导平台客服介入，涉嫌违法的依法登记。'],
+['网络辱骂','群众称在社交平台遭到辱骂、造谣或隐私泄露。','固定网页链接、截图、账号和时间，告知维权途径；符合案件条件的依法受理。'],
+['租房纠纷','租客与房东因押金、维修或提前退租产生争议。','查看租赁合同、付款凭证、房屋交接记录，引导协商或调解。'],
+['工资争议','务工人员称工资结算、工时或合同内容存在争议。','记录用工主体、工时、工资标准和证据，告知劳动监察、仲裁等合法途径。'],
+['非法张贴','群众反映楼道、电梯或商铺外墙出现大量小广告。','拍照固定，联系物业和城管部门处理；涉及虚假信息的进一步核查。'],
+['消防隐患','商户或小区存在通道堵塞、灭火器过期或私拉电线等问题。','现场提醒整改，留存照片和检查记录；属于消防部门职责的及时转办。'],
+['车辆违停','车辆堵塞消防通道、出入口或无障碍通道。','联系车主移车，无法联系或拒不配合的，按职责转交交管或物业处理。'],
+['打架斗殴','两群人因口角升级为推搡，现场存在冲突风险。','优先确保人员安全，制止冲突、控制现场、救助伤员，依法调查取证。'],
+['威胁恐吓','群众收到电话、短信或网络消息，感到人身安全受到威胁。','记录威胁内容、时间、账号和证据，评估风险并告知防护措施。'],
+['未成年人求助','未成年人独自在外，称与家人失散或不敢回家。','安抚情绪，核实年龄、监护人及联系方式，必要时联系未成年人保护机构。'],
+['药品纠纷','群众购买药品后认为质量、价格或销售流程有问题。','保留药品、小票、包装和聊天记录，引导市场监管或医药主管部门处理。'],
+['寻人启事','家属称成年人失联，最后出现地点在辖区附近。','了解失联前状态、衣着、交通工具和社交关系，登记并协助查找。'],
+['违规经营','群众举报无照经营、虚假宣传或违规营业。','记录经营地点、主体、宣传内容和证据，转交市场监管等部门。'],
+['活动安保','大型活动现场人流密集，出现拥挤或出入口堵塞。','协助维持秩序、引导分流，联系主办方和安保力量，发现险情及时上报。']
+];
+function freshState(){return {day:1,clock:450,energy:100,satisfaction:75,standard:80,handled:0,alarms:[],cases:[],people:[],logs:[],tasks:[],current:null,usedAlarms:[],patrol:0,verified:[],seq:0}}
+function migrateState(s){
+ if(!s||typeof s!=='object')return freshState();
+ s.day=Number(s.day)||1;s.clock=Number.isFinite(Number(s.clock))?Number(s.clock):450;
+ ['energy','satisfaction','standard','handled','patrol','verified'].forEach(k=>{s[k]=Number(s[k])||0});
+ if(!Array.isArray(s.usedAlarms))s.usedAlarms=[];
+ ['alarms','cases','people','logs','tasks'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+ return s;
 }
-function timeText(){
-  const h=Math.floor(state.clock/60),m=state.clock%60;
-  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+function loadState(){
+ try{
+  for(const key of [SAVE_KEY,'police-day-playable-v2','police-day-10000-v1','police-day-sim-v2','police-day-sim-v1']){
+   const raw=localStorage.getItem(key);if(!raw)continue;
+   const s=migrateState(JSON.parse(raw));localStorage.setItem(SAVE_KEY,JSON.stringify(s));return s;
+  }
+ }catch(e){}
+ return freshState();
 }
-function addLog(text,type){
-  state.logs.unshift({id:"l"+Date.now()+Math.random().toString(16).slice(2),day:state.day,time:timeText(),text,type:type||"info"});
-  save();renderAll();
+let state=loadState();
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
+function makeId(prefix){state.seq++;return prefix+String(Date.now()).slice(-5)+pad(state.seq,3)+rand(100,999)}
+function makePerson(){
+ const name=pick(surnames)+pick(given);const gender=Math.random()>.5?'男':'女';const age=rand(18,68);
+ const idNo='4101'+pad(rand(10,99),2)+String(rand(1970,2008))+pad(rand(1,12),2)+pad(rand(1,28),2)+String(rand(1000,9999));
+ const status=Math.random()<.12?'游戏内有报警记录（虚构）':'无违法犯罪记录（虚构）';
+ const records=Math.random()<.12?[{date:`第${state.day}天`,type:'警情关联',result:'已按游戏流程登记，不代表真实违法犯罪'}]:[];
+ return {id:makeId('PMY'),name,gender,age,idNo,phone:'13'+rand(10,99)+'****'+rand(1000,9999),address:pick(places)+rand(1,120)+'号',job:pick(jobs),role:pick(['报警人','在场人员','商户负责人','目击者','求助群众']),status,records,note:'',verified:false};
 }
-function addTask(title,desc,type){
-  state.tasks.unshift({id:"t"+Date.now()+Math.random().toString(16).slice(2),title,desc,type:type||"normal",done:false});
-  save();renderHome();
+function makeAlarm(used){
+ const usedSet=used instanceof Set?used:new Set(Array.isArray(used)?used:[]);
+ let code;do{code='JQ'+pad(state.day,2)+pad(rand(1,9999),4)}while(usedSet.has(code));
+ usedSet.add(code);
+ if(Array.isArray(used)){used.length=0;used.push(...usedSet)}else{used.clear();usedSet.forEach(v=>used.add(v))}
+ const t=pick(alarmTypes);const reporter=makePerson();
+ return {id:code,type:t[0],description:t[1],handle:t[2],place:pick(places)+' '+pick(['附近','门口','停车场','二楼','一层','交叉口']),weather:pick(weather),time:state.clock,steps:[],statement:'',status:'待处置',reporter};
 }
-function openModal(title,html){
-  document.getElementById("modalTitle").textContent=title;
-  document.getElementById("modalBody").innerHTML=html;
-  document.getElementById("modal").classList.add("show");
+function addLog(text){state.logs.unshift({time:`第${state.day}天 ${fmtTime(state.clock)}`,text});if(state.logs.length>100)state.logs.length=100}
+function advance(min){state.clock+=min;if(state.clock>=1440){state.clock-=1440;state.day++;state.energy=Math.max(20,state.energy-15);addLog('跨日交班，新的值班日开始。')}state.energy=Math.max(0,Math.min(100,state.energy-Math.ceil(min/18)));save();render()}
+function render(){
+ $('clockText').textContent=`第 ${state.day} 天 ${fmtTime(state.clock)} · 值班民警`;
+ $('statHandled').textContent=state.handled;$('statSatisfaction').textContent=state.satisfaction;$('statStandard').textContent=state.standard;$('statEnergy').textContent=state.energy;
+ renderCurrent();renderTasks();renderAlarms();renderCases();renderPeople();renderRecords();
 }
-function closeModal(){document.getElementById("modal").classList.remove("show");}
-document.getElementById("btnCloseModal").addEventListener("click",closeModal);
-document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
-
-const surnames=["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","马","朱","胡","郭","何","高","林","罗","郑","梁","谢","宋","唐","许","韩","冯","邓","曹"];
-const given=["伟","芳","娜","敏","静","磊","洋","勇","艳","杰","娟","涛","明","超","秀英","霞","平","刚","桂英","梓涵","浩然","子轩","雨桐","嘉豪","欣怡","宇航","思远","一诺","若曦","建国"];
-const jobs=["店员","网约车司机","外卖骑手","小区物业","个体户","学生","厨师","保安","公司职员","自由职业","快递员","保洁员","汽修工","摆摊经营","网约车车主"];
-const districts=["金水区","二七区","中原区","管城回族区","惠济区","郑东新区","高新区","经开区","航空港区","上街区"];
-const roads=["花园路","农业路","人民路","紫荆山路","中原路","建设西路","东风路","经三路","未来路","陇海路","大学路","嵩山路","航海路","桐柏路","瑞达路","科学大道"];
-const places=["商场一楼","小区门口","停车场","便利店","公交车站","学校附近","菜市场","酒店大堂","加油站","写字楼楼下","公园入口","医院门诊楼","地铁站出口","餐饮街区","物流园"];
-
-function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
-function pick(arr){return arr[rand(0,arr.length-1)];}
-function makeId(){
-  const year=rand(1970,2005),month=String(rand(1,12)).padStart(2,"0"),day=String(rand(1,28)).padStart(2,"0");
-  return "41010"+rand(1,9)+year+month+day+String(rand(100,999))+pick("0123456789X");
+function renderCurrent(){const box=$('currentBox');const a=state.current;if(!a){box.innerHTML='<p class="muted">暂无警情。点击“领取新警情”开始。</p><button class="btn" style="width:100%;margin-top:10px" data-action="newAlarm">领取新警情</button>';return}box.innerHTML=`<div class="alarm"><h3>${esc(a.id)} · ${esc(a.type)}</h3><p><b>地点：</b>${esc(a.place)}</p><p><b>时间：</b>${fmtTime(a.time)}｜<b>天气：</b>${esc(a.weather)}</p><p>${esc(a.description)}</p><div class="row" style="margin-top:10px"><button class="btn" data-action="openAlarm" data-id="${a.id}">到达并处置</button><button class="btn secondary" data-action="openPhone">打开终端</button><button class="btn ghost" data-action="advanceTime">推进 30 分钟</button></div></div>`}
+function renderTasks(){const box=$('taskBox');if(!state.tasks.length)state.tasks=[{id:'t1',text:'领取并处置第 1 起警情',done:false},{id:'t2',text:'核验至少 1 名相关人员身份',done:false},{id:'t3',text:'完成 1 份处置记录或笔录',done:false}];box.innerHTML=state.tasks.map(t=>`<div class="list-item"><p><span class="tag ${t.done?'ok':'warn'}">${t.done?'已完成':'进行中'}</span>${esc(t.text)}</p></div>`).join('')}
+function renderAlarms(){const list=$('alarmList');if(!state.alarms.length){list.innerHTML='<p class="muted">还没有领取警情。</p>';return}list.innerHTML=state.alarms.slice(-20).reverse().map(a=>`<div class="list-item"><h3>${esc(a.id)} · ${esc(a.type)}</h3><p>${esc(a.place)}</p><p>状态：<b>${esc(a.status)}</b></p><button class="btn small" data-action="openAlarm" data-id="${a.id}">查看/继续</button></div>`).join('')}
+function renderCases(){const list=$('caseList');if(!state.cases.length){list.innerHTML='<p class="muted">还没有案件。完成警情处置后可生成案件材料。</p>';return}list.innerHTML=state.cases.slice().reverse().map(c=>`<div class="list-item"><h3>${esc(c.id)} · ${esc(c.title)}</h3><p>类型：${esc(c.type)}｜状态：${esc(c.status)}</p><p>笔录字数：${esc((c.statement||'').length)}｜经办人：值班民警</p><button class="btn small secondary" data-action="viewCase" data-id="${c.id}">查看材料</button></div>`).join('')}
+function renderPeople(){const q=($('searchPerson')?.value||'').trim().toLowerCase();let ps=state.people;if(q)ps=ps.filter(p=>[p.name,p.id,p.idNo,p.phone,p.address].join(' ').toLowerCase().includes(q));if(!ps.length){$('peopleList').innerHTML='<p class="muted">暂无人员。领取警情或在警务终端中生成、核验人员。</p>';return}$('peopleList').innerHTML=ps.slice(-30).reverse().map(p=>`<div class="list-item"><h3>${esc(p.name)} <span class="tag ${p.verified?'ok':''}">${p.verified?'已核验':'未核验'}</span></h3><p>${esc(p.role)}｜${esc(p.age)}岁｜${esc(p.gender)}</p><p>证件：${esc(maskId(p.idNo))}</p><p>状态：${esc(p.status)}</p><button class="btn small" data-action="identity" data-id="${p.id}">查看证件</button> <button class="btn small secondary" data-action="verify" data-id="${p.id}">核验</button></div>`).join('')}
+function renderRecords(){$('recordList').innerHTML=state.logs.length?state.logs.map(l=>`<div class="list-item"><p class="muted">${esc(l.time)}</p><p>${esc(l.text)}</p></div>`).join(''):'<p class="muted">还没有值班记录。</p>'}
+function maskId(v){return v.slice(0,6)+'********'+v.slice(-4)}
+function switchPage(page){document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!=='page-'+page);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0})}
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('show');$('modal').scrollTop=0}
+function closeModal(){$('modal').classList.remove('show')}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),1800)}
+function newAlarm(){if(state.energy<8){toast('精力不足，请先休息');return}const a=makeAlarm(state.usedAlarms);state.alarms.push(a);state.current=a;state.energy-=5;addLog(`领取警情 ${a.id}：${a.type}，地点 ${a.place}。`);save();render();openAlarm(a.id)}
+function openAlarm(id){const a=state.alarms.find(x=>x.id===id)||state.current;if(!a){toast('请先领取警情');return}state.current=a;closeModal();const choices=[['到达现场，观察并记录'],['核实报警人与在场人员身份'],['询问情况并制作笔录'],['固定照片、视频或物品信息'],['告知权利义务与后续流程']];const remaining=choices.filter(c=>!a.steps.includes(c[0]));const stepHtml=`<div class="notice">已完成 ${a.steps.length}/5 步。${remaining.length?'还需点击：'+remaining.map(c=>c[0]).join('；'):'现场流程已完成，请填写并保存笔录后结案。'}</div>`;openModal(a.id+' · '+a.type,`<p class="muted">${esc(a.place)}｜${fmtTime(a.time)}｜${esc(a.weather)}</p><div class="alarm"><p>${esc(a.description)}</p><p><b>处置提示：</b>${esc(a.handle)}</p></div>${stepHtml}<div>${choices.map((c,i)=>`<button class="option ${a.steps.includes(c[0])?'ok':''}" data-action="alarmStep" data-id="${a.id}" data-step="${esc(c[0])}">${a.steps.includes(c[0])?'✓ ':''}${i+1}. ${esc(c[0])}</button>`).join('')}</div><div class="field"><label>处置笔录/现场记录</label><textarea id="statementInput" placeholder="填写时间、地点、人员陈述、证据、处置结果……">${esc(a.statement)}</textarea></div><div class="row"><button class="btn secondary" data-action="saveStatement" data-id="${a.id}">保存笔录</button><button class="btn green" data-action="finishAlarm" data-id="${a.id}">完成处置</button></div><div class="row" style="margin-top:10px"><button class="btn ghost small" data-action="identity" data-id="${a.reporter.id}">核验报警人</button><button class="btn ghost small" data-action="openPhone">打开警务终端</button></div>`)}
+function alarmStep(id,step){const a=state.alarms.find(x=>x.id===id);if(!a)return;if(!a.steps.includes(step))a.steps.push(step);if(step.includes('身份')){const p=a.reporter;if(!state.people.some(x=>x.id===p.id))state.people.push(p);if(!state.verified.includes(p.id))state.verified.push(p.id);p.verified=true}state.standard=Math.min(100,state.standard+1);addLog(`${a.id}：${step}。`);save();openAlarm(id);toast('已记录：'+step)}
+function saveStatement(id){const a=state.alarms.find(x=>x.id===id);if(!a)return;const v=$('statementInput')?.value.trim()||'';if(v.length<10){toast('笔录至少填写 10 个字');return}a.statement=v;addLog(`${a.id} 保存处置笔录。`);save();toast('笔录已保存')}
+function finishAlarm(id){const a=state.alarms.find(x=>x.id===id);if(!a)return;const required=['到达现场，观察并记录','核实报警人与在场人员身份','询问情况并制作笔录','固定照片、视频或物品信息','告知权利义务与后续流程'];const missing=required.filter(x=>!a.steps.includes(x));if(missing.length){toast('还未完成：'+missing[0]);openAlarm(id);return}const liveText=$('statementInput')?.value.trim()||'';if(liveText.length>=10)a.statement=liveText;if(!a.statement||a.statement.length<10){toast('请先填写并保存至少 10 个字的笔录');return}if(a.status==='已处置'){closeModal();return}a.status='已处置';a.finishTime=state.clock;state.handled++;state.satisfaction=Math.min(100,state.satisfaction+rand(2,7));state.standard=Math.min(100,state.standard+rand(1,4));state.energy=Math.max(0,state.energy-10);const cid='AJ'+pad(state.day,2)+pad(state.handled,3);state.cases.push({id:cid,title:a.type+'处置材料',type:a.type,status:'已归档（模拟）',statement:a.statement,alarmId:a.id,reporter:a.reporter,created:fmtTime(state.clock)});state.tasks[0].done=true;if(state.verified.length)state.tasks[1].done=true;if(state.cases.length)state.tasks[2].done=true;addLog(`${a.id} 处置完成，生成案件材料 ${cid}。`);state.current=null;save();closeModal();render();toast('处置完成，案件材料已生成')}
+function identity(id){let p=state.people.find(x=>x.id===id);if(!p){p=makePerson();state.people.push(p)}closeModal();openModal('人员身份核验',`<div class="phone"><div class="screen"><div class="screen-title">虚构警务终端 · 人员信息</div><div class="kv"><b>姓名</b><span>${esc(p.name)}</span><b>性别年龄</b><span>${esc(p.gender)}，${p.age}岁</span><b>证件号码</b><span>${esc(maskId(p.idNo))}</span><b>户籍地/住址</b><span>${esc(p.address)}</span><b>职业</b><span>${esc(p.job)}</span><b>联系电话</b><span>${esc(p.phone)}</span><b>核验状态</b><span>${p.verified?'已核验':'未核验'}</span><b>游戏记录</b><span>${esc(p.status)}</span></div>${p.records.length?`<div class="notice">${p.records.map(r=>`${esc(r.date)}｜${esc(r.type)}｜${esc(r.result)}`).join('<br>')}</div>`:'<p class="muted">本游戏未生成违法犯罪记录。</p>'}${p.focus?'<div class="tag warn">重点关注（虚构）</div>':''}<div class="field"><label>核验备注</label><textarea id="personNote" placeholder="只记录游戏内处置需要的信息……">${esc(p.note)}</textarea></div><div class="row"><button class="btn green" data-action="verify" data-id="${p.id}">完成身份核验</button><button class="btn secondary" data-action="saveNote" data-id="${p.id}">保存备注</button></div></div></div><p class="muted">说明：这是游戏内随机生成的虚构资料，不代表任何真实人物，也不能用于查询真实公安数据。</p>`)}
+function verify(id){const p=state.people.find(x=>x.id===id);if(!p)return;p.verified=true;if(!state.verified.includes(id))state.verified.push(id);state.standard=Math.min(100,state.standard+2);state.tasks[1].done=true;addLog(`核验虚构人员 ${p.name}（${maskId(p.idNo)}）。`);save();identity(id);toast('身份核验完成')}
+function saveNote(id){const p=state.people.find(x=>x.id===id);if(!p)return;p.note=$('personNote')?.value.trim()||'';addLog(`保存 ${p.name} 的游戏备注。`);save();toast('备注已保存')}
+function viewCase(id){const c=state.cases.find(x=>x.id===id);if(!c)return;closeModal();openModal(c.id+' · '+esc(c.title),`<div class="kv"><b>案件类型</b><span>${esc(c.type)}</span><b>状态</b><span>${esc(c.status)}</span><b>关联警情</b><span>${esc(c.alarmId)}</span><b>生成时间</b><span>${esc(c.created)}</span><b>报警人</b><span>${esc(c.reporter.name)}｜${esc(maskId(c.reporter.idNo))}</span></div><h3>笔录/处置材料</h3><textarea readonly style="min-height:180px">${esc(c.statement)}</textarea><div class="row" style="margin-top:10px"><button class="btn secondary" data-action="exportCase" data-id="${c.id}">复制案件材料</button></div>`)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);toast('已复制')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('已复制')}}
+function exportCase(id){const c=state.cases.find(x=>x.id===id);if(!c)return;copyText(`${c.id} ${c.title}\n类型：${c.type}\n状态：${c.status}\n关联警情：${c.alarmId}\n报警人：${c.reporter.name} ${maskId(c.reporter.idNo)}\n\n${c.statement}`)}
+function openPhone(){closeModal();openModal('警务终端（虚构）',`<div class="phone"><div class="screen"><div class="screen-title">郑安城模拟警务终端</div><p class="muted">本终端只读取游戏生成的数据，不联网、不连接真实公安系统。</p><div class="grid2"><button class="btn" data-action="phonePeople">人员查询</button><button class="btn secondary" data-action="phoneCases">案件查询</button><button class="btn ghost" data-action="phoneRecords">值班记录</button><button class="btn green" data-action="newAlarm">接处警</button></div><div class="field" style="margin-top:14px"><label>输入虚构姓名/编号</label><input id="phoneSearch" class="input" placeholder="例如：王、PMY、JQ010001"></div><button class="btn" style="width:100%" data-action="phoneSearch">查询游戏数据</button><div id="phoneResult" style="margin-top:12px"></div></div></div>`)}
+function phonePeople(){switchPage('people');closeModal();setTimeout(()=>$('searchPerson')?.focus(),100)}
+function phoneCases(){switchPage('case');closeModal()}
+function phoneRecords(){switchPage('record');closeModal()}
+function phoneSearch(){const q=($('phoneSearch')?.value||'').trim().toLowerCase();const box=$('phoneResult');const ps=q?state.people.filter(p=>[p.name,p.id,p.idNo,p.phone,p.address].join(' ').toLowerCase().includes(q)):state.people;const als=q?state.alarms.filter(a=>[a.id,a.type,a.place,a.description].join(' ').toLowerCase().includes(q)):state.alarms;let html='';if(ps.length)html+=ps.map(p=>`<div class="list-item"><h3>${esc(p.name)} <span class="tag">${p.verified?'已核验':'未核验'}</span></h3><p>${esc(maskId(p.idNo))}｜${esc(p.status)}</p><button class="btn small" data-action="identity" data-id="${p.id}">查看</button></div>`).join('');if(als.length)html+=als.map(a=>`<div class="list-item"><h3>${esc(a.id)} · ${esc(a.type)}</h3><p>${esc(a.place)}</p><button class="btn small" data-action="openAlarm" data-id="${a.id}">查看警情</button></div>`).join('');box.innerHTML=html||`<p class="muted">${q?'未找到匹配的虚构数据。':'暂无人员或警情，先领取警情或生成人员。'}</p>`}
+function patrol(){if(state.energy<5){toast('精力不足');return}state.patrol+=20;state.energy-=5;state.satisfaction=Math.min(100,state.satisfaction+1);addLog('巡逻 20 分钟，检查重点区域并记录情况。');advance(20);toast('巡逻完成，时间推进 20 分钟')}
+function rest(){state.energy=Math.min(100,state.energy+25);addLog('短暂休息 30 分钟，恢复精力。');advance(30);toast('休息完成，精力恢复')}
+function advanceTime(){advance(30);toast('时间推进 30 分钟')}
+function exportLog(){const text=state.logs.map(l=>`${l.time} ${l.text}`).join('\n');copyText(text||'暂无记录')}
+function resetGame(){if(!confirm('确定清空当前游戏存档？'))return;localStorage.removeItem(SAVE_KEY);state=freshState();save();closeModal();render();toast('已清空并重置')}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-page]');if(nav){switchPage(nav.dataset.page);return}
+ const btn=e.target.closest('[data-action]');if(!btn)return;
+ const action=btn.dataset.action;const id=btn.dataset.id;
+ try{
+  switch(action){
+   case 'newAlarm':newAlarm();break;
+   case 'openAlarm':openAlarm(id);break;
+   case 'alarmStep':alarmStep(id,btn.dataset.step);break;
+   case 'saveStatement':saveStatement(id);break;
+   case 'finishAlarm':finishAlarm(id);break;
+   case 'identity':identity(id);break;
+   case 'verify':verify(id);break;
+   case 'saveNote':saveNote(id);break;
+   case 'viewCase':viewCase(id);break;
+   case 'exportCase':exportCase(id);break;
+   case 'openPhone':openPhone();break;
+   case 'phonePeople':phonePeople();break;
+   case 'phoneCases':phoneCases();break;
+   case 'phoneRecords':phoneRecords();break;
+   case 'phoneSearch':phoneSearch();break;
+   case 'searchPeople':renderPeople();break;
+   case 'patrol':patrol();break;
+   case 'rest':rest();break;
+   case 'advanceTime':advanceTime();break;
+   case 'exportLog':exportLog();break;
+   case 'reset':resetGame();break;
+   case 'closeModal':closeModal();break;
+  }
+ }catch(err){console.error(err);toast('操作失败：'+err.message)}
+});
+$('searchPerson')?.addEventListener('input',renderPeople);
+render();
+if(location.search.includes('selftest=1')){
+ setTimeout(()=>{
+  try{
+   newAlarm();const a=state.current;
+   ['到达现场，观察并记录','核实报警人与在场人员身份','询问情况并制作笔录','固定照片、视频或物品信息','告知权利义务与后续流程'].forEach(s=>alarmStep(a.id,s));
+   $('statementInput').value='报警人称双方因排队发生争执，民警到场后分别询问、固定现场情况并制作笔录。';saveStatement(a.id);finishAlarm(a.id);
+   identity(a.reporter.id);verify(a.reporter.id);closeModal();openPhone();$('phoneSearch').value='PM';phoneSearch();
+   document.title='SELFTEST_PASS';
+   const d=document.createElement('div');d.id='selftest-result';d.textContent=`PASS alarms=${state.alarms.length} cases=${state.cases.length} people=${state.people.length}`;document.body.appendChild(d);
+  }catch(e){document.title='SELFTEST_FAIL';const d=document.createElement('div');d.id='selftest-result';d.textContent='FAIL '+e.message;document.body.appendChild(d)}
+ },100);
 }
-function maskId(v){return v.slice(0,6)+"********"+v.slice(-4);}
-function makeNpc(role){
-  const gender=Math.random()>.5?"男":"女";
-  const hasRecord=Math.random()<.14;
-  const focused=Math.random()<.05;
-  return {
-    id:"NPC"+Date.now()+Math.random().toString(16).slice(2,7),
-    name:pick(surnames)+pick(given),
-    gender,age:rand(19,58),role:role||"群众",
-    idNo:makeId(),
-    address:"郑安城"+pick(districts)+"虚构小区"+rand(1,30)+"号楼"+rand(101,2504)+"室",
-    job:pick(jobs),
-    phone:"1"+pick(["38","39","36","35","37","58"])+"****"+String(rand(1000,9999)),
-    status:focused?"重点关注：虚构人员":hasRecord?"存在已处理的虚构违法记录":"未发现当前违法犯罪记录",
-    records:hasRecord?[rand(2018,2024)+"年曾因虚构治安违法行为被依法处理，案件已办结"]:[],
-    focused,
-    warning:focused?"系统提示：该虚构人员存在未结案件信息，需按法定程序进一步核实。":null,
-    verified:false,
-    note:""
-  };
-}
-
-if(!state.npcs.length){
-  for(let i=0;i<12;i++)state.npcs.push(makeNpc("社区人员"));
-  save();
-}
-
-/* 200 类警情模板；编号、地点、人物、物品、时间、细节继续随机，可组合出 10000 个不重复结果。 */
-const alarmKinds=[
-["纠纷","商业街摊位","因摊位位置和经营声音发生争吵，双方情绪激动","摊主、顾客、市场管理员","先隔离双方，了解争执起因，查看是否有人员受伤或财产损失","如属于民事纠纷，依法调解；如涉嫌违法，继续调查并固定证据"],
-["纠纷","小区门口","因停车和通行问题发生争执，现场有多名围观群众","车主、保安、居民","控制现场秩序，询问双方和证人，登记车辆信息","根据事实和证据判断是否需要受案、调解或移交相关部门"],
-["纠纷","餐饮店内","顾客与店员因菜品、结账和服务问题发生口角","顾客、店员、厨师","先安抚情绪，分别询问，查看消费记录和监控","能调解的依法调解；涉嫌违法的按程序处理"],
-["纠纷","快递驿站","取件人与驿站工作人员因包裹丢失和赔偿问题发生争执","取件人、驿站负责人、快递员","核对取件记录、监控、物流信息和物品价值","组织双方协商；涉及违法犯罪的依法调查"],
-["盗窃","商场","顾客称随身物品在购物期间遗失","报警人、商场保安、店员","询问物品特征、丢失时间、价值和定位信息，调取监控","符合条件的依法受案并继续侦查"],
-["盗窃","公交车站","乘客称手机在候车或上车时被人拿走","报警人、公交司机、乘客","核实上下车时间、人员拥挤情况和监控覆盖范围","登记线索，调取相关视频并按程序移交"],
-["盗窃","停车场","车主称车内财物被盗，车窗有损坏痕迹","车主、停车场管理员","保护现场，拍照固定痕迹，询问停车时间和物品损失","依法开展现场勘查、取证和调查"],
-["盗窃","居民楼","住户称家中门锁异常，室内物品丢失","住户、物业人员、邻居","确认是否有人员受伤，保护现场，询问出入时间","依法登记、勘查、调取监控并开展调查"],
-["走失","火车站","老人与家属走散，无法说清具体住址和电话","老人、车站工作人员、家属","提供休息和饮水，检查随身物品，核实身份并联系家属","做好交接和登记，必要时联动指挥中心"],
-["走失","公园","儿童与家长走失，现场人员较多","儿童、家长、公园工作人员","安抚儿童，确认衣着、姓名、年龄和体貌特征，广播寻找","找到家属后核验身份并做好记录"],
-["走失","医院","行动不便的病人离开病房后未返回","家属、医护人员、保安","了解病人身体状况、衣着和最后出现位置，调取监控","联系院方和指挥中心协助查找"],
-["交通事故","十字路口","两车发生剐蹭，双方对事故责任说法不一致","双方驾驶人、目击者","确认是否有人受伤，设置安全警示，拍照固定现场","依法登记并移交交警处理"],
-["交通事故","高速出入口","车辆发生追尾，车辆无法移动，后方有排队","驾驶人、乘车人、路政人员","设置警示标志，疏导车辆，检查伤员并呼叫救援","固定证据，移交交警和救援部门"],
-["交通事故","小区道路","车辆与行人发生碰撞，行人称腰部不适","驾驶人、行人、物业人员","先确认伤情并联系急救，保护现场，登记双方信息","依法移交交警，必要时协助就医"],
-["家暴","居民家中","家人之间发生冲突，报警人称有人受伤","报警人、当事人、邻居","先评估安全风险，分开询问，检查伤情并收集证据","依法处置，告知就医、验伤、保护和求助途径"],
-["噪音","居民楼","夜间持续存在较大噪声，影响邻居休息","报警人、住户、物业人员","核实噪声来源、时间和现场情况，进行劝阻和登记","多次劝阻无效的，根据事实依法处理"],
-["诈骗","银行网点","群众准备向陌生账户转账，银行工作人员怀疑遭遇诈骗","转账人、银行工作人员","立即劝阻，询问转账理由和对方身份，判断是否存在诈骗风险","必要时联系指挥中心，做好防诈提示和笔录"],
-["诈骗","手机店","顾客称被诱导购买高价设备或办理贷款","顾客、店员、门店负责人","核实合同、付款记录、聊天记录和宣传内容","属于诈骗的依法受案；属于消费争议的引导合法维权"],
-["财物损坏","停车场","车辆玻璃被砸，车主怀疑与人发生矛盾","车主、保安、目击者","保护现场，登记损失，调取监控和行车记录仪","根据证据和损失情况依法处理"],
-["财物损坏","商铺门口","门店招牌和设施被损坏，经营者要求处理","店主、物业人员","拍照固定损坏情况，询问目击人员和监控位置","依法调查并根据损失情况处理"],
-["醉酒","烧烤摊","一名男子醉酒后纠缠他人，现场秩序混乱","醉酒人员、摊主、顾客","确保自身和他人安全，控制现场，防止冲突升级","具备违法情形的依法处置；需要救助的联系急救或家属"],
-["醉酒","酒店大堂","醉酒人员在大厅吵闹并影响其他住客","酒店员工、醉酒人员","询问是否受伤，联系同行人员或家属，必要时依法处置","做好执法记录和现场交接"],
-["求助","立交桥下","一名群众身体不适，无法自行离开","求助人、路过群众","询问症状，联系急救，避免其继续处于危险区域","协助急救并登记身份信息"],
-["求助","社区","群众因证件丢失、无法办理业务前来求助","求助人、社区工作人员","说明办理流程和所需材料，引导至相关窗口","属于公安业务范围的按规定办理"],
-["行李遗失","客运站","旅客称行李遗落在候车区或班车附近","旅客、客运站工作人员","核对行李特征、乘车信息和监控，联系班车司机","找到后核验身份并登记交接"],
-["物品遗失","地铁口","乘客称背包遗失，内有证件和工作资料","乘客、地铁工作人员","调取进站和安检记录，联系失物招领，询问包内物品","依法登记并协助查找"],
-["违规经营","临街门店","门店存在占道经营、堆放杂物和影响通行的情况","店主、居民、城管工作人员","核实占道范围和影响，进行劝阻、告知和记录","属于职责范围的依法处理，其他问题移交相关部门"],
-["无证摆摊","夜市","流动摊位占用消防通道，周边群众反映拥堵","摊主、居民、市场管理方","确认是否影响通行和消防通道，进行劝导并记录","按照职责分工移交或联合处理"],
-["宠物纠纷","小区内","宠物未牵绳惊吓到路人，双方发生争执","宠物主人、路人、物业人员","核实宠物是否造成伤害，提醒规范管理，登记信息","涉及伤害或违法行为的依法处理"],
-["邻里纠纷","居民楼","上下楼层因漏水、装修和生活噪音发生矛盾","楼上住户、楼下住户、物业","查看漏水位置和装修情况，分别听取意见，组织调解","调解不成的告知合法解决途径"],
-["合同纠纷","办公场所","双方因租赁合同或服务合同履行问题产生争议","出租人、承租人、中介","核实合同、付款凭证、聊天记录和交接情况","属于民事争议的引导诉讼或调解；涉嫌违法的依法处理"],
-["消费纠纷","餐馆","顾客称菜品存在异物，要求退款和赔偿","顾客、店主、食品安全员","核实菜品、账单、监控和就医情况，固定证据","消费争议引导调解；涉及食品安全的移交相关部门"],
-["商品纠纷","快递网点","收件人称收到的商品破损、缺少配件或与描述不符","收件人、商家、快递员","核实包裹状态、面单、监控和购物记录","根据证据引导平台、商家或相关部门处理"],
-["网络纠纷","出租屋","双方因网络账号、虚拟物品或线上交易产生争执","报警人、对方、室友","了解交易过程、聊天记录、转账记录和账号信息","涉嫌诈骗或违法的依法调查；普通民事纠纷引导维权"],
-["威胁恐吓","小区","报警人称收到威胁信息，担心自身安全","报警人、被举报人员、邻居","核实信息来源、内容、时间和现实风险，固定截图","存在违法情形的依法受案调查"],
-["骚扰纠缠","公司楼下","报警人称被他人长期尾随、骚扰，影响正常生活","报警人、相关人员、保安","核实尾随、通话、信息和监控证据，进行法律告知","符合条件的依法处理并告知保护途径"],
-["寻人启事","社区","家属称患有认知障碍的老人外出后未归","家属、社区人员、邻居","确认体貌、衣着、病史和最后出现位置，发布协查信息","联动指挥中心、监控和社区力量查找"],
-["儿童走失","游乐场","儿童在游乐设施附近与家长走散","家长、游乐场工作人员","确认儿童特征，封闭相关出口或安排广播，查看监控","找到后核验身份并做好记录"],
-["车辆被盗","小区","车主称电动车或摩托车不见了","车主、物业、保安","核实车辆购买凭证、停放位置、监控和钥匙情况","依法受案并开展调查"],
-["车辆违停","消防通道","车辆长期停放在消防通道，影响救援和通行","车主、居民、物业","联系车主挪车，拍照固定并告知风险","拒不配合或存在违法情形的依法处理"],
-["交通拥堵","学校门口","放学时段车辆乱停乱放，造成通行困难","家长、交警、学校保安","疏导交通，劝阻违停，记录拥堵原因","移交交警或联合学校进行管理"],
-["交通事故逃逸","路口","报警人称车辆发生碰撞后驶离现场","报警人、目击者、路口值守人员","记录车辆颜色、车牌、车型、行驶方向和时间","调取监控并移交交警调查"],
-["交通违法","主干道","群众举报车辆闯红灯、逆行或恶意别车","举报群众、驾驶人","固定视频、时间、地点和车辆信息","移交交警部门核查处理"],
-["饮酒纠纷","餐馆","同桌人员因饮酒和言语问题发生冲突","聚餐人员、店主、服务员","确认是否有伤情和持续冲突，隔离双方","依法调解或受案处理"],
-["打架斗殴","夜市","多名人员发生推搡和争吵，现场秩序混乱","参与人员、摊主、目击者","先控制现场和防止进一步伤害，请求支援，救治伤员","依法调查、取证和处理"],
-["故意伤害","出租屋","报警人称被人殴打，身体有疼痛或外伤","受害人、嫌疑人、室友","检查伤情，联系急救，固定伤情照片和证人证言","依法受案、调查并告知验伤程序"],
-["抢夺","人行道","路人称随身财物被突然夺走","受害人、目击者、商户","记录逃跑方向、衣着、交通工具和财物特征","立即上报指挥中心，调取监控并开展调查"],
-["入室盗窃","居民楼","住户回家发现房门被撬，室内财物丢失","住户、物业、邻居","保护现场，禁止无关人员进入，登记损失","通知技术勘查并依法立案调查"],
-["盗窃电动车","车棚","车棚内电动车被盗，监控可能记录可疑人员","车主、物业、看车人员","核对车辆信息、监控时段和出入记录","依法调查并串并同类案件"],
-["扒窃","公交站台","乘客称口袋内手机或钱包被扒走","受害人、公交司机、乘客","询问被盗时间、站点、人员接触情况","调取监控并移交调查"],
-["诈骗电话","家中","群众接到冒充客服或公检法的电话，准备转账","受害人、家属","说明常见诈骗手法，核实电话、账户和转账记录","劝阻转账并依法登记线索"],
-["虚假投资","写字楼","群众称被诱导参与虚假投资平台，无法提现","投资人、公司员工","收集合同、转账、宣传资料和聊天记录","涉嫌诈骗的依法调查；普通经济纠纷引导司法途径"],
-["刷单诈骗","宿舍","学生称参与刷单后不断充值，发现无法提现","学生、室友","固定聊天、转账、平台页面和银行卡信息","立即劝阻并依法受案"],
-["网络赌博","出租屋","群众举报有人利用网络平台组织赌博","举报人、相关人员","核实平台、账号、资金流向和参与方式","依法调查并按职责处理"],
-["非法经营","商铺","门店疑似无证经营、违规售卖特殊商品","群众、店主、市场人员","核实经营范围、许可证、商品来源和销售记录","属于公安职责的依法处理，其他移交主管部门"],
-["危险物品","仓库","群众举报仓库内存放可能危险的物品","举报人、仓库管理员","不贸然进入，先确认物品性质、数量和安全风险","按规定上报并由专业力量处置"],
-["违规燃放","居民区","节假日期间有人在禁燃区域燃放烟花爆竹","居民、燃放人员、物业","制止危险行为，核实时间、地点和人员","根据当地规定依法处理"],
-["流浪人员","桥洞","一名流浪人员长期滞留，身体状况不佳","流浪人员、路人、社区","了解身份、健康状况和求助需求，联系救助部门","做好救助衔接和记录"],
-["精神病倾向","小区","群众称有人情绪异常、言语混乱并威胁邻居","邻居、家属、社区","保持安全距离，确认是否存在现实危险，联系家属和医疗资源","必要时依法协助送医或采取安全措施"],
-["轻生求助","楼顶","群众称有人在楼顶情绪低落，有危险倾向","报警人、家属、物业","划定安全区域，稳定情绪，请求专业救援和医疗支持","按应急处置流程处理，避免刺激当事人"],
-["煤气异味","居民家中","住户闻到明显煤气味，担心发生危险","住户、邻居、燃气公司","禁止明火和电器开关，疏散人员，联系燃气专业人员","配合处置并登记现场情况"],
-["电梯困人","小区","电梯故障导致人员被困，被困者无法离开","被困人员、物业、维保人员","安抚被困人员，联系电梯维保和消防救援，不擅自撬门","做好现场值守和交接"],
-["房屋漏水","楼下住户","楼上漏水导致吊顶和家具受损，双方协商不成","楼上住户、楼下住户、物业","查看漏水点、损失情况和维修记录，组织协商","调解不成告知民事诉讼途径"],
-["车位纠纷","地下车库","业主因固定车位使用和转租问题发生争执","业主、物业、车位使用人","核对产权、租赁、物业合同和车位使用记录","属于民事争议的引导协商或诉讼"],
-["噪音扰民","健身房","夜间健身器械撞击声影响居民休息","居民、健身房负责人","核实营业时间、隔音措施和实际噪声","依法劝阻；符合条件的移交主管部门"],
-["宠物伤人","小区","犬只咬伤路人，双方就医疗费用发生争议","伤者、犬主、物业","核实犬只是否牵绳、免疫和现场情况，协助就医","依法处理并告知赔偿和维权途径"],
-["儿童走失","商场","儿童在商场与家长失散，商场广播未找到","家长、安保、商场工作人员","调取监控、封闭关键出口、核对儿童衣着特征","找到后核验身份并交接"],
-["老人被骗","社区","老人被推销人员诱导购买高价产品","老人、家属、销售人员","核实宣传内容、付款凭证、合同和聊天记录","涉嫌诈骗的依法调查；消费纠纷引导退款或投诉"],
-["假币纠纷","菜市场","摊主称收到疑似假币，双方发生争执","摊主、顾客、市场管理","保护纸币和交易记录，不自行扣押或传播，依法核验","属于违法犯罪的依法处理"],
-["伪造证件","酒店","入住人员使用的证件信息存在异常","酒店工作人员、住客","核实身份信息和入住登记，按规定上报","依法核查并做好记录"],
-["无证驾驶","道路","群众举报车辆驾驶人员未取得驾驶证","举报人、驾驶人、交警","记录车辆、位置、时间和行驶方向，移交交警","按交通违法程序处理"],
-["酒驾嫌疑","餐饮街","驾驶人饮酒后准备驾车离开，周围群众劝阻无效","报警人、驾驶人、代驾","劝阻驾驶行为，保护现场并通知交警","依法移交交警检测处理"],
-["车辆刮擦","小区","车辆停放后被刮擦，车主找不到肇事车辆","车主、物业、保安","调取监控，核对车辆位置、损伤和出入记录","移交交警或依法调查"],
-["追尾事故","隧道","隧道内发生追尾，后方车辆排队","驾驶人、乘客、路政人员","设置警示，疏导交通，确认伤员和车辆情况","移交交警和救援部门"],
-["货物掉落","快速路","货车货物散落路面，存在通行危险","驾驶人、路政、过往车辆","设置警示，协助清理，登记货物和车辆信息","配合交警和路政处理"],
-["占道经营","学校周边","流动摊贩占用非机动车道，影响学生通行","家长、摊贩、城管","核实占道范围和安全隐患，进行劝导","移交城管或联合管理"],
-["聚众赌博","棋牌室","群众举报棋牌室有人聚众赌博","举报人、经营者、参赌人员","依法核实赌博行为、赌资和参与人员","按规定调查处理"],
-["卖淫嫖娼线索","出租屋","群众举报出租屋内存在违法交易线索","举报人、房东、社区","保护举报人信息，按程序核查，不泄露侦查细节","符合条件的依法查处"],
-["吸毒线索","宾馆","群众反映宾馆内有人行为异常并疑似使用违禁物品","举报人、宾馆工作人员","按程序核实，注意执法安全，禁止擅自接触可疑物品","依法开展调查和处置"],
-["违禁物品","快递点","收件包裹内发现疑似管制物品或违禁品","快递员、收件人、网点负责人","停止派送，保护现场并上报，不擅自拆封或转移","按规定移交专业部门"],
-["网络辱骂","社区","有人在群聊中持续辱骂、造谣并威胁他人","受害人、群成员、群主","固定群聊记录、账号信息和传播范围","符合违法条件的依法处理"],
-["网络诽谤","公司","有人发布不实信息，导致当事人名誉受损","受害人、发布者、平台","收集截图、链接、传播量和身份线索","依法告知维权途径并开展调查"],
-["隐私泄露","小区","居民个人信息被张贴或在网络传播","受害人、物业、相关人员","固定证据，核实信息来源和传播范围","涉嫌违法的依法处理"],
-["电信诈骗","学校","学生收到冒充老师的转账消息，准备向家长要钱","学生、老师、家长","核实账号和身份，提醒家长不要转账，固定聊天记录","依法受案并开展防诈宣传"],
-["贷款诈骗","家中","群众称被要求缴纳保证金、解冻金后仍无法放款","借款人、家属","收集贷款合同、转账记录和聊天记录","涉嫌诈骗的依法调查"],
-["冒充客服","家中","群众接到“商品质量问题可退款”电话并被引导下载软件","受害人、家属","劝阻屏幕共享和转账，保留通话及支付记录","依法登记并开展反诈处置"],
-["冒充公检法","家中","诈骗分子称受害人涉嫌犯罪，要求将资金转入安全账户","受害人、家属","明确告知不存在所谓安全账户，劝阻转账","依法开展反诈劝阻和调查"],
-["虚假招聘","写字楼","求职者称被收取培训费、服装费或押金后无法入职","求职者、招聘方","核实招聘信息、合同、收费凭证和公司资质","涉嫌诈骗的依法调查；劳动纠纷引导劳动部门"],
-["黑中介","租房平台","租客称中介虚假承诺、收取费用后不提供房源","租客、中介、房东","核对租赁合同、付款凭证、聊天记录和房屋信息","涉嫌违法的依法处理；民事纠纷引导维权"],
-["租房纠纷","出租屋","租客与房东因押金、维修和提前退租发生争议","租客、房东、中介","查看合同、交接记录、维修照片和付款凭证","组织调解或告知诉讼、仲裁途径"],
-["物业纠纷","小区","业主因物业费、服务质量和公共区域使用发生争议","业主、物业经理、业委会","核实服务合同、缴费记录和投诉记录","属于民事纠纷的引导协商，其他问题移交主管部门"],
-["噪音扰民","商铺","商铺音响音量过大，影响附近居民休息","居民、店主、物业","检测或记录音量、时间和影响范围，进行劝阻","符合处罚条件的依法处理"],
-["油烟扰民","餐馆","餐饮油烟和气味影响楼上居民","居民、店主、环保人员","核实排烟设施、营业执照和经营情况","移交生态环境或市场监管部门"],
-["违法建筑","小区","业主在楼顶或公共区域搭建构筑物","业主、物业、城管","拍照记录位置、面积和施工情况","移交城管或相关主管部门"],
-["消防隐患","商铺","商户违规使用易燃材料、堵塞安全出口","商户、员工、消防人员","指出隐患并记录，责令整改或移交消防部门","按职责依法处理"],
-["电梯故障","商场","电梯突然停运，有乘客被困","被困乘客、商场维保人员","安抚乘客，联系维保和救援，禁止强行扒门","做好现场值守和交接"],
-["井盖损坏","道路","路面井盖缺失或松动，存在行人坠落风险","路人、市政人员、物业","设置警示，通知责任单位，记录位置和时间","移交市政或责任单位处理"],
-["路灯损坏","小区","夜间路灯不亮，居民担心安全","居民、物业、市政人员","核实位置和影响范围，通知维修单位","做好登记和回访"],
-["疑似走失","车站","一名无陪伴儿童独自在车站活动","儿童、车站工作人员","安抚儿童，询问姓名、家长电话和体貌特征","联系家属或相关救助部门"],
-["醉酒走失","广场","醉酒人员无法说清住址，独自在广场徘徊","醉酒人员、路人、巡逻民警","确认身体状况，联系家属或救助部门，防止意外","做好交接和记录"],
-["精神障碍人员","街道","精神障碍人员在公共区域捡拾物品，存在失控风险","路人、家属、社区","保持安全距离，联系家属和医疗资源","必要时依法协助处置"],
-["流浪犬","小区","流浪犬在小区内追赶居民，存在伤人风险","居民、物业、城管","设置安全提示，联系犬只管理部门或救助组织","按当地规定处理"],
-["宠物走失","小区","宠物走失后主人寻找，担心被他人带走","主人、保安、邻居","核对宠物照片、特征、项圈和监控","协助查找并登记交接"],
-["贵重物品遗失","出租车","乘客称手机或钱包遗落在出租车上","乘客、司机、平台客服","联系平台和司机，核对上下车时间和车牌","找到后核验身份并归还"],
-["物品被冒领","快递站","有人冒领他人快递，收件人要求处理","收件人、冒领者、快递员","核对身份、取件记录、监控和物品信息","涉嫌盗窃或诈骗的依法调查"],
-["车辆剐蹭逃逸","停车场","车辆被刮后肇事车辆离开，车主要求追查","车主、物业、保安","固定现场照片、监控和车辆损伤","移交交警或依法调查"],
-["停车纠纷","商场","车主因车位被占与对方发生争执","双方车主、保安","核实车位权属、停车记录和现场情况","调解或移交相关部门"],
-["后备箱财物被盗","停车场","车主离开后后备箱物品丢失","车主、停车场管理员","保护现场，调取监控，核对物品价值","依法受案调查"],
-["车内物品被盗","路边","车主称车内零钱、烟酒等物品丢失","车主、目击者","查看门窗损坏、监控和停车记录","依法调查"],
-["手机被抢","小巷","受害人称手机被抢，嫌疑人向路口逃跑","受害人、目击者、商户","记录逃跑方向、衣着、交通工具和被抢物品","立即上报并调取监控"],
-["电动车被抢","道路","受害人称电动车被强行骑走","受害人、目击者、路人","记录车辆特征、人员信息和逃跑方向","依法立案并开展追查"],
-["银行卡被盗刷","家中","群众发现银行卡出现非本人交易","持卡人、银行客服","冻结账户，保存交易记录、短信和消费凭证","依法受案并调查"],
-["账号被盗","出租屋","群众称社交账号被盗，骗子向亲友借钱","账号主人、亲友、平台","固定登录记录、转账记录和聊天内容","依法调查并提示亲友防骗"],
-["游戏账号诈骗","网吧","未成年人称游戏账号被他人骗取","未成年人、家长、网吧工作人员","收集账号交易记录、聊天记录和转账凭证","依法处理并联系家长"],
-["网络直播诈骗","家中","受害人称被诱导打赏、转账或购买虚假服务","受害人、家属、平台","固定直播、聊天、付款和账号信息","涉嫌诈骗的依法调查"],
-["虚假中奖","手机","群众收到中奖信息，对方要求先交保证金","受害人、家属","识别诈骗话术，劝阻转账，保存信息","依法登记和反诈宣传"],
-["冒充领导","公司","有人冒充领导要求财务人员紧急转账","财务人员、公司负责人","通过原有渠道核实身份，暂停转账","涉嫌诈骗的依法调查"],
-["虚假客服退款","家中","骗子以商品质量问题为由诱导下载会议软件","受害人、家属","关闭屏幕共享，停止转账并拨打官方电话","依法登记和反诈劝阻"],
-["保健品诈骗","社区","老年人被推销高价保健品，家属认为受骗","老人、家属、销售人员","核实宣传功效、合同、付款和产品资质","涉嫌诈骗的依法调查，其他移交市场监管"],
-["养老诈骗","社区","老人被诱导投资养老项目，承诺高额回报","老人、家属、项目工作人员","收集合同、转账、宣传材料和人员信息","依法调查并开展反诈宣传"],
-["冒充军人","宾馆","有人冒充军人采购物资并要求垫付货款","商户、宾馆工作人员","核实证件、单位和采购流程，警惕虚假身份","涉嫌诈骗的依法调查"],
-["冒充执法人员","店铺","有人冒充执法人员要求罚款或转账","店主、真实执法人员","要求出示证件并通过官方渠道核实","涉嫌诈骗或招摇撞骗的依法处理"],
-["敲诈勒索","店铺","有人以举报、曝光或闹事为由索要钱财","店主、勒索者、监控人员","固定聊天、录音、转账和威胁内容","依法调查并告知证据保存方式"],
-["寻衅滋事","夜市","多人酒后无故拦阻、辱骂或滋扰路人","受害人、摊主、目击者","控制现场，分离人员，收集监控和证人证言","依法调查处理"],
-["故意损毁财物","小区","有人因纠纷砸坏邻居门窗或车辆","受害人、嫌疑人、物业","拍照固定损失，核实监控和证人","依法调查并评估损失"],
-["故意伤害","酒吧","双方因口角升级为肢体冲突，有人受伤","当事人、保安、目击者","确认伤情并呼叫急救，隔离双方，保护证据","依法受案调查"],
-["非法限制人身自由","出租屋","报警人称有人不让其离开房间","报警人、家属、房东","优先确保人身安全，核实是否存在限制自由","依法处置，必要时请求增援"],
-["家庭暴力","卧室","报警人称伴侣威胁并摔砸物品，自己不敢离开","受害人、当事人、邻居","评估现实危险，分开询问，协助就医和取证","依法处理并告知保护措施"],
-["遗弃求助","医院","家属长期不接回行动不便的老人，老人无人照护","老人、医护人员、社区","核实家属身份和联系方式，联系社区、民政等部门","做好救助衔接和记录"],
-["未成年人迷路","学校","小学生放学后找不到家长，独自在路边","儿童、老师、保安","安抚儿童，联系家长和学校，核验身份","安全交接并记录"],
-["未成年人被欺负","学校附近","家长反映孩子被同学围堵、辱骂或索要物品","家长、孩子、学校老师","询问经过、伤情和证据，联系学校共同处理","依法调查并保护未成年人隐私"],
-["校园纠纷","学校门口","学生之间发生冲突，家长在门口争执","学生、家长、老师","隔离家长，核实情况，避免矛盾扩大","属于校园管理的协同处理，违法的依法办理"],
-["交通肇事逃逸","路口","车辆撞人后离开，伤者被送到医院","伤者家属、目击者、交警","记录车辆和逃逸方向，调取监控，通知交警","依法移交并配合调查"],
-["交通事故争议","停车场","双方对倒车、剐蹭责任说法不一","双方驾驶人、保安","固定现场、拍照、调取行车记录仪","移交交警或按程序调解"],
-["饮酒后驾车","餐厅门口","驾驶人准备开车，周围人劝阻无效","报警人、驾驶人、代驾","阻止驾车，通知交警，避免冲突升级","依法移交交警处理"],
-["无证驾驶","道路","交警检查时发现驾驶人无法提供有效证件","驾驶人、乘车人","依法核查身份、驾驶证和车辆信息","移交交警依法处理"],
-["超限运输","道路","货车装载货物明显超高、超宽，影响通行","货车司机、路政人员","记录车辆、货物和行驶位置，配合路政处理","移交相关部门"],
-["危险驾驶线索","高速","群众举报车辆在高速上追逐竞驶","举报人、高速交警","记录车牌、车型、方向、时间和视频","移交高速交警核查"],
-["违规停车","消防通道","多辆车占用消防通道，居民无法通行","居民、车主、物业","联系车主挪车，拍照记录，告知法律后果","拒不改正的依法处理"],
-["噪声扰民","工地","夜间施工产生较大噪声，周边居民报警","居民、施工负责人、城管","核实施工许可、时间和噪声情况","移交城管或生态环境部门"],
-["扬尘污染","工地","施工场地扬尘明显，影响周边道路和居民","居民、施工单位、城管","拍照记录，核实围挡、覆盖和洒水措施","移交主管部门处理"],
-["占道经营","步行街","摊位占用盲道和人行通道，行人通行困难","居民、摊主、城管","劝导清理，记录占道位置和时间","移交城管处理"],
-["违法广告","街边","商户张贴虚假、违法广告或使用不当宣传","居民、店主、市场监管","固定广告内容和位置，移交市场监管","按职责处理"],
-["消费欺诈","美容院","消费者称被诱导贷款购买高价美容项目","消费者、门店工作人员","核实合同、贷款、付款和宣传内容","涉嫌诈骗的依法调查，其他移交市场监管"],
-["预付卡纠纷","健身房","健身房停业，会员要求退还预付费用","会员、负责人、市场监管","收集合同、付款记录和停业通知","民事纠纷引导维权，涉嫌诈骗的依法调查"],
-["房租诈骗","租房平台","租客付款后发现房源不存在或二房东无权出租","租客、中介、房东","核实房产证、租赁合同、转账和聊天记录","涉嫌诈骗的依法调查"],
-["虚假房源","小区","中介发布低价房源吸引客户，实际无法看房","租客、中介、物业","固定发布信息和沟通记录","移交市场监管或依法调查"],
-["合同诈骗","公司","当事人称对方收取定金后不履行合同并失联","受害人、公司负责人","收集合同、转账、收据和失联证据","依法审查是否涉嫌诈骗"],
-["经济纠纷","办公室","双方因货款、工程款或合作款发生争议","当事人、会计、合伙人","核实合同、账目、付款和结算资料","属于民事纠纷的告知诉讼途径，涉嫌犯罪的依法审查"],
-["网络诽谤","论坛","有人发布不实内容诋毁企业或个人","受害人、平台、发帖人","固定网页、账号、阅读量和传播证据","依法调查并告知维权途径"],
-["侵犯隐私","小区","有人安装摄像头拍摄邻居门口或室内","邻居、安装人、物业","核实摄像头位置、角度和拍摄范围","依法处理并要求整改"],
-["骚扰电话","家中","群众频繁接到营销或威胁电话","受害人、运营商、相关人员","记录号码、通话时间和内容","依法核查并通知运营商处理"],
-["恶意举报","单位","当事人称被反复恶意举报，影响正常工作","被举报人、单位、举报线索","核实举报材料是否属实，保护当事人合法权益","依法核查并反馈"],
-["高空抛物","小区","居民称楼上有人抛掷物品，存在伤人风险","受害人、物业、邻居","固定物品、落点和监控，询问相关住户","依法调查并进行安全宣传"],
-["燃放烟花","小区","居民在楼道或阳台燃放烟花，存在火灾风险","居民、物业、消防","立即制止危险行为，记录人员和物品","依法处理并移交消防"],
-["消防安全","商场","安全出口被锁闭，疏散通道堆放货物","商户、商场管理、消防","拍照固定隐患，要求立即整改","移交消防部门处理"],
-["燃气安全","餐饮街","餐馆燃气软管老化、阀门泄漏","商户、燃气公司、消防","禁止明火和开关电器，疏散人员并联系燃气公司","配合专业部门处置"],
-["用电安全","出租屋","出租屋私拉电线、违规使用大功率电器","租客、房东、物业","核实线路和用电情况，提醒立即整改","移交消防或相关部门"],
-["危险驾驶","道路","驾驶人超速、逆行或不按规定让行","举报人、交警","固定视频、车牌和时间地点","移交交警处理"],
-["交通事故","学校门口","放学时段车辆与行人发生碰撞","双方、家长、老师","确认伤情、设置警示、保护现场","移交交警和急救部门"],
-["交通拥堵","隧道","隧道内发生事故导致长时间拥堵","驾驶人、路政、交警","疏导车辆，设置警示，配合救援","移交交警处理"],
-["车辆自燃","停车场","车辆冒烟或起火，周边车辆存在危险","车主、物业、消防","疏散人员，禁止靠近，联系消防救援","配合消防处置"],
-["电梯困人","写字楼","多名人员被困电梯，情绪紧张","被困人员、物业、维保","安抚情绪，联系维保和消防，禁止撬门","做好登记和交接"],
-["停电求助","小区","突发停电导致电梯困人或老人无法出行","居民、物业、供电部门","核实停电范围，联系供电抢修，协助特殊群体","做好救助记录"],
-["供水异常","小区","小区停水，居民生活受到影响","居民、物业、供水公司","核实原因、恢复时间和应急供水","联系供水部门并反馈"],
-["噪声报警","工地","夜间施工噪声持续，居民无法休息","居民、施工方、城管","核实施工许可和现场情况","移交相关主管部门"],
-["宠物伤人","公园","未牵绳犬只扑咬路人，伤者要求处理","伤者、犬主、公园管理","协助就医，核实犬只免疫和登记情况","依法处理并告知赔偿途径"],
-["宠物扰民","小区","犬只长期夜间吠叫，影响邻居休息","邻居、犬主、物业","核实吠叫时间和饲养情况，进行劝导","劝阻无效的依法处理"],
-["野生动物","公园","群众发现疑似野生动物进入城区","路人、林业部门、物业","保持距离，不抓捕、不投喂，通知专业部门","移交林业或相关部门"],
-["流浪人员求助","车站","流浪人员需要食物、衣物或救助","流浪人员、车站工作人员、救助站","了解身份、健康和家庭情况，联系救助部门","做好交接记录"],
-["精神障碍求助","社区","家属反映患者情绪不稳，需要专业帮助","家属、社区、医疗部门","评估现实危险，联系医疗和民政部门","必要时依法协助"],
-["未成年人走失","商场","未成年人与家长走散，家长情绪激动","家长、商场安保、民警","确认体貌、衣着和最后出现位置，调取监控","找到后核验身份并交接"],
-["未成年人遭受侵害线索","学校","家长反映孩子可能遭受不当侵害","家长、学校、未成年人","保护未成年人隐私，依法询问和取证，联系专业力量","依法立案调查并通知监护人"],
-["家庭暴力","家中","妇女或儿童遭遇家庭暴力，需要庇护和帮助","受害人、家属、社区","评估安全风险，协助就医、报警、取证和联系庇护","依法处理并告知保护措施"],
-["老人走失","医院","老人记忆力下降，离开病房后未返回","家属、医护、保安","核实衣着、病情和监控，联系指挥中心","协助寻找并做好交接"],
-["老人被骗","银行","老人准备将大额资金转给陌生账户","老人、银行柜员、家属","现场劝阻，核实对方身份和转账用途","涉嫌诈骗的依法调查"],
-["跨境诈骗线索","网络","群众提供境外诈骗平台和账户线索","举报人、平台、银行","固定网址、账号、转账和聊天证据","依法上报并开展核查"],
-["网络赌博","出租屋","多人通过手机参与网络赌博","举报人、参赌人员","核实平台、资金和人员，注意证据固定","依法查处"],
-["网络交易纠纷","线上","买家称商品与描述不符，卖家拒绝退款","买家、卖家、平台","核实订单、物流、聊天和商品照片","引导平台处理，涉嫌诈骗的依法调查"],
-["二手交易诈骗","闲鱼等平台","买家付款后卖家不发货或发送虚假商品","买家、卖家、平台","固定订单、物流、聊天和转账记录","涉嫌诈骗的依法调查"],
-["账号买卖诈骗","网络","交易账号后卖家找回账号或骗取定金","买方、卖方、平台","收集合同、账号信息、转账和聊天记录","涉嫌违法的依法处理"],
-["游戏代练纠纷","线上","代练方未完成任务且拒绝退款","委托人、代练方","核实约定、付款、进度和聊天记录","民事纠纷引导维权，诈骗线索依法核查"],
-["直播打赏纠纷","家中","家属称未成年人大额打赏主播","家属、平台、主播","核实充值账户、年龄、消费记录和监护情况","引导平台退款或依法处理"],
-["虚假广告","网络","商家宣传“治病、暴富、稳赚”等虚假内容","消费者、商家、平台","固定广告、页面、付款和效果证据","移交市场监管或依法调查"],
-["食品异物","餐馆","顾客在食物中发现异物，要求处理","顾客、店主、市场监管","保留食品、包装、账单和就医记录","移交市场监管或依法调解"],
-["药品纠纷","药店","消费者称购买的药品存在质量或宣传问题","消费者、药店、药监","核对药品批号、处方、票据和宣传内容","移交药监部门处理"],
-["医疗纠纷","医院","患者家属对诊疗过程存在争议，在医院聚集","家属、医院、医调委","维护现场秩序，引导通过医疗调解或诉讼解决","涉嫌违法的依法处理"],
-["医患冲突","医院","患者与医护人员发生争吵或推搡","患者、医护、安保","隔离双方，确认伤情，固定监控和证人","依法处理扰乱医疗秩序行为"],
-["校园欺凌","学校","学生在校园内外被辱骂、围堵或索要财物","学生、家长、学校","保护未成年人，核实伤情和证据，联动学校","依法调查并开展教育引导"],
-["师生纠纷","学校","家长与老师因教育管理问题发生争执","家长、老师、学校","核实事实，引导通过学校和教育部门处理","存在违法行为的依法处理"],
-["出租屋群租","小区","出租屋内居住人数过多，存在消防和治安隐患","邻居、房东、物业","核实居住人数、消防通道和用电情况","移交住建、消防或相关部门"],
-["合租纠纷","出租屋","合租室友因公共区域、费用和作息发生矛盾","合租人、房东、中介","查看租赁合同、费用分摊和居住记录","组织调解或引导民事途径"],
-["押金不退","租房","租期结束后房东以各种理由不退押金","租客、房东、中介","核对退房交接、维修清单、照片和合同","调解不成告知诉讼或仲裁"],
-["拖欠房租","出租屋","租客长期拖欠房租并拒绝搬离","房东、租客、中介","核实合同、欠费、通知和交接情况","民事纠纷引导诉讼，不得非法强占"],
-["私自转租","出租屋","租客未经房东同意转租，双方发生争议","房东、租客、次承租人","核实租赁合同、转租授权和付款记录","依法引导处理"],
-["车辆抵押纠纷","停车场","车辆抵押或买卖后发生权属和拖移争议","车主、抵押方、二手车商","核实合同、登记、付款和车辆现状","民事纠纷引导诉讼，涉嫌违法的依法调查"],
-["停车场收费纠纷","停车场","车主认为收费标准不合理，拒绝缴费","车主、收费员、管理方","核对公示价格、计时记录和票据","价格问题移交市场监管，冲突依法处理"],
-["交通标志争议","路口","群众认为交通标志设置不合理导致误闯","驾驶人、交警、交通部门","记录位置、标志和行车情况","移交交通管理部门核查"],
-["夜间施工噪音","工地","施工单位夜间作业扰民","居民、施工方、城管","核实许可、施工时间和噪声检测","依法移交或处理"],
-["工地安全隐患","工地","工地围挡破损、高空作业无防护","路人、施工单位、住建部门","拍照记录并通知施工单位整改","移交住建或应急管理部门"],
-["拖欠工资","工地","工人称被拖欠工资，与负责人发生争执","工人、包工头、施工单位","核实考勤、工资表、合同和欠条","移交人社部门，涉嫌拒不支付劳动报酬的依法处理"],
-["劳资纠纷","公司","员工与公司因辞退、补偿和加班费发生争议","员工、公司、劳动监察","收集合同、考勤、工资流水和解除通知","引导劳动仲裁，涉嫌违法的依法处理"],
-["虚假招聘","人力市场","招聘方收取高额费用后不安排工作","求职者、中介、人社部门","核实招聘资质、收费凭证和合同","涉嫌诈骗的依法调查，其他移交人社"],
-["未成年人打工","店铺","群众举报店铺录用未成年人从事劳动","举报人、店主、人社部门","核实年龄、用工关系和岗位","移交人社部门依法处理"],
-["醉酒闹事","烧烤店","醉酒人员辱骂、砸物并威胁顾客","醉酒者、店主、顾客","控制现场，避免冲突升级，固定监控","依法调查处理"],
-["酒后驾车身故风险","道路","驾驶人醉酒后仍想驾车，乘客劝阻无效","驾驶人、乘客、交警","制止危险驾驶，通知交警和急救","移交交警处理"],
-["高空坠物","小区","花盆或其他物品从高楼坠落，险些砸到行人","行人、物业、住户","保护现场，核实坠物来源，检查人员受伤情况","依法调查并开展宣传"],
-["宠物伤人","公园","犬只咬伤儿童，家长与犬主争执","儿童、家长、犬主","协助就医，核实犬只管理和免疫情况","依法处理并告知赔偿途径"],
-["流浪动物聚集","小区","流浪犬聚集影响居民安全","居民、物业、城管","设置警示，联系动物管理或救助组织","按职责处理"],
-["电动车起火","车棚","电动车充电时冒烟或起火","车主、物业、消防","疏散人员，断电，使用合适器材处置并报警","配合消防调查原因"],
-["私拉电线充电","小区","电动车飞线充电，存在火灾隐患","居民、物业、消防","制止违规充电，拍照并通知整改","移交消防或相关部门"],
-["堵塞消
+</script>
+</body>
+</html>
