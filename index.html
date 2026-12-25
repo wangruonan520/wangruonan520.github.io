@@ -1,243 +1,887 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>游戏内抖音小窗</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;background:linear-gradient(135deg,#071326,#0d2d5f);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#fff}
-.page{min-height:100vh;padding:24px 18px}
-.title{font-size:24px;font-weight:900;margin-bottom:6px}
-.sub{color:#bcd2f4;font-size:14px;line-height:1.6;margin-bottom:24px}
-.phone{width:min(390px,100%);margin:0 auto;background:#111827;border:1px solid rgba(255,255,255,.12);border-radius:34px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
-.desktop-title{font-weight:800;font-size:18px;margin:6px 4px 18px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px}
-.app{border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
-.icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
-.douyin-icon{background:linear-gradient(135deg,#111,#fe2c55 55%,#25f4ee)}
-.browser-icon{background:linear-gradient(135deg,#38bdf8,#2563eb)}
-.police-icon{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)}
-.app span{font-size:13px}
-.notice{margin-top:22px;padding:14px;border-radius:16px;background:rgba(255,255,255,.08);color:#d9e8ff;font-size:13px;line-height:1.7}
+import warnings
+warnings.filterwarnings("ignore")
+import os
+import re
+import io
+import json
+import time
+import hmac
+import hashlib
+import secrets
+import base64
+import shutil
+import tempfile
+import asyncio
+import atexit
+import threading
+import traceback
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, date
 
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
-.overlay.show{display:flex}
-.douyin-window{width:min(310px,82vw);max-height:62vh;background:#09090b;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14)}
-.window-top{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#111827;flex:none}
-.window-top strong{font-size:14px}
-.back-btn,.close-btn{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
-.close-btn{padding:7px 10px}
-.video-wrap{position:relative;width:100%;aspect-ratio:9/16;background:#000;overflow:hidden}
-video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.video-mask{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.25),transparent 28%,transparent 62%,rgba(0,0,0,.75))}
-.video-info{position:absolute;left:12px;right:58px;bottom:12px;pointer-events:none;text-shadow:0 2px 5px #000}
-.author{font-weight:900;font-size:14px;margin-bottom:5px}
-.desc{font-size:12px;line-height:1.45;color:#f4f4f5}
-.actions{position:absolute;right:9px;bottom:20px;display:flex;flex-direction:column;gap:16px;z-index:2}
-.action{border:0;background:transparent;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-.action small{font-size:10px}
-.action.liked{color:#fe2c55}
-.controls{padding:10px;background:#111827;display:flex;gap:8px;align-items:center;flex:none}
-.controls button{border:0;border-radius:999px;background:#27272a;color:#fff;padding:8px 12px;font-size:12px;cursor:pointer}
-.controls .play{background:#fe2c55}
-.progress{height:4px;background:#3f3f46;border-radius:99px;overflow:hidden;flex:1}
-.progress i{display:block;height:100%;width:0;background:#fff}
-.comment-box{padding:10px;background:#18181b;display:none;gap:8px;flex:none}
-.comment-box.show{display:flex}
-.comment-box input{flex:1;border:0;border-radius:999px;background:#27272a;color:#fff;padding:9px 12px;font-size:13px;outline:none}
-.comment-box button{border:0;border-radius:999px;background:#fe2c55;color:#fff;padding:8px 12px;font-size:12px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.94);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:120}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-</style>
-</head>
-<body>
-<div class="page">
-  <div class="title">游戏内手机</div>
-  <div class="sub">点击“抖音”只会在当前游戏内打开小窗，不会跳转抖音 App 或其他网页。</div>
+import requests
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Alignment
+from telegram import (Update, InlineKeyboardButton, InlineKeyboardMarkup,
+                      ReplyKeyboardMarkup, BotCommand, Bot)
+from telegram.constants import ParseMode
+from telegram.error import BadRequest, RetryAfter, TimedOut, NetworkError
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters
 
-  <div class="phone">
-    <div class="desktop-title">手机桌面</div>
-    <div class="grid">
-      <button class="app" onclick="openDouyin()">
-        <span class="icon douyin-icon">♪</span>
-        <span>抖音</span>
-      </button>
-      <button class="app" onclick="showToast('火箭浏览器入口已预留')">
-        <span class="icon browser-icon">🌐</span>
-        <span>火箭浏览器</span>
-      </button>
-      <button class="app" onclick="showToast('警务终端入口已预留')">
-        <span class="icon police-icon">警</span>
-        <span>警务终端</span>
-      </button>
-    </div>
-    <div class="notice">
-      这里使用公开示例视频。若要播放你的真实视频，把代码里的 <b>videoUrl</b> 换成你拥有使用权的视频地址，或换成自己上传的本地视频文件。
-    </div>
-  </div>
-</div>
+# ==================== 配置 ====================
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9214038161:AAEqbH8VXH4rZovluGMv0FKTKa1DDmEgLm8")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+USER_FILE = os.path.join(BASE_DIR, "users.json")
+CK_POOL_FILE = os.path.join(BASE_DIR, "alipay_cookies.json")
+SEG_FILE = os.path.join(BASE_DIR, "t_sys_phone.txt")
+ORDERS_FILE = os.path.join(BASE_DIR, "recharge_orders.json")
 
-<div class="overlay" id="douyinOverlay">
-  <div class="douyin-window" role="dialog" aria-label="游戏内短视频窗口">
-    <div class="window-top">
-      <button class="back-btn" onclick="closeDouyin()">← 返回手机</button>
-      <strong>游戏内短视频</strong>
-      <button class="close-btn" onclick="closeDouyin()">×</button>
-    </div>
-
-    <div class="video-wrap">
-      <video id="videoPlayer" src="" muted playsinline preload="metadata" controls></video>
-      <div class="video-mask"></div>
-
-      <div class="video-info">
-        <div class="author" id="videoAuthor">@虚构值班记录</div>
-        <div class="desc" id="videoDesc">游戏内示例短视频，不跳转外部应用。</div>
-      </div>
-
-      <div class="actions">
-        <button class="action" id="likeBtn" onclick="toggleLike()">
-          <span>❤️</span><small id="likeCount">1.2万</small>
-        </button>
-        <button class="action" onclick="toggleComments()">
-          <span>💬</span><small id="commentCount">326</small>
-        </button>
-        <button class="action" onclick="showToast('已模拟分享')">
-          <span>↗</span><small>分享</small>
-        </button>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button class="play" onclick="togglePlay()" id="playBtn">播放</button>
-      <button onclick="nextVideo()">下一个</button>
-      <div class="progress"><i id="progressBar"></i></div>
-    </div>
-
-    <div class="comment-box" id="commentBox">
-      <input id="commentInput" placeholder="输入游戏内评论">
-      <button onclick="sendComment()">发送</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-const videoUrl = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
-
-const videos = [
-  {
-    author: "@虚构值班记录",
-    desc: "值班巡逻小片段：遇到纠纷先隔离双方，再核验身份、记录情况。",
-    src: videoUrl
-  },
-  {
-    author: "@郑安城模拟训练",
-    desc: "游戏内短视频：警情处置要保持冷静，全程做好记录。",
-    src: videoUrl
-  }
-];
-
-let current = 0;
-let liked = false;
-let commentNum = 326;
-
-const overlay = document.getElementById("douyinOverlay");
-const video = document.getElementById("videoPlayer");
-const playBtn = document.getElementById("playBtn");
-const progressBar = document.getElementById("progressBar");
-const likeBtn = document.getElementById("likeBtn");
-
-function openDouyin() {
-  overlay.classList.add("show");
-  loadVideo();
-  video.play().catch(() => {
-    playBtn.textContent = "播放";
-  });
+# ==================== OkPay 自动充值 ====================
+# 商户ID和秘钥请勿写死提交，用环境变量配置：OKPAY_ID / OKPAY_TOKEN
+OKPAY_ID = os.environ.get("OKPAY_ID", "47431").strip()
+OKPAY_TOKEN = os.environ.get("OKPAY_TOKEN", "7cqyIU7GITqsmvC8zcUB0gT4q7Un6oia").strip()
+OKPAY_API_URL = "https://api.okaypay.me/shop/"
+# 套餐：key → (显示名, USDT金额字符串【必须字符串，勿改格式】, 授权天数None=永久)
+RECHARGE_PLANS = {
+    "w": ("周会员", "3", 7),
+    "m": ("月会员", "8.8", 30),
+    "p": ("永久会员", "12", None),
 }
+ORDER_TTL = 1800          # 订单有效期30分钟
+ORDER_POLL_INTERVAL = 5   # 后台轮询支付状态间隔（秒）
 
-function closeDouyin() {
-  video.pause();
-  overlay.classList.remove("show");
-  document.getElementById("commentBox").classList.remove("show");
-}
+# 套餐金额持久化：管理员在自动充值面板改金额后落盘，重启不丢
+RECHARGE_CONFIG_FILE = os.path.join(BASE_DIR, "recharge_config.json")
+# 自助充值开关：管理员面板可开/关（False=普通用户看到"自助充值已关闭"）
+RECHARGE_OPEN = False
 
-function loadVideo() {
-  const item = videos[current];
-  video.src = item.src;
-  document.getElementById("videoAuthor").textContent = item.author;
-  document.getElementById("videoDesc").textContent = item.desc;
-  video.currentTime = 0;
-  progressBar.style.width = "0%";
-  playBtn.textContent = "播放";
-}
 
-function togglePlay() {
-  if (video.paused) {
-    video.play();
-  } else {
-    video.pause();
-  }
-}
+def load_recharge_config():
+    """启动时用已保存的配置覆盖默认值（套餐金额 + 自助充值开关）。"""
+    global RECHARGE_OPEN
+    try:
+        with open(RECHARGE_CONFIG_FILE, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+        for k, amount in cfg.items():
+            if k in RECHARGE_PLANS and isinstance(amount, (str, int, float)) \
+                    and str(amount).strip():
+                name, _old, days = RECHARGE_PLANS[k]
+                RECHARGE_PLANS[k] = (name, str(amount).strip(), days)
+        if isinstance(cfg.get("open"), bool):
+            RECHARGE_OPEN = cfg["open"]
+    except Exception:
+        pass  # 文件不存在/损坏时用默认配置
 
-function nextVideo() {
-  current = (current + 1) % videos.length;
-  loadVideo();
-  video.play().catch(() => {});
-}
 
-function toggleLike() {
-  liked = !liked;
-  likeBtn.classList.toggle("liked", liked);
-  document.getElementById("likeCount").textContent = liked ? "1.3万" : "1.2万";
-  showToast(liked ? "已点赞" : "已取消点赞");
-}
+def save_recharge_config():
+    payload = {k: v[1] for k, v in RECHARGE_PLANS.items()}
+    payload["open"] = RECHARGE_OPEN
+    tmp = RECHARGE_CONFIG_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(payload, ensure_ascii=False, indent=2))
+    os.replace(tmp, RECHARGE_CONFIG_FILE)
 
-function toggleComments() {
-  document.getElementById("commentBox").classList.toggle("show");
-}
 
-function sendComment() {
-  const input = document.getElementById("commentInput");
-  const text = input.value.trim();
-  if (!text) {
-    showToast("请先输入评论");
-    return;
-  }
-  commentNum++;
-  document.getElementById("commentCount").textContent = commentNum;
-  input.value = "";
-  showToast("评论已保存到游戏内");
-}
+def build_recharge_kb():
+    """按当前套餐金额动态生成自助充值按钮（改金额后按钮价格同步更新）"""
+    pw, pm, pp = RECHARGE_PLANS["w"], RECHARGE_PLANS["m"], RECHARGE_PLANS["p"]
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton(f"📅 {pw[0]} {pw[1]} U", callback_data="pay:w"),
+         InlineKeyboardButton(f"📆 {pm[0]} {pm[1]} U", callback_data="pay:m")],
+        [InlineKeyboardButton(f"👑 {pp[0]} {pp[1]} U", callback_data="pay:p")],
+    ])
 
-function showToast(text) {
-  const toast = document.getElementById("toast");
-  toast.textContent = text;
-  toast.classList.add("show");
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
-}
+# 初始管理员：把0改成你的Telegram数字ID（多个用逗号），也可用环境变量 ADMIN_IDS=111,222
+ADMIN_IDS = {9174382112}
+_env_admins = os.environ.get("ADMIN_IDS", "")
+ADMIN_IDS |= {int(x) for x in _env_admins.split(",") if x.strip().isdigit()}
+ADMIN_IDS.discard(0)
 
-video.addEventListener("play", () => {
-  playBtn.textContent = "暂停";
-});
+# ==================== 动态表情（Telegram Premium Emoji） ====================
+# Bot API 限制：仅当机器人账号在 Fragment 购买过收藏品用户名时才能发送 custom emoji；
+# 未购买时 Telegram 返回 CUSTOM_EMOJI_INVALID —— PremiumEmojiBot 会自动剥离标签降级
+# 为普通 emoji 重发，因此两种情况都能正常显示，不会丢消息。按钮文字不支持动态表情。
+PREMIUM_EMOJI = True  # False = 全部回退普通emoji
 
-video.addEventListener("pause", () => {
-  playBtn.textContent = "播放";
-});
+_EMOJI_IDS = {  # name -> (custom_emoji_id, 普通emoji降级)
+    "target": ("5310278924616356636", "🎯"),   # 靶心：欢迎语/命中即停
+    "pin":    ("5397782960512444700", "📌"),   # 红色图钉：批量核验
+    "list":   ("5282843764451195532", "📋"),   # 蓝色列表：我的任务
+    "boom":   ("5276032951342088188", "💥"),   # 橙色爆炸贴纸：个人中心
+    "gear":   ("5341715473882955310", "⚙️"),   # 深色齿轮：管理员面板
+    "ok":     ("5206607081334906820", "✅"),   # 绿色3D勾：通过/已授权/已完成/CK有效
+    "crown":  ("5217822164362739968", "👑"),   # 金色皇冠：管理员状态
+    "chat":   ("5443038326535759644", "💬"),   # 蓝色气泡：手机号
+    "globe":  ("5447410659077661506", "🌐"),   # 蓝色网格球：地区
+    "clock":  ("5224607267797606837", "⏰"),   # 红色闹钟：核验耗时
+    "ban":    ("5240241223632954241", "🚫"),   # 红色禁止：核验未通过
+    "ball":   ("5411225014148014586", "🔴"),   # 红色光球：未找到/命中即停
+    "gem":    ("5427168083074628963", "💎"),   # 蓝色钻石：永久会员/充值
+    "chart":  ("5231200819986047254", "📊"),   # 蓝色柱状图：号段读取完成
+    "siren":  ("5395695537687123235", "🚨"),   # 红色警灯：全部核验
+    "cross":  ("5210952531676504517", "❌"),   # 红色X：CK失效
+    "green":  ("5416081784641168838", "🟢"),   # 绿色圆球：CK空闲
+    "ring":   ("5386367538735104399", "🔵"),   # 蓝色环形：CK核验中
+    "lock":   ("5296369303661067030", "🔒"),   # 蓝色锁：未授权
+     "name": ("5461117441612462242", "😊"),   # 姓名前面的表情
+     "party": ("5416081784641168838", "🎉"),   # 新增：找到一致账号时的庆祝表情
+      "user": ("5210956306952758910", "👤"),   # 当前状态前面的人物图标
+      "status": ("5210956306952758910", "😊"),   # 当前状态前面的表情
+      "admin": ("5217822164362739968", "👤"),   # 管理员联系方式前面的图标
+       "stop":     ("5411225014148014586", "🔴"),   # 任务已终止
+"refresh":  ("5256134032852278918", "🔄"),   # 已选择：全部核验
+"hit":      ("5310278924616356636", "🎯"),   # 已选择：命中即停
+"segment":  ("5447410659077661506", "🌐"),   # 号段读取完成
+"error":    ("5411225014148014586", "🔴"),   # 任务异常
+       }
 
-video.addEventListener("timeupdate", () => {
-  if (video.duration) {
-    progressBar.style.width = (video.currentTime / video.duration * 100) + "%";
-  }
-});
+_TG_EMOJI_RE = re.compile(r'<tg-emoji emoji-id="\d+">([^<]*)</tg-emoji>')
 
-video.addEventListener("ended", nextVideo);
 
-overlay.addEventListener("click", e => {
-  if (e.target === overlay) closeDouyin();
-});
-</script>
-</body>
-</html>
+def pe(name: str) -> str:
+    """动态表情HTML标签（需HTML parse_mode）；关闭/未配置时返回普通emoji"""
+    cfg = _EMOJI_IDS.get(name)
+    if not cfg:
+        return ""
+    if not PREMIUM_EMOJI:
+        return cfg[1]
+    return f'<tg-emoji emoji-id="{cfg[0]}">{cfg[1]}</tg-emoji>'
+
+
+class _PremiumFallbackBot(Bot):
+    """动态表情降级：Bot API 仅允许在 Fragment 购买过收藏品用户名的机器人发送
+    custom_emoji，普通机器人发 <tg-emoji> 会被拒（CUSTOM_EMOJI_INVALID）。
+    这里重写 send_message / edit_message_text：被拒时自动剥离 tg-emoji 标签
+    （保留普通emoji降级字符）重发一次，其余错误原样抛出。
+    Message.reply_text / Message.edit_text / CallbackQuery.edit_message_text
+    内部均委托给这两个方法，故重写一处即覆盖全部文本发送路径。"""
+
+    @staticmethod
+    def _strip(args, kwargs, text_pos):
+        # send_message: text 是第2个位置参数(text_pos=1)；edit_message_text: 第1个(text_pos=0)
+        if len(args) > text_pos and isinstance(args[text_pos], str) and "<tg-emoji" in args[text_pos]:
+            return args[:text_pos] + (_TG_EMOJI_RE.sub(r"\1", args[text_pos]),) + args[text_pos + 1:], kwargs
+        if isinstance(kwargs.get("text"), str) and "<tg-emoji" in kwargs["text"]:
+            kwargs = dict(kwargs)
+            kwargs["text"] = _TG_EMOJI_RE.sub(r"\1", kwargs["text"])
+        return args, kwargs
+
+    async def send_message(self, *args, **kwargs):
+        try:
+            return await super().send_message(*args, **kwargs)
+        except BadRequest as e:
+            if "CUSTOM_EMOJI" in str(e).upper():
+                args, kwargs = self._strip(args, kwargs, 1)
+                return await super().send_message(*args, **kwargs)
+            raise
+
+    async def edit_message_text(self, *args, **kwargs):
+        try:
+            return await super().edit_message_text(*args, **kwargs)
+        except BadRequest as e:
+            if "CUSTOM_EMOJI" in str(e).upper():
+                args, kwargs = self._strip(args, kwargs, 0)
+                return await super().edit_message_text(*args, **kwargs)
+            raise
+
+
+# Cookie 保活参数
+COOKIE_KEEPALIVE_INTERVAL = 300  # 单个CK空闲超过该秒数才触发一次保活（5分钟）
+KEEPALIVE_TICK_INTERVAL = 60     # 保活循环tick：每60秒醒来一轮检查到期CK
+KEEPALIVE_START_DELAY = 30       # 机器人启动后延迟30秒再开始（避开初始化期）
+KEEPALIVE_TIMEOUT = 15           # 单次保活检测HTTP超时
+
+# 支付宝单个批次(一个Excel/一次上传)最多3000个号码——平台硬限制，勿改大
+BATCH_SIZE = 3000
+
+# ==================== 底部主菜单（按身份分发，两列布局） ====================
+BTN_PROFILE = "👤 个人中心"
+BTN_BATCH = "📦 批量核验"
+BTN_TASKS = "📋 我的任务"
+BTN_ADMIN = "⚙️ 管理员面板"
+BTN_RECHARGE = "💬 充值 / 开通"
+
+# 管理员联系方式：欢迎语/充值开通/未授权提示统一展示，改这里即可全站生效
+ADMIN_CONTACT = "@miao_th"
+ADMIN_URL = "https://t.me/" + ADMIN_CONTACT.lstrip("@")
+
+# /start 欢迎语下方内联按钮（未授权用户直达管理员）
+WELCOME_KB = InlineKeyboardMarkup([[
+    InlineKeyboardButton("💬 联系管理员开通", url=ADMIN_URL)]])
+
+# 充值/开通：自助充值已关闭，转人工办理
+RECHARGE_CLOSED_TEXT = (
+    "━━━━━━━━━━━━━━━━━━━\n"
+    "💬 充值 / 开通\n"
+    "━━━━━━━━━━━━━━━━━━━\n\n"
+    "🚫 自助充值已关闭\n\n"
+    "💰 如需充值或开通授权，请联系管理员人工办理\n\n"
+    "✅ 管理员确认后立即生效\n\n"
+    "👤 管理员: " + ADMIN_CONTACT)
+RECHARGE_CLOSE_KB = InlineKeyboardMarkup([[
+    InlineKeyboardButton("⬅️ 关闭", callback_data="rcz:close")]])
+
+# 管理员自动充值面板：查看/修改套餐金额、开关自助充值
+def admin_recharge_text():
+    if RECHARGE_OPEN:
+        status = "🟢 已开启（普通用户可选套餐自助下单）"
+    else:
+        status = "🔴 已关闭（普通用户看到「自助充值已关闭」）"
+    lines = [f"{pe('gem')} <b>自动充值面板</b>", "", f"自助充值：{status}", "", "当前套餐金额："]
+    for name, amount, days in RECHARGE_PLANS.values():
+        dur = "永久" if days is None else f"{days}天"
+        lines.append(f"• {esc(name)}（{dur}）：<b>{esc(amount)} USDT</b>")
+    lines.append("\n开关立即生效；改金额后立即生效并保存。")
+    return "\n".join(lines)
+
+
+def admin_recharge_kb():
+    toggle = "🛑 关闭自助充值" if RECHARGE_OPEN else "🟢 开启自助充值"
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton(toggle, callback_data="rcz:toggle")],
+        [InlineKeyboardButton("✏️ 修改充值金额", callback_data="rcz:edit")]])
+
+
+# 自助充值开启时普通用户看到的面板
+def recharge_open_text():
+    lines = ["━━━━━━━━━━━━━━━━━━━",
+             "💬 充值 / 开通",
+             "━━━━━━━━━━━━━━━━━━━",
+             "",
+             "💎 选择套餐自助开通（USDT支付）",
+             "✅ 支付到账后自动开通",
+             "",
+             "当前套餐："]
+    for name, amount, days in RECHARGE_PLANS.values():
+        dur = "永久" if days is None else f"{days}天"
+        lines.append(f"• {name}（{dur}）：{amount} USDT")
+    lines.append("\n👤 管理员: " + ADMIN_CONTACT)
+    return "\n".join(lines)
+
+
+def recharge_open_kb():
+    # inline_keyboard 是不可变元组，需复制成列表再追加"关闭"按钮
+    rows = [list(r) for r in build_recharge_kb().inline_keyboard]
+    rows.append([InlineKeyboardButton("⬅️ 关闭", callback_data="rcz:close")])
+    return InlineKeyboardMarkup(rows)
+
+
+def keyboard_for(uid):
+    if is_admin(uid):
+        return ReplyKeyboardMarkup(
+            [[BTN_PROFILE, BTN_BATCH], [BTN_TASKS, BTN_ADMIN], [BTN_RECHARGE]],
+            resize_keyboard=True)
+    if is_vip(uid):
+        return ReplyKeyboardMarkup(
+            [[BTN_PROFILE, BTN_BATCH], [BTN_TASKS, BTN_RECHARGE]], resize_keyboard=True)
+    # 普通用户：批量核验需授权，直接提供充值入口
+    return ReplyKeyboardMarkup(
+        [[BTN_PROFILE, BTN_RECHARGE]], resize_keyboard=True)
+
+
+# ==================== 工具 ====================
+def esc(text):
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def safe_filename(text):
+    """剔除Windows文件名非法字符，防止用户输入导致Excel保存失败"""
+    return re.sub(r'[\\/:*?"<>|\r\n\t]', "_", str(text)).strip() or "未命名"
+
+
+def now_str():
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+# 事件循环只弱持有Task，必须自己保留强引用，避免任务在await间隙被GC中途回收
+_bg_tasks: set = set()
+
+
+def spawn_bg(coro):
+    t = asyncio.ensure_future(coro)
+    _bg_tasks.add(t)
+    t.add_done_callback(_bg_tasks.discard)
+    return t
+
+
+TEMP_PREFIX = "alipay_verify_"
+
+
+def remove_temp_dir(path):
+    """删除核验临时目录。Windows上杀软扫描/句柄延迟会导致首次删除失败，重试3次；
+    仍失败则记录日志（不再静默吞掉），绝不影响任务结果输出。"""
+    if not path or not os.path.isdir(path):
+        return
+    for attempt in range(3):
+        shutil.rmtree(path, ignore_errors=True)
+        if not os.path.exists(path):
+            return
+        time.sleep(0.5)
+    # 最后一次强制逐个清理；仍残留则打印出来便于排查
+    shutil.rmtree(path, ignore_errors=True)
+    if os.path.exists(path):
+        print(f"警告：临时目录删除失败，需手动清理：{path}")
+
+
+def cleanup_stale_temp_dirs():
+    """启动时清理上次进程异常退出（强杀/崩溃）残留的本任务临时目录，仅清理固定前缀。"""
+    tmp_root = tempfile.gettempdir()
+    for name in os.listdir(tmp_root):
+        if name.startswith(TEMP_PREFIX):
+            remove_temp_dir(os.path.join(tmp_root, name))
+
+
+# ==================== 用户与权限（users.json） ====================
+# { "uid": {"username": str, "first_name": str, "role": "normal|vip",
+#           "joined_at": str, "vip_expire_at": "YYYY-MM-DD HH:MM:SS"(空串/缺省=永久)} }
+users: dict = {}
+# 用户资料落盘：全进程"单写者"模型，任何时刻只有一个线程在写 users.json，
+# 杜绝"防抖写与授权立即写并发写同一.tmp导致文件损坏/新授权被旧快照覆盖"。
+# - 资料更新（昵称/用户名）：3秒防抖合并；
+# - 关键变更（授权/取消授权）：截止时间置0立即写，并等待真正落盘（先落盘后通知）。
+_users_gen = 0            # 每次"需要落盘"的变更自增1
+_users_written_gen = 0    # 已落盘到的代次
+_users_deadline = 0.0     # 本轮最迟写入时刻（monotonic）
+_users_writer_task = None
+_users_wake = None        # 唤醒写者（新变更/立即写）
+_users_done = None        # 写者每完成一轮置位，供立即写等待
+_users_file_lock = threading.Lock()  # 文件级互斥：写者线程与退出钩子同步写不撞同一.tmp
+USERS_FLUSH_DELAY = 3.0
+USERS_SAVE_WAIT_TIMEOUT = 5.0  # 立即落盘最长等待：写盘持续失败时不允许无限挂起调用方
+
+
+def load_users():
+    global users
+    try:
+        with open(USER_FILE, "r", encoding="utf-8") as f:
+            users = json.load(f)
+    except Exception:
+        users = {}
+
+
+def _write_users_payload(payload):
+    """在工作线程中执行纯文件写入（避免Windows杀软实时扫描/磁盘IO卡住事件循环）。
+    线程锁保证与退出钩子的同步写互斥，不撞同一.tmp。"""
+    with _users_file_lock:
+        tmp = USER_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(payload)
+        os.replace(tmp, USER_FILE)
+
+
+def save_users():
+    """立即同步落盘（仅给退出钩子等无事件循环场景使用）。"""
+    global _users_gen
+    _write_users_payload(json.dumps(users, ensure_ascii=False, indent=2))
+    _users_gen = _users_written_gen  # 对齐代次，避免写者醒来重复写
+
+
+def _ensure_users_writer():
+    """懒启动唯一写者循环（须在事件循环内调用）。"""
+    global _users_writer_task, _users_wake, _users_done
+    if _users_writer_task is None:
+        _users_wake = asyncio.Event()
+        _users_done = asyncio.Event()
+        _users_writer_task = spawn_bg(_users_writer_loop())
+
+
+async def _users_writer_loop():
+    """唯一文件写者：无变更时长眠；资料变更按deadline防抖；关键变更deadline=0立即写。
+    写期间到达的新变更不会丢：写完回循环顶发现代次落后会再写一轮。"""
+    global _users_written_gen
+    try:
+        while True:
+            if _users_gen == _users_written_gen:
+                # 无待写：清标志后休眠（clear与await之间无挂起点，不会丢唤醒）
+                _users_wake.clear()
+                await _users_wake.wait()
+                continue
+            delay = _users_deadline - time.monotonic()
+            if delay > 0:
+                try:
+                    await asyncio.wait_for(_users_wake.wait(), timeout=delay)
+                except asyncio.TimeoutError:
+                    pass  # 防抖窗口到点：落盘
+                else:
+                    # 被新变更提前唤醒：重算截止时间（防抖续期；立即写时delay=0直接落盘）
+                    _users_wake.clear()
+                    continue
+            _users_wake.clear()
+            # 序列化在事件循环线程（毫秒级），文件IO在工作线程；
+            # 全进程仅此一处调用_write_users_payload，不存在第二个并发写者
+            snap = _users_gen
+            try:
+                payload = json.dumps(users, ensure_ascii=False, indent=2)
+                await asyncio.to_thread(_write_users_payload, payload)
+            except Exception:
+                traceback.print_exc()
+                # 瞬时写盘失败（杀软锁文件/磁盘满）不能杀死写者循环，否则此后
+                # users.json 永远不再落盘，save_users_async() 也会永久卡死。
+                await asyncio.sleep(0.5)  # 短暂冷却避免 tight loop
+                continue
+            _users_written_gen = snap
+            _users_done.set()
+    except asyncio.CancelledError:
+        raise
+
+
+def schedule_users_flush():
+    """资料类更新（昵称/用户名）只更新内存：3秒防抖合并落盘；权限读内存实时生效。"""
+    global _users_gen, _users_deadline
+    _ensure_users_writer()
+    _users_gen += 1
+    _users_deadline = time.monotonic() + USERS_FLUSH_DELAY
+    _users_wake.set()
+
+
+async def save_users_async():
+    """关键变更（授权/取消授权）立即落盘并等待真正写完，保持'先落盘、后通知'语义。"""
+    global _users_gen, _users_deadline
+    _ensure_users_writer()
+    _users_gen += 1
+    _users_deadline = time.monotonic()  # 截止时间=现在：写者立即写
+    target = _users_gen
+    _users_wake.set()
+    # Event粘性+循环复查：clear只发生在await返回之后，不会清掉写者未来的set信号
+    # 超时保护：磁盘满/权限异常/写者退出的情况下写者永远不会set完成信号，
+    # 这里必须限时放弃等待，否则授权回调乃至持 _orders_lock 的充值结算会被无限挂起。
+    while _users_written_gen < target:
+        try:
+            await asyncio.wait_for(_users_done.wait(), timeout=USERS_SAVE_WAIT_TIMEOUT)
+        except asyncio.TimeoutError:
+            print(f"[警告] users.json 落盘等待超时（{USERS_SAVE_WAIT_TIMEOUT}s），"
+                  f"已放弃等待（代次 {_users_written_gen}/{target}），请检查磁盘与文件权限")
+            return
+        _users_done.clear()
+
+
+def _flush_users_on_exit():
+    # 进程退出时把尚未落盘的变更同步补写（循环已关闭，只能同步写）
+    if _users_gen != _users_written_gen:
+        try:
+            save_users()
+        except Exception:
+            pass
+
+
+atexit.register(_flush_users_on_exit)
+
+
+def upsert_user(tg_user):
+    uid = str(tg_user.id)
+    info = users.setdefault(uid, {
+        "username": tg_user.username or "",
+        "first_name": tg_user.first_name or "",
+        "role": "normal",
+        "joined_at": now_str(),
+    })
+    info["username"] = tg_user.username or info.get("username", "")
+    info["first_name"] = tg_user.first_name or info.get("first_name", "")
+    # 不再每条消息同步写盘（高频消息时全量写文件会冻结整个事件循环）：
+    # 内存即时更新 + 3秒防抖合并落盘
+    schedule_users_flush()
+    return info
+
+
+def is_admin(uid):
+    return int(uid) in ADMIN_IDS
+
+
+VIP_FMT = "%Y-%m-%d %H:%M:%S"
+
+
+def parse_dt(s):
+    try:
+        return datetime.strptime(s, VIP_FMT)
+    except Exception:
+        return None
+
+
+def vip_info(uid):
+    """返回 (是否有效授权, 到期datetime|None(None=永久), 原始到期字符串)。
+    历史已授权用户无 vip_expire_at 字段，按永久有效处理，保证平滑兼容。"""
+    info = users.get(str(uid))
+    if not info or info.get("role") != "vip":
+        return False, None, None
+    raw = info.get("vip_expire_at", "")
+    if not raw:
+        return True, None, raw
+    dt = parse_dt(raw)
+    if dt is None:
+        return False, None, raw
+    return dt > datetime.now(), dt, raw
+
+
+def is_vip(uid):
+    if is_admin(uid):
+        return True
+    ok, _, _ = vip_info(uid)
+    return ok
+
+
+def is_permanent_vip(uid):
+    """管理员或到期时间为空（永久授权）的用户。深度模糊全国核验仅对此身份开放。"""
+    if is_admin(uid):
+        return True
+    ok, expire_dt, _ = vip_info(uid)
+    return ok and expire_dt is None
+
+
+def grant_vip(tid, days=None):
+    """授权（tid为字符串ID）。days=None 永久；否则从现在起算 days 天，
+    若当前仍在有效期内则在原到期时间上续期。返回到期datetime（永久为None）。
+    已是永久授权的用户再次被授予有限天数时保持永久，不会被降级为限时。"""
+    was_permanent = is_permanent_vip(tid)
+    info = users.get(tid)
+    old_raw = (info or {}).get("vip_expire_at", "")
+    if info is None:
+        info = {"username": "", "first_name": "", "role": "vip", "joined_at": now_str()}
+        users[tid] = info
+    info["role"] = "vip"
+    if days is None:
+        info["vip_expire_at"] = ""
+        return None
+    if was_permanent:
+        info["vip_expire_at"] = ""
+        return None
+    base = datetime.now()
+    old_dt = parse_dt(old_raw) if old_raw else None
+    if old_dt and old_dt > base:
+        base = old_dt  # 未到期则续期，不重置起算点
+    exp = base + timedelta(days=days)
+    info["vip_expire_at"] = exp.strftime(VIP_FMT)
+    return exp
+
+
+def revoke_vip(tid):
+    """取消授权，返回是否原本为有效授权记录（含已过期未清理的）"""
+    info = users.get(tid)
+    if not info or info.get("role") != "vip":
+        return False
+    info["role"] = "normal"
+    info.pop("vip_expire_at", None)
+    return True
+
+
+def remain_days_text(exp):
+    """到期datetime → 剩余天数文案"""
+    d = (exp.date() - date.today()).days
+    if d <= 0:
+        return "今日到期"
+    return f"剩余 {d} 天"
+
+
+def profile_vip_line(uid):
+    """个人中心的授权有效期行；无授权记录返回None"""
+    if is_admin(uid):
+        return None
+    info = users.get(str(uid))
+    if not info or info.get("role") != "vip":
+        return None
+    raw = info.get("vip_expire_at", "")
+    if not raw:
+        return "授权有效期：<b>永久有效</b>"
+    dt = parse_dt(raw)
+    if dt is None:
+        return None
+    if dt <= datetime.now():
+        return f"授权状态：<b>已到期</b>（{raw}）"
+    return f"授权有效期至：<b>{raw}</b>（{remain_days_text(dt)}）"
+
+
+def role_text(uid):
+    if is_admin(uid):
+        return "管理员"
+    if is_vip(uid):
+        return "授权用户"
+    return "普通用户"
+
+
+# ==================== OkPay 自动充值 ====================
+def _okpay_flatten(data, prefix=""):
+    """递归展开嵌套参数（与官方SDK一致）。"""
+    out = {}
+    for k, v in data.items():
+        key = str(k) if prefix == "" else f"{prefix}.{k}"
+        if isinstance(v, dict):
+            out.update(_okpay_flatten(v, key))
+            continue
+        if isinstance(v, bool):  # bool是int子类，必须先判断
+            out[key] = "true" if v else "false"
+            continue
+        if v is None or v == "":
+            continue
+        out[key] = str(v)
+    return out
+
+
+def _okpay_sign(params):
+    """HMAC-SHA256签名（64位大写十六进制），签名原文：去sign/空值、键名升序、k=v&拼接。"""
+    data = {k: v for k, v in params.items() if k != "sign"}
+    flat = _okpay_flatten(data)
+    base = "&".join(f"{k}={flat[k]}" for k in sorted(flat.keys()))
+    return hmac.new(OKPAY_TOKEN.encode("utf-8"), base.encode("utf-8"),
+                    hashlib.sha256).hexdigest().upper()
+
+
+def _okpay_post(endpoint, params):
+    """同步POST（阻塞，调用方必须走asyncio.to_thread）。"""
+    p = dict(params)
+    p["id"] = OKPAY_ID
+    p["timestamp"] = int(time.time())
+    p["nonce"] = secrets.token_hex(8)
+    p["sign"] = _okpay_sign(p)
+    resp = requests.post(OKPAY_API_URL + endpoint, data=p,
+                         headers={"Content-Type": "application/x-www-form-urlencoded"},
+                         timeout=15)
+    return resp.json() if resp.status_code == 200 else {"code": -1, "msg": f"HTTP {resp.status_code}"}
+
+
+async def okpay_pay_link(amount, unique_id, name):
+    """创建支付订单，返回 (pay_url, order_id)；失败返回 (None, 错误文案)。"""
+    if not OKPAY_ID or not OKPAY_TOKEN:
+        return None, "支付通道未配置（OKPAY_ID/OKPAY_TOKEN）"
+    try:
+        r = await asyncio.to_thread(
+            _okpay_post, "payLink",
+            {"unique_id": unique_id, "name": name, "amount": str(amount), "coin": "USDT"})
+    except Exception as e:
+        return None, f"支付网关请求失败：{e}"
+    if not r or r.get("code") != 200:
+        return None, str((r or {}).get("msg") or "支付网关返回异常")
+    d = r.get("data") or {}
+    url = d.get("pay_url") or ""
+    if not url:
+        return None, "支付网关未返回支付链接"
+    return url, str(d.get("order_id", ""))
+
+
+async def okpay_check_deposit(unique_id):
+    """查询订单状态。返回dict：{paid:bool, amount:float, ok:bool(查询本身是否成功)}。"""
+    try:
+        r = await asyncio.to_thread(_okpay_post, "checkDeposit", {"unique_id": unique_id})
+    except Exception:
+        return {"ok": False, "paid": False, "amount": 0.0}
+    if not r or r.get("code") != 200:
+        return {"ok": False, "paid": False, "amount": 0.0}
+    d = r.get("data") or {}
+    return {"ok": True, "paid": d.get("status") == 1,
+            "amount": float(d.get("amount", 0) or 0)}
+
+
+# ---------- 订单持久化（recharge_orders.json） ----------
+# 结构：{unique_id: {uid, plan, amount, name, status: pending|paid, ts, pay_url, order_id}}
+recharge_orders: dict = {}
+_orders_lock = asyncio.Lock()        # 串行化订单状态推进（轮询 vs 手动刷新）
+_orders_save_lock = asyncio.Lock()   # 串行化落盘：FIFO保证新快照不会被旧快照覆盖
+_orders_file_lock = threading.Lock()  # 文件级互斥：async写与启动期同步写不撞同一.tmp
+
+
+def load_orders():
+    global recharge_orders
+    try:
+        with open(ORDERS_FILE, "r", encoding="utf-8") as f:
+            recharge_orders = json.load(f)
+    except FileNotFoundError:
+        recharge_orders = {}
+    except Exception as e:
+        print(f"警告：充值订单文件读取失败：{e}")
+        recharge_orders = {}
+    # 启动时清掉早已超时的pending订单（用户未支付），paid订单留给轮询补授权
+    now = time.time()
+    recharge_orders = {
+        k: v for k, v in recharge_orders.items()
+        if v.get("status") == "paid" or now - v.get("ts", 0) <= ORDER_TTL}
+    save_orders()
+
+
+def _write_orders_payload(payload):
+    """工作线程中执行纯文件写入（线程锁保证任何时刻只有一个线程写该文件）。"""
+    with _orders_file_lock:
+        tmp = ORDERS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(payload)
+        os.replace(tmp, ORDERS_FILE)
+
+
+def save_orders():
+    """同步落盘（仅启动加载等无并发场景使用）。"""
+    _write_orders_payload(json.dumps(recharge_orders, ensure_ascii=False, indent=2))
+
+
+async def save_orders_async():
+    """在线程落盘：序列化在事件循环线程取一致快照，async锁FIFO排队，
+    杜绝'下单回调'与'轮询结算'并发全量写导致文件损坏/旧快照覆盖新订单。"""
+    async with _orders_save_lock:
+        payload = json.dumps(recharge_orders, ensure_ascii=False, indent=2)
+        await asyncio.to_thread(_write_orders_payload, payload)
+
+
+async def _grant_and_notify(bot, oid, order):
+    """订单已确认收款：开通授权并通知。granted标记保证崩溃重启不会重复续期。"""
+    plan_name, amount, days = RECHARGE_PLANS[order["plan"]]
+    if not order.get("granted"):
+        exp = grant_vip(str(order["uid"]), days)
+        await save_users_async()               # 授权立即落盘（先落盘后通知）
+        order["granted"] = True
+        order["exp_str"] = "" if exp is None else exp.strftime(VIP_FMT)
+        await save_orders_async()   # 记录已开通，重启只补通知不重复授权
+    exp_str = order.get("exp_str", "")
+    exp_line = "永久有效" if not exp_str else (
+        f"有效期至 {exp_str}（{remain_days_text(parse_dt(exp_str))}）")
+    try:
+        await bot.send_message(
+            order["uid"],
+            f"{pe('ok')} <b>{esc(plan_name)}开通成功</b>\n"
+            f"支付金额：{amount} USDT\n"
+            f"授权状态：<b>{exp_line}</b>\n\n"
+            f"现在可以使用【📦 批量核验】了。",
+            parse_mode=ParseMode.HTML,
+            reply_markup=keyboard_for(order["uid"]))
+    except Exception:
+        pass
+    recharge_orders.pop(oid, None)
+    await save_orders_async()
+
+
+async def settle_paid_order(bot, oid, order):
+    """新确认收款：先固化pending→paid（崩溃重启不漏开通），再执行开通。"""
+    if order.get("status") != "pending":
+        return
+    order["status"] = "paid"
+    await save_orders_async()
+    await _grant_and_notify(bot, oid, order)
+
+
+async def check_one_order(bot, oid):
+    """查询并推进单个订单；返回True表示已终结（成功/超时）。调用方须持_orders_lock。"""
+    order = recharge_orders.get(oid)
+    if not order:
+        return True
+    if order.get("status") == "paid":
+        await _grant_and_notify(bot, oid, order)   # 重启后补开通/补通知
+        return True
+    if time.time() - order["ts"] > ORDER_TTL:
+        try:
+            await bot.send_message(order["uid"],
+                                   f"⌛ {esc(order['name'])} 订单已超时（30分钟未支付），如需开通请重新下单。")
+        except Exception:
+            pass
+        recharge_orders.pop(oid, None)
+        await save_orders_async()
+        return True
+    r = await okpay_check_deposit(oid)
+    if r["ok"] and r["paid"]:
+        # 金额校验：实付必须等于套餐价，防止小额支付骗开通
+        if abs(r["amount"] - float(order["amount"])) > 0.001:
+            try:
+                await bot.send_message(
+                    order["uid"],
+                    f"⚠️ 检测到支付金额 {r['amount']} USDT 与套餐价 {order['amount']} USDT 不符，"
+                    f"未自动开通，请联系管理员处理。")
+            except Exception:
+                pass
+            recharge_orders.pop(oid, None)
+            await save_orders_async()
+            return True
+        await settle_paid_order(bot, oid, order)
+        return True
+    return False
+
+
+async def recharge_poll_loop(bot):
+    """后台轮询所有未结订单：自动检测到账并开通，无需公网回调。"""
+    await asyncio.sleep(KEEPALIVE_START_DELAY)
+    while True:
+        try:
+            for oid in list(recharge_orders.keys()):
+                async with _orders_lock:
+                    await check_one_order(bot, oid)
+                await asyncio.sleep(0.2)  # 多订单时略微错开，避免瞬间打满API
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            traceback.print_exc()
+        await asyncio.sleep(ORDER_POLL_INTERVAL)
+
+
+
+# ==================== CK 池（alipay_cookies.json） ====================
+# 持久化结构：{"cookies": [{"id": 1, "cookie": "...", "alive": true}]}
+class CookiePool:
+    def __init__(self):
+        self._items = []          # [{"id","cookie","alive"}]
+        self._next_id = 1
+        self._busy = set()        # 核验占用中的ck id
+        self._dead = set()        # 运行时确认失效的ck id
+        self._last_active = {}    # {cid: monotonic} 保活倒计时
+        self._ka_status = {}      # {cid: True有效/False失效/None未检测或网络异常}
+        self.keepalive_running = False
+
+    # ---------- 持久化 ----------
+    def load(self):
+        try:
+            with open(CK_POOL_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self._items = data.get("cookies", [])
+        except Exception:
+            self._items = []
+        self._next_id = max([c["id"] for c in self._items], default=0) + 1
+        self._dead = {c["id"] for c in self._items if not c.get("alive", True)}
+
+    def _save(self):
+        tmp = CK_POOL_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"cookies": self._items}, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, CK_POOL_FILE)
+
+    # ---------- 增删查 ----------
+    def add(self, cookie_str):
+        cid = self._next_id
+        self._next_id += 1
+        self._items.append({"id": cid, "cookie": cookie_str, "alive": True})
+        self._dead.discard(cid)
+        self._save()
+        # 三态初始为None（未检测）、无活动时间戳：下一轮保活（最迟60s）即复检；
+        # 「添加CK」流程在入池前已同步验证过一次
+        self._ka_status[cid] = None
+        self._last_active.pop(cid, None)
+        return cid
+
+    def remove(self, cid):
+        before = len(self._items)
+        self._items = [c for c in self._items if c["id"] != cid]
+        self._busy.discard(cid)
+        self._dead.discard(cid)
+        self._last_active.pop(cid, None)
+        self._ka_status.pop(cid, None)
+        if len(self._items) != before:
+            self._save()
+
+    def all_ids(self):
+        return [c["id"] for c in self._items]
+
+    def get(self, cid):
+        for c in self._items:
+            if c["id"] == cid:
+                return c["cookie"]
+        return None
+
+    def list_view(self):
+        """CK列表快照（保活三态）：
+        ✅ 有效 / ❌ 失效（保活判False只隔离不删除，待管理员确认删除；恢复后自动回归）
+        / ❓ 未检测或网络异常（None，仍可参与核验，不误杀）；有效且核验中显示🔄。"""
+        rows = []
+        for c in self._items:
+            cid = c["id"]
+            ka = self._ka_status.get(cid)
+            if cid in self._busy:
+                text = f"{pe('ok')} 🔄核验中"
+            elif cid in self._dead or not c.get("alive", True) or ka is False:
+                text = f"{pe('cross')} 失效"
+            elif ka is True:
+                text = f"{pe('ok')} 有效"
+            else:
+                text = "❓ 未检测"
+            rows.append((cid, text))
+        return rows
